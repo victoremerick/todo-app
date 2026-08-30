@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Calculadora para operações entre dois valores." />
+    <title>Calculadora de dois valores</title>
+    <link rel="stylesheet" href="/src/view/styles.css" />
+  </head>
+  <body>
+    <main id="calculator-app" class="calculator-shell" aria-labelledby="app-title">
+      <section class="calculator-card">
+        <header>
+          <h1 id="app-title">Calculadora</h1>
+          <p>Calcule usando dois valores</p>
+        </header>
+
+        <form data-calculator-form novalidate>
+          <div class="first-value field-main">
+            <label for="first-value">Primeiro valor</label>
+            <input
+              id="first-value"
+              name="firstValue"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              aria-describedby="calculator-errors"
+              data-first-value
+            />
+          </div>
+
+          <div class="calculation-row">
+            <div class="field-side">
+              <label for="operation">Operação</label>
+              <select
+                id="operation"
+                name="operation"
+                aria-describedby="calculator-errors"
+                data-operation
+              >
+                <option value="">Selecione</option>
+                <option value="addition">+ Adição</option>
+                <option value="subtraction">− Subtração</option>
+                <option value="multiplication">× Multiplicação</option>
+                <option value="division">÷ Divisão</option>
+              </select>
+            </div>
+
+            <div class="field-main">
+              <label for="second-value">Segundo valor</label>
+              <input
+                id="second-value"
+                name="secondValue"
+                type="text"
+                inputmode="decimal"
+                autocomplete="off"
+                aria-describedby="calculator-errors"
+                data-second-value
+              />
+            </div>
+          </div>
+
+          <div id="calculator-errors" class="error-region" role="alert" aria-live="assertive" data-errors></div>
+
+          <div class="result-separator" aria-hidden="true"></div>
+
+          <div class="calculation-row result-row">
+            <div class="field-side">
+              <span class="control-label" id="calculate-label">Calcular</span>
+              <button type="submit" aria-labelledby="calculate-label" data-calculate>=</button>
+            </div>
+
+            <div class="field-main">
+              <span class="control-label" id="result-label">Resultado</span>
+              <output
+                class="result-display"
+                aria-labelledby="result-label"
+                aria-live="polite"
+                data-result
+              ></output>
+            </div>
+          </div>
+
+          <button class="reuse-button" type="button" disabled data-reuse-result>
+            <span aria-hidden="true">↻</span>
+            Aplicar ao primeiro campo
+          </button>
+          <p class="reuse-hint">O resultado será copiado sem calcular novamente</p>
+        </form>
+      </section>
+    </main>
+
+    <footer>home developer</footer>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

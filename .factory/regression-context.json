@@ -1,0 +1,846 @@
+{
+  "requirement": {
+    "id": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "input": {
+      "title": "todo-app",
+      "text": "Projeto existente importado do repositório SSH git@github.com:victoremerick/todo-app.git. Este Requirement representa a baseline inicial do produto; novas mudanças devem entrar como evoluções ou novos Requirements.",
+      "attachments": []
+    },
+    "autonomousRefinement": false,
+    "budget": {
+      "maxCodexExecutions": null,
+      "maxEstimatedCostUsd": null,
+      "maxStoryRefinements": null,
+      "onExceeded": "pause"
+    },
+    "status": "executing",
+    "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "organizationId": "",
+    "teamId": null,
+    "createdByUserId": "7b76d331b2ef027d38b95a08a7c40fc5",
+    "createdAt": "2026-08-30T13:40:10.690Z",
+    "updatedAt": "2026-08-30T22:31:04.698Z",
+    "budgetUsage": {
+      "codexExecutions": 27,
+      "estimatedCostUsd": 0,
+      "pricingComplete": false,
+      "exceeded": false,
+      "reasons": [],
+      "checkedAt": "2026-08-30T22:31:04.698Z"
+    },
+    "error": null
+  },
+  "currentStory": {
+    "id": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
+    "seq": 1,
+    "title": "Adicionar prioridade ao domínio e à persistência em memória",
+    "description": "Introduzir o contrato canônico Priority (`low`, `medium`, `high`) no domínio e estender os casos de uso e o InMemoryTodoRepository. Centralizar a normalização de prioridade ausente para `medium`, persistir a prioridade selecionada e preservar esse valor ao alterar o estado de conclusão, sem adicionar banco de dados ou nova dependência.",
+    "status": "ready",
+    "dependsOn": [],
+    "acceptanceCriteria": [
+      "Todo materializado pelo backend possui prioridade efetiva `low`, `medium` ou `high`.",
+      "CreateTodo persiste cada um dos três valores e usa `medium` quando a prioridade é omitida por um cliente legado.",
+      "GetTodo e GetAllTodos retornam `medium` para registros legados sem prioridade.",
+      "MarkTodoStatus altera somente `done` e preserva id, descrição e prioridade, inclusive para registros legados normalizados.",
+      "Testes automatizados de domínio, casos de uso e repositório em memória cobrem os três valores, o default legado e a preservação durante conclusão.",
+      "Os testes backend afetados são executados com sucesso e nenhum segredo ou serviço externo é introduzido."
+    ],
+    "priority": 1,
+    "iteration": 1,
+    "canRunInParallel": false,
+    "executionGroup": "backend-domain",
+    "createdBy": "planner",
+    "createdAt": "2026-08-30T13:51:54.008Z",
+    "updatedAt": "2026-08-30T22:24:00.042Z",
+    "qaAttempts": 0,
+    "codeReviewRejections": 0,
+    "qaFailures": 0,
+    "regressionFailures": 0,
+    "storyReviewRejections": 0,
+    "error": null,
+    "reusedCapabilityIds": [],
+    "latestQaPlan": {
+      "profile": {
+        "kind": "api",
+        "language": "TypeScript",
+        "frameworks": [
+          "Fastify",
+          "Vitest"
+        ],
+        "packageManager": "npm"
+      },
+      "checks": [
+        {
+          "id": "backend-typecheck",
+          "layer": "typecheck",
+          "required": true,
+          "command": "npm run check -w backend",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "source": "existing",
+          "reason": "Validates the changed Priority, Todo, TodoTO, repository, use-case, and Fastify adapter types using the existing backend TypeScript gate.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "backend-tests",
+          "layer": "unit",
+          "required": true,
+          "command": "npm run test -w backend -- run",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "source": "existing",
+          "reason": "Runs the complete non-interactive backend Vitest suite, covering canonical priorities, legacy medium defaults, repository materialization, application reads, status preservation, and existing Fastify behavior. A separate API check is unnecessary because this Story intentionally leaves the HTTP contract unchanged.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "changed-files-secret-scan",
+          "layer": "security",
+          "required": true,
+          "command": "if git diff --unified=0 -- . ':(exclude).factory/**' | rg '^\\+.*(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"'])'; then exit 1; fi",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 30000,
+          "source": "generated",
+          "reason": "Enforces the mandatory no-secrets-in-git constitution rule over added product lines without credentials, dependencies, or external services.",
+          "runtimeRequired": false
+        }
+      ],
+      "provisioning": [],
+      "rationale": "This is a backend-only TypeScript domain, application, and in-memory persistence change. The smallest sufficient plan is the existing backend typecheck and complete deterministic Vitest suite, plus a local changed-line secret scan required by the Constitution. The backend has no build script. Browser E2E, frontend checks, and smoke testing are unrelated to this Story. Separate API validation is omitted because the reviewed implementation deliberately preserves the current REST representation for a later Story. No catalog capability fits this scope or warrants additional tooling."
+    },
+    "latestQaResults": [
+      {
+        "id": "backend-typecheck",
+        "layer": "typecheck",
+        "status": "passed",
+        "command": "npm run check -w backend",
+        "summary": "Backend TypeScript validation passed without diagnostics.",
+        "evidence": [
+          "Exit code 0.",
+          "The `tsc` check covered the changed domain, application, repository, and Fastify adapter types."
+        ]
+      },
+      {
+        "id": "backend-tests",
+        "layer": "unit",
+        "status": "passed",
+        "command": "npm run test -w backend -- run",
+        "summary": "The complete backend Vitest suite passed and exercises the Story's acceptance criteria.",
+        "evidence": [
+          "Exit code 0.",
+          "9 test files passed; 50 tests passed.",
+          "Coverage includes all three canonical priorities, omitted-priority defaulting to medium, legacy record materialization, application reads, and priority preservation during status changes.",
+          "Existing Fastify adapter and main end-to-end backend tests also passed."
+        ]
+      },
+      {
+        "id": "changed-files-secret-scan",
+        "layer": "security",
+        "status": "passed",
+        "command": "if git diff --unified=0 -- . ':(exclude).factory/**' | rg '^\\+.*(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"'])'; then exit 1; fi",
+        "summary": "No recognized secret patterns were found in added product lines.",
+        "evidence": [
+          "Exit code 0.",
+          "The scan produced no matches.",
+          "Manual inspection of the untracked domain test also found no secrets."
+        ]
+      }
+    ],
+    "latestRegressionPlan": {
+      "strategy": "No regression checks are selected because the authoritative regression context contains no previous DONE Stories. Validation of the current Story belongs to its QA plan, not the historical regression suite.",
+      "protectedStories": [],
+      "checks": [],
+      "omittedStoryIds": [],
+      "rationale": "No historical regression baseline exists: completedStories is empty. Therefore, there is no previously delivered Story behavior to protect or omit, and rerunning the current Story's QA checks would not constitute historical regression coverage."
+    },
+    "latestRegressionResults": [],
+    "latestDoD": {
+      "version": 1,
+      "satisfied": false,
+      "evaluatedAt": "2026-08-30T22:19:33.661Z",
+      "gates": [
+        {
+          "key": "story_review",
+          "label": "Story Review",
+          "required": true,
+          "status": "passed",
+          "reason": "Story was approved before implementation.",
+          "evidence": [
+            "status=approved"
+          ]
+        },
+        {
+          "key": "developer",
+          "label": "Developer",
+          "required": true,
+          "status": "passed",
+          "reason": "Developer produced an implementation.",
+          "evidence": [
+            "status=implemented",
+            "developer-test: npm ci",
+            "developer-test: npm run check -w backend (passed)",
+            "developer-test: npm run test -w backend -- run (passed: 9 files, 50 tests)",
+            "developer-test: npx prettier --check backend/domain backend/application backend/infrastructure (passed)",
+            "developer-test: git diff --check (passed)",
+            "developer-test: Changed-file secret scan excluding .factory (passed)"
+          ]
+        },
+        {
+          "key": "code_review",
+          "label": "Code Review",
+          "required": true,
+          "status": "passed",
+          "reason": "Code Review approved the implementation.",
+          "evidence": [
+            "status=approved"
+          ]
+        },
+        {
+          "key": "tests",
+          "label": "Tests / checks",
+          "required": true,
+          "status": "passed",
+          "reason": "All required non-build QA checks passed.",
+          "evidence": [
+            "typecheck:backend-typecheck=passed",
+            "unit:backend-tests=passed",
+            "security:changed-files-secret-scan=passed"
+          ]
+        },
+        {
+          "key": "build",
+          "label": "Build",
+          "required": false,
+          "status": "not_applicable",
+          "reason": "QA Strategy did not require a build for this Story.",
+          "evidence": []
+        },
+        {
+          "key": "qa",
+          "label": "QA",
+          "required": true,
+          "status": "passed",
+          "reason": "Layered QA passed.",
+          "evidence": [
+            "status=passed"
+          ]
+        },
+        {
+          "key": "regression",
+          "label": "Regression",
+          "required": false,
+          "status": "not_applicable",
+          "reason": "No previously delivered Story exists yet, so there is no historical regression baseline.",
+          "evidence": [
+            "protectedStories=none"
+          ]
+        },
+        {
+          "key": "commit",
+          "label": "Commit",
+          "required": true,
+          "status": "pending",
+          "reason": "Story branch is committed, but delivery merge to the main project repository is still pending.",
+          "evidence": [
+            "5c0182869daacf81e5f6681037b742db03bcd105"
+          ]
+        }
+      ],
+      "commit": "5c0182869daacf81e5f6681037b742db03bcd105"
+    },
+    "commit": "5c0182869daacf81e5f6681037b742db03bcd105"
+  },
+  "currentDiff": "diff --git a/backend/application/create-todo.test.ts b/backend/application/create-todo.test.ts\nindex 1efac2d..d7b7544 100644\n--- a/backend/application/create-todo.test.ts\n+++ b/backend/application/create-todo.test.ts\n@@ -17,14 +17,31 @@ describe(\"Create Todo\", () => {\n \n         expect(response).toEqual({\n             status: \"OK\",\n-            result: { id: expect.any(String), description: \"go to gym\", done: false },\n+            result: {\n+                id: expect.any(String),\n+                description: \"go to gym\",\n+                done: false,\n+                priority: \"medium\",\n+            },\n         });\n \n         expect(todoRepository.getAll()).toEqual([\n-            { id: expect.any(String), description: \"go to gym\", done: false },\n+            {\n+                id: expect.any(String),\n+                description: \"go to gym\",\n+                done: false,\n+                priority: \"medium\",\n+            },\n         ]);\n     });\n \n+    test.each([\"low\", \"medium\", \"high\"] as const)(\"persists %s priority\", (priority) => {\n+        const response = createTodo({ description: \"go to gym\", priority });\n+\n+        expect(response).toMatchObject({ status: \"OK\", result: { priority } });\n+        expect(todoRepository.getAll()).toEqual([expect.objectContaining({ priority })]);\n+    });\n+\n     test.each([\"\", \"  \", \"\\t\"])(\n         \"cannot create a todo with empty description ('%s')\",\n         (description) => {\ndiff --git a/backend/application/create-todo.ts b/backend/application/create-todo.ts\nindex a59c6b5..5084b01 100644\n--- a/backend/application/create-todo.ts\n+++ b/backend/application/create-todo.ts\n@@ -1,8 +1,8 @@\n import { randomUUID } from \"crypto\";\n-import { TodoRepository } from \"../domain/todo.js\";\n+import { normalizePriority, Priority, TodoRepository } from \"../domain/todo.js\";\n import { UseCase, TodoTO, Maybe, ErrorCode, ok, error } from \"./types.js\";\n \n-export type CreateTodo = UseCase<{ description: string }, Maybe<TodoTO>>;\n+export type CreateTodo = UseCase<{ description: string; priority?: Priority }, Maybe<TodoTO>>;\n \n export function initCreateTodo(todoRepository: TodoRepository): CreateTodo {\n     return (command) => {\n@@ -17,13 +17,19 @@ export function initCreateTodo(todoRepository: TodoRepository): CreateTodo {\n             );\n         }\n \n-        const newTodo = { id: randomUUID(), description, done: false };\n+        const newTodo = {\n+            id: randomUUID(),\n+            description,\n+            done: false,\n+            priority: normalizePriority(command.priority),\n+        };\n         todoRepository.save(newTodo);\n \n         return ok({\n             id: newTodo.id,\n             description: newTodo.description,\n             done: newTodo.done,\n+            priority: newTodo.priority,\n         });\n     };\n }\ndiff --git a/backend/application/get-all-todos.test.ts b/backend/application/get-all-todos.test.ts\nindex 6fd3212..57570c0 100644\n--- a/backend/application/get-all-todos.test.ts\n+++ b/backend/application/get-all-todos.test.ts\n@@ -16,11 +16,19 @@ describe(\"Get all todos\", () => {\n     });\n \n     test(\"returns saved todos\", () => {\n-        const todo1 = { id: \"1\", description: \"First\", done: false };\n-        const todo2 = { id: \"2\", description: \"Second\", done: true };\n+        const todo1 = { id: \"1\", description: \"First\", done: false, priority: \"low\" as const };\n+        const todo2 = { id: \"2\", description: \"Second\", done: true, priority: \"high\" as const };\n         todoRepository.save(todo1);\n         todoRepository.save(todo2);\n \n         expect(getAllTodos()).toEqual([todo1, todo2]);\n     });\n+\n+    test(\"returns medium for a legacy todo without priority\", () => {\n+        const legacyTodo = { id: \"legacy\", description: \"First\", done: false };\n+        todoRepository = new InMemoryTodoRepository([legacyTodo]);\n+        getAllTodos = initGetAllTodos(todoRepository);\n+\n+        expect(getAllTodos()).toEqual([{ ...legacyTodo, priority: \"medium\" }]);\n+    });\n });\ndiff --git a/backend/application/get-all-todos.ts b/backend/application/get-all-todos.ts\nindex a9dbcee..593feeb 100644\n--- a/backend/application/get-all-todos.ts\n+++ b/backend/application/get-all-todos.ts\n@@ -4,5 +4,7 @@ import { TodoTO } from \"./types.js\";\n export type GetAllTodos = () => Array<TodoTO>;\n export function initGetAllTodos(todoRepository: TodoRepository): GetAllTodos {\n     return () =>\n-        todoRepository.getAll().map(({ id, description, done }) => ({ id, description, done }));\n+        todoRepository\n+            .getAll()\n+            .map(({ id, description, done, priority }) => ({ id, description, done, priority }));\n }\ndiff --git a/backend/application/get-todo.test.ts b/backend/application/get-todo.test.ts\nindex f68b2a5..52a4f05 100644\n--- a/backend/application/get-todo.test.ts\n+++ b/backend/application/get-todo.test.ts\n@@ -14,9 +14,9 @@ describe(\"Get Todo\", () => {\n     });\n \n     test(\"returns saved todo with given id\", () => {\n-        const todo = { id: \"1\", description: \"First\", done: false };\n+        const todo = { id: \"1\", description: \"First\", done: false, priority: \"low\" as const };\n         todoRepository.save(todo);\n-        todoRepository.save({ id: \"2\", description: \"Second\", done: false });\n+        todoRepository.save({ id: \"2\", description: \"Second\", done: false, priority: \"high\" });\n \n         expect(getTodo({ id: todo.id })).toEqual({ status: \"OK\", result: todo });\n     });\n@@ -28,4 +28,15 @@ describe(\"Get Todo\", () => {\n             errorMessage: \"Could not find todo\",\n         });\n     });\n+\n+    test(\"returns medium for a legacy todo without priority\", () => {\n+        const legacyTodo = { id: \"legacy\", description: \"First\", done: false };\n+        todoRepository = new InMemoryTodoRepository([legacyTodo]);\n+        getTodo = initGetTodo(todoRepository);\n+\n+        expect(getTodo({ id: legacyTodo.id })).toEqual({\n+            status: \"OK\",\n+            result: { ...legacyTodo, priority: \"medium\" },\n+        });\n+    });\n });\ndiff --git a/backend/application/get-todo.ts b/backend/application/get-todo.ts\nindex de2e021..4273213 100644\n--- a/backend/application/get-todo.ts\n+++ b/backend/application/get-todo.ts\n@@ -12,7 +12,7 @@ export function initGetTodo(todoRepository: TodoRepository): GetTodo {\n                 errorMessage: \"Could not find todo\",\n             };\n         }\n-        const { id, description, done } = todo;\n-        return { status: \"OK\", result: { id, description, done } };\n+        const { id, description, done, priority } = todo;\n+        return { status: \"OK\", result: { id, description, done, priority } };\n     };\n }\ndiff --git a/backend/application/mark-todo-status.test.ts b/backend/application/mark-todo-status.test.ts\nindex 44e2eb9..3e0c4dd 100644\n--- a/backend/application/mark-todo-status.test.ts\n+++ b/backend/application/mark-todo-status.test.ts\n@@ -13,19 +13,48 @@ describe(\"Mark Todo Status\", () => {\n     });\n \n     test(\"can mark todo as done\", () => {\n-        todoRepository.save({ id: \"1\", description: \"do something\", done: false });\n+        todoRepository.save({\n+            id: \"1\",\n+            description: \"do something\",\n+            done: false,\n+            priority: \"high\",\n+        });\n         const result = markTodoStatus({ id: \"1\", done: true });\n-        expect(todoRepository.findById(\"1\")).toMatchObject({ done: true });\n+        expect(todoRepository.findById(\"1\")).toEqual({\n+            id: \"1\",\n+            description: \"do something\",\n+            done: true,\n+            priority: \"high\",\n+        });\n         expect(result).toMatchObject({ status: \"OK\" });\n     });\n \n     test(\"can mark todo as todo\", () => {\n-        todoRepository.save({ id: \"1\", description: \"do something\", done: true });\n+        todoRepository.save({\n+            id: \"1\",\n+            description: \"do something\",\n+            done: true,\n+            priority: \"low\",\n+        });\n         const result = markTodoStatus({ id: \"1\", done: false });\n         expect(todoRepository.findById(\"1\")).toMatchObject({ done: false });\n         expect(result).toMatchObject({ status: \"OK\" });\n     });\n \n+    test(\"preserves a normalized legacy todo when changing its status\", () => {\n+        const legacyTodo = { id: \"legacy\", description: \"old todo\", done: false };\n+        todoRepository = new InMemoryTodoRepository([legacyTodo]);\n+        markTodoStatus = initMarkTodoStatus(todoRepository);\n+\n+        markTodoStatus({ id: legacyTodo.id, done: true });\n+\n+        expect(todoRepository.findById(legacyTodo.id)).toEqual({\n+            ...legacyTodo,\n+            done: true,\n+            priority: \"medium\",\n+        });\n+    });\n+\n     test(\"gives error when todo not found\", () => {\n         const result = markTodoStatus({ id: \"1\", done: false });\n         expect(result).toEqual({\ndiff --git a/backend/application/remove-todo.test.ts b/backend/application/remove-todo.test.ts\nindex d306735..38da2a3 100644\n--- a/backend/application/remove-todo.test.ts\n+++ b/backend/application/remove-todo.test.ts\n@@ -12,9 +12,19 @@ describe(\"Remove Todo\", () => {\n     });\n \n     test(\"can remove a todo\", () => {\n-        const todo1 = { id: \"1\", description: \"something something\", done: true };\n+        const todo1 = {\n+            id: \"1\",\n+            description: \"something something\",\n+            done: true,\n+            priority: \"medium\" as const,\n+        };\n         todoRepository.save(todo1);\n-        const todo2 = { id: \"2\", description: \"something else\", done: false };\n+        const todo2 = {\n+            id: \"2\",\n+            description: \"something else\",\n+            done: false,\n+            priority: \"medium\" as const,\n+        };\n         todoRepository.save(todo2);\n \n         removeTodo({ id: todo1.id });\ndiff --git a/backend/application/types.ts b/backend/application/types.ts\nindex 6d61792..bb011ec 100644\n--- a/backend/application/types.ts\n+++ b/backend/application/types.ts\n@@ -1,5 +1,7 @@\n+import { Priority } from \"../domain/todo.js\";\n+\n export type UseCase<C, R> = (command: C) => R;\n-export type TodoTO = { id: string; description: string; done: boolean };\n+export type TodoTO = { id: string; description: string; done: boolean; priority: Priority };\n \n export enum ErrorCode {\n     TodoNotFound = \"todo_not_found\",\ndiff --git a/backend/domain/todo.ts b/backend/domain/todo.ts\nindex a41c045..b866a6f 100644\n--- a/backend/domain/todo.ts\n+++ b/backend/domain/todo.ts\n@@ -5,8 +5,16 @@ export type TodoRepository = {\n     remove(id: string): void;\n };\n \n+export const priorities = [\"low\", \"medium\", \"high\"] as const;\n+export type Priority = (typeof priorities)[number];\n+\n+export function normalizePriority(priority?: Priority): Priority {\n+    return priority ?? \"medium\";\n+}\n+\n export type Todo = {\n     id: string;\n     description: string;\n     done: boolean;\n+    priority: Priority;\n };\ndiff --git a/backend/infrastructure/incoming.test.ts b/backend/infrastructure/incoming.test.ts\nindex 7869834..88b3b06 100644\n--- a/backend/infrastructure/incoming.test.ts\n+++ b/backend/infrastructure/incoming.test.ts\n@@ -49,7 +49,7 @@ describe(\"REST api\", () => {\n \n         await expect(call).resolves.toMatchObject({\n             status: 200,\n-            data: todos,\n+            data: todos.map(({ priority: _priority, ...todo }) => todo),\n         });\n     });\n \n@@ -64,7 +64,7 @@ describe(\"REST api\", () => {\n \n         await expect(call).resolves.toMatchObject({\n             status: 200,\n-            data: todo,\n+            data: { id: todo.id, description: todo.description, done: todo.done },\n         });\n         expect(useCases.getTodo).toHaveBeenCalledWith({ id: todo.id });\n     });\n@@ -100,7 +100,11 @@ describe(\"REST api\", () => {\n \n         await expect(call).resolves.toMatchObject({\n             status: 200,\n-            data: expectedTodo,\n+            data: {\n+                id: expectedTodo.id,\n+                description: expectedTodo.description,\n+                done: expectedTodo.done,\n+            },\n         });\n         expect(useCases.createTodo).toHaveBeenCalledWith({\n             description: expectedTodo.description,\n@@ -176,11 +180,19 @@ describe(\"REST api\", () => {\n     });\n });\n \n-function aTodo(overrides: Partial<{ id: string; description: string; done: boolean }> = {}) {\n+function aTodo(\n+    overrides: Partial<{\n+        id: string;\n+        description: string;\n+        done: boolean;\n+        priority: \"low\" | \"medium\" | \"high\";\n+    }> = {},\n+) {\n     return {\n         id: randomUUID(),\n         description: randomUUID(),\n         done: false,\n+        priority: \"medium\" as const,\n         ...overrides,\n     };\n }\ndiff --git a/backend/infrastructure/outgoing.test.ts b/backend/infrastructure/outgoing.test.ts\nindex a594905..fcc7963 100644\n--- a/backend/infrastructure/outgoing.test.ts\n+++ b/backend/infrastructure/outgoing.test.ts\n@@ -1,5 +1,5 @@\n import { randomUUID } from \"crypto\";\n-import { Todo, TodoRepository } from \"../domain/todo.js\";\n+import { priorities, Todo, TodoRepository } from \"../domain/todo.js\";\n import { InMemoryTodoRepository } from \"./outgoing.js\";\n \n function aTodo(overrides: Partial<Todo> = {}): Todo {\n@@ -7,6 +7,7 @@ function aTodo(overrides: Partial<Todo> = {}): Todo {\n         id: randomUUID(),\n         description: \"go to gym\",\n         done: false,\n+        priority: \"medium\",\n         ...overrides,\n     };\n }\n@@ -17,6 +18,14 @@ describe(\"InMemoryTodoRepository\", () => {\n         repository = new InMemoryTodoRepository();\n     });\n \n+    it.each(priorities)(\"preserves %s priority\", (priority) => {\n+        const todo = aTodo({ priority });\n+        repository.save(todo);\n+\n+        expect(repository.getAll()).toEqual([todo]);\n+        expect(repository.findById(todo.id)).toEqual(todo);\n+    });\n+\n     it(\"should initially return an empty list of todos\", () => {\n         const result = repository.getAll();\n         expect(result).toEqual([]);\n@@ -41,6 +50,17 @@ describe(\"InMemoryTodoRepository\", () => {\n         expect(result).toBeNull();\n     });\n \n+    it(\"materializes legacy todos with medium priority\", () => {\n+        const legacyTodo = { id: \"legacy\", description: \"Old todo\", done: false };\n+        repository = new InMemoryTodoRepository([legacyTodo]);\n+\n+        expect(repository.getAll()).toEqual([{ ...legacyTodo, priority: \"medium\" }]);\n+        expect(repository.findById(legacyTodo.id)).toEqual({\n+            ...legacyTodo,\n+            priority: \"medium\",\n+        });\n+    });\n+\n     it(\"should update an existing todo if id exists\", () => {\n         const todo = aTodo();\n         repository.save(todo);\ndiff --git a/backend/infrastructure/outgoing.ts b/backend/infrastructure/outgoing.ts\nindex bee4f29..2785d62 100644\n--- a/backend/infrastructure/outgoing.ts\n+++ b/backend/infrastructure/outgoing.ts\n@@ -1,14 +1,25 @@\n-import { Todo, TodoRepository } from \"../domain/todo.js\";\n+import { normalizePriority, Priority, Todo, TodoRepository } from \"../domain/todo.js\";\n+\n+type StoredTodo = Omit<Todo, \"priority\"> & { priority?: Priority };\n \n export class InMemoryTodoRepository implements TodoRepository {\n-    private todos: Array<Todo> = [];\n+    private todos: Array<StoredTodo>;\n+\n+    constructor(initialTodos: Array<StoredTodo> = []) {\n+        this.todos = [...initialTodos];\n+    }\n+\n+    private materialize(todo: StoredTodo): Todo {\n+        return { ...todo, priority: normalizePriority(todo.priority) };\n+    }\n \n     getAll(): Array<Todo> {\n-        return [...this.todos];\n+        return this.todos.map((todo) => this.materialize(todo));\n     }\n \n     findById(id: string): Todo | null {\n-        return this.todos.find((todo) => todo.id === id) ?? null;\n+        const todo = this.todos.find((candidate) => candidate.id === id);\n+        return todo ? this.materialize(todo) : null;\n     }\n \n     save(todo: Todo): void {",
+  "currentQaPlan": {
+    "profile": {
+      "kind": "api",
+      "language": "TypeScript",
+      "frameworks": [
+        "Fastify",
+        "Vitest"
+      ],
+      "packageManager": "npm"
+    },
+    "checks": [
+      {
+        "id": "backend-typecheck",
+        "layer": "typecheck",
+        "required": true,
+        "command": "npm run check -w backend",
+        "workingDirectory": "/workspace",
+        "timeoutMs": 120000,
+        "source": "existing",
+        "reason": "Validates the changed Priority, Todo, TodoTO, repository, use-case, and Fastify adapter types using the existing backend TypeScript gate.",
+        "runtimeRequired": false
+      },
+      {
+        "id": "backend-tests",
+        "layer": "unit",
+        "required": true,
+        "command": "npm run test -w backend -- run",
+        "workingDirectory": "/workspace",
+        "timeoutMs": 120000,
+        "source": "existing",
+        "reason": "Runs the complete non-interactive backend Vitest suite, covering all canonical priorities, the legacy medium default, repository materialization, application reads, and priority preservation during status changes. The suite also protects existing Fastify and backend end-to-end behavior; a separate API check is unnecessary because this Story intentionally leaves the HTTP representation unchanged.",
+        "runtimeRequired": false
+      },
+      {
+        "id": "changed-files-secret-scan",
+        "layer": "security",
+        "required": true,
+        "command": "if git diff --unified=0 -- . ':(exclude).factory/**' | rg '^\\+.*(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"'])'; then exit 1; fi",
+        "workingDirectory": "/workspace",
+        "timeoutMs": 30000,
+        "source": "generated",
+        "reason": "Enforces the mandatory no-secrets-in-git rule over added product lines without requiring credentials, external services, or new dependencies.",
+        "runtimeRequired": false
+      }
+    ],
+    "provisioning": [],
+    "rationale": "This is a backend-only TypeScript change confined to the domain, application cases, DTOs, and volatile in-memory repository. The smallest sufficient plan is the existing backend typecheck and complete deterministic Vitest suite, plus a local changed-line secret scan required by the Constitution. There is no backend build script. Browser E2E, frontend checks, runtime smoke testing, and separate HTTP validation are outside this Story because the Fastify representation deliberately remains unchanged for a later API Story. No catalog capability fits this scope or warrants additional tooling."
+  },
+  "completedStories": [],
+  "constitution": {
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "version": 1,
+    "rules": [
+      {
+        "id": "119ead9e-98e8-4d61-a351-98b38d93105d",
+        "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+        "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+        "key": "tests-required",
+        "title": "Testes obrigatórios",
+        "statement": "Toda mudança funcional deve incluir ou atualizar testes automatizados relevantes e esses testes devem ser executados antes da conclusão.",
+        "severity": "required",
+        "scope": [
+          "development",
+          "qa"
+        ],
+        "rationale": "Evitar regressões e impedir entrega sem validação objetiva.",
+        "source": "default",
+        "enabled": true,
+        "createdAt": "2026-08-30T13:46:52.025Z",
+        "updatedAt": "2026-08-30T13:46:52.025Z"
+      },
+      {
+        "id": "0ac5f45d-297a-4e87-b953-448cb94b8604",
+        "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+        "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+        "key": "no-secrets-in-git",
+        "title": "Nenhum segredo no Git",
+        "statement": "Credenciais, tokens, chaves privadas, senhas e secrets reais não podem ser persistidos no repositório Git, imagens ou arquivos versionados.",
+        "severity": "forbidden",
+        "scope": [
+          "security",
+          "git",
+          "deployment"
+        ],
+        "rationale": "Segredos versionados representam risco de vazamento e comprometimento persistente.",
+        "source": "default",
+        "enabled": true,
+        "createdAt": "2026-08-30T13:46:52.025Z",
+        "updatedAt": "2026-08-30T13:46:52.025Z"
+      }
+    ],
+    "createdAt": "2026-08-30T13:46:52.025Z",
+    "updatedAt": "2026-08-30T13:46:52.025Z"
+  },
+  "architectureBriefs": [
+    {
+      "id": "1b9e67c1-6d55-4617-84cb-38c7b7394462",
+      "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+      "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
+      "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+      "evolutionId": "dfffe9b0-82c6-4b00-95ef-3243bb2a3a7d",
+      "triggerEventIds": [],
+      "triggerReason": "Initial project architecture must be defined before the first DAG is planned.",
+      "repositoryCommit": "595a63e",
+      "createdAt": "2026-08-30T13:50:35.842Z",
+      "summary": "A evolução cabe na arquitetura React + Fastify existente, sem novos serviços ou dependências. A prioridade será um valor fechado (`low`, `medium`, `high`) no contrato técnico, apresentado como Baixa, Média e Alta. O backend permanece responsável por validar e materializar a prioridade efetiva; dados e payloads legados sem o campo tornam-se `medium`. A filtragem permanece local no frontend, sobre a coleção já retornada por `GET /api/todos`.",
+      "changeScope": [
+        "Estender o domínio Todo, comandos e DTOs com prioridade.",
+        "Expandir os schemas Fastify e o contrato HTTP do frontend.",
+        "Persistir prioridade no InMemoryTodoRepository e normalizar registros legados.",
+        "Adicionar seleção de prioridade na criação, texto de prioridade nos itens e filtros locais.",
+        "Preservar criação, conclusão, exclusão e contagem global existentes.",
+        "Atualizar e executar testes automatizados de backend e frontend."
+      ],
+      "moduleBoundaries": [
+        {
+          "name": "Domínio Todo",
+          "responsibility": "Definir Todo e Priority, garantindo que objetos de domínio materializados possuam prioridade efetiva válida.",
+          "owns": [
+            "Tipo fechado Priority",
+            "Entidade Todo efetiva",
+            "Regra canônica de prioridade padrão medium"
+          ],
+          "mayDependOn": [],
+          "mustNotDependOn": [
+            "Aplicação",
+            "Fastify/HTTP",
+            "Persistência concreta",
+            "React/DOM"
+          ],
+          "publicSurface": [
+            "Priority = low | medium | high",
+            "Todo com priority obrigatória",
+            "Função pura de normalização de prioridade ausente para medium"
+          ]
+        },
+        {
+          "name": "Aplicação backend",
+          "responsibility": "Executar criação, consulta, conclusão e exclusão através da porta TodoRepository e mapear Todo para TodoTO.",
+          "owns": [
+            "Comandos dos casos de uso",
+            "TodoTO do backend",
+            "Orquestração e validações de negócio"
+          ],
+          "mayDependOn": [
+            "Domínio Todo"
+          ],
+          "mustNotDependOn": [
+            "Fastify",
+            "React",
+            "Detalhes internos do InMemoryTodoRepository"
+          ],
+          "publicSurface": [
+            "CreateTodo aceitando priority opcional durante a compatibilidade",
+            "GetTodo e GetAllTodos retornando priority efetiva",
+            "MarkTodoStatus preservando priority"
+          ]
+        },
+        {
+          "name": "API REST Fastify",
+          "responsibility": "Validar entradas HTTP, traduzir payloads para comandos e serializar respostas.",
+          "owns": [
+            "Schemas JSON de requisição e resposta",
+            "Rotas /api/todos",
+            "Tradução de erros HTTP"
+          ],
+          "mayDependOn": [
+            "Aplicação backend"
+          ],
+          "mustNotDependOn": [
+            "Estado interno do repositório",
+            "Componentes frontend"
+          ],
+          "publicSurface": [
+            "GET /api/todos",
+            "GET /api/todos/:id",
+            "POST /api/todos",
+            "PUT /api/todos/:id/status",
+            "DELETE /api/todos/:id"
+          ]
+        },
+        {
+          "name": "Persistência em memória",
+          "responsibility": "Armazenar tarefas durante a vida do processo e adaptar registros armazenados sem priority para Todo efetivo.",
+          "owns": [
+            "Coleção volátil de tarefas",
+            "Implementação de TodoRepository",
+            "Compatibilidade de leitura de registro legado"
+          ],
+          "mayDependOn": [
+            "Domínio Todo"
+          ],
+          "mustNotDependOn": [
+            "Fastify",
+            "Casos de uso concretos",
+            "Frontend"
+          ],
+          "publicSurface": [
+            "TodoRepository implementado por InMemoryTodoRepository"
+          ]
+        },
+        {
+          "name": "Cliente HTTP frontend",
+          "responsibility": "Definir comandos e respostas HTTP do frontend e normalizar respostas antigas antes de entregá-las à UI.",
+          "owns": [
+            "AddTodoCommand",
+            "Representação wire tolerante",
+            "TodoTO efetivo consumido pelos componentes"
+          ],
+          "mayDependOn": [
+            "Fetch API"
+          ],
+          "mustNotDependOn": [
+            "Componentes visuais específicos",
+            "Backend em tempo de compilação"
+          ],
+          "publicSurface": [
+            "TodoTO com priority obrigatória para a UI",
+            "AddTodoCommand com priority",
+            "Normalização de priority ausente para medium",
+            "validateResponse"
+          ]
+        },
+        {
+          "name": "Formulário de criação",
+          "responsibility": "Coletar descrição e uma prioridade, inicialmente Média, e enviar o comando de criação.",
+          "owns": [
+            "Estado da seleção",
+            "Select nativo rotulado",
+            "Reset após criação bem-sucedida"
+          ],
+          "mayDependOn": [
+            "Cliente HTTP frontend",
+            "TanStack Query",
+            "React"
+          ],
+          "mustNotDependOn": [
+            "Repositório backend",
+            "Schemas Fastify"
+          ],
+          "publicSurface": [
+            "AddTodoForm",
+            "useAddTodo"
+          ]
+        },
+        {
+          "name": "Lista e itens de tarefas",
+          "responsibility": "Exibir prioridade textual, derivar a lista visível pelo filtro ativo e manter ações disponíveis.",
+          "owns": [
+            "Estado local do filtro",
+            "Derivação visibleTodos",
+            "Apresentação textual da prioridade",
+            "Indicação acessível do filtro ativo"
+          ],
+          "mayDependOn": [
+            "Cliente HTTP frontend",
+            "React",
+            "Hooks de consulta e mutação"
+          ],
+          "mustNotDependOn": [
+            "Persistência backend",
+            "Mutação destrutiva da coleção consultada"
+          ],
+          "publicSurface": [
+            "TodoList",
+            "TodoItem",
+            "Filtros Todas, Baixa, Média e Alta"
+          ]
+        }
+      ],
+      "contracts": [
+        {
+          "name": "Priority Canonical Contract",
+          "kind": "module",
+          "producer": "Domínio Todo",
+          "consumers": [
+            "Aplicação backend",
+            "API REST Fastify",
+            "Cliente HTTP frontend",
+            "Formulário de criação",
+            "Lista e itens de tarefas"
+          ],
+          "description": "Os valores técnicos canônicos são `low`, `medium` e `high`; a interface apresenta Baixa, Média e Alta. Ausência representa prioridade efetiva `medium`, não um quarto valor.",
+          "compatibility": "Adicionar ou renomear valores exige análise de compatibilidade. Consumidores devem tolerar ausência durante a janela de transição, mas rejeitar valores explícitos desconhecidos nas entradas do backend."
+        },
+        {
+          "name": "Create Todo API Contract",
+          "kind": "api",
+          "producer": "API REST Fastify",
+          "consumers": [
+            "Cliente HTTP frontend",
+            "Clientes HTTP existentes"
+          ],
+          "description": "POST /api/todos aceita description e priority. Priority usa enum fechado; durante a compatibilidade, o campo é opcional e sua ausência cria a tarefa como `medium`. A resposta sempre inclui a prioridade efetiva.",
+          "compatibility": "Mudança aditiva. Não tornar priority obrigatória enquanto clientes legados puderem enviar apenas description."
+        },
+        {
+          "name": "Todo Read API Contract",
+          "kind": "api",
+          "producer": "API REST Fastify",
+          "consumers": [
+            "Cliente HTTP frontend"
+          ],
+          "description": "GET individual, GET de coleção e resposta de POST expõem id, description, done e priority efetiva.",
+          "compatibility": "O frontend deve tolerar temporariamente respostas antigas sem priority e normalizá-las para `medium`."
+        },
+        {
+          "name": "Repository Normalization Contract",
+          "kind": "storage",
+          "producer": "Persistência em memória",
+          "consumers": [
+            "Aplicação backend"
+          ],
+          "description": "A representação armazenada pode conter registros legados sem priority, mas Todo devolvido pela porta do repositório deve possuir prioridade efetiva válida.",
+          "compatibility": "Sem backfill. A normalização de ausência para `medium` deve permanecer enquanto registros legados forem suportados."
+        },
+        {
+          "name": "Status Preservation Contract",
+          "kind": "module",
+          "producer": "Aplicação backend",
+          "consumers": [
+            "API REST Fastify",
+            "Persistência em memória"
+          ],
+          "description": "Alterar done modifica somente o estado de conclusão e preserva id, description e priority.",
+          "compatibility": "Mantém o contrato atual do endpoint de status; nenhuma edição de prioridade é adicionada."
+        },
+        {
+          "name": "Client-side Filter Contract",
+          "kind": "runtime",
+          "producer": "Lista e itens de tarefas",
+          "consumers": [
+            "Usuário da aplicação"
+          ],
+          "description": "Todas é o filtro inicial; Baixa, Média e Alta operam sobre priority efetiva da coleção existente, sem alterar tarefas ou emitir novo contrato de consulta.",
+          "compatibility": "Concluir e excluir continuam disponíveis sob qualquer filtro; a contagem do rodapé mantém a semântica global sobre a coleção completa."
+        },
+        {
+          "name": "Accessible Priority Interaction Contract",
+          "kind": "runtime",
+          "producer": "Formulário de criação e Lista e itens de tarefas",
+          "consumers": [
+            "Usuário da aplicação"
+          ],
+          "description": "A criação usa controle nativo rotulado, a prioridade aparece como texto legível e o filtro ativo possui indicação programática e visual que não depende somente de cor.",
+          "compatibility": "Preserva operação por teclado e nomes acessíveis dos controles existentes."
+        },
+        {
+          "name": "Repository Security Contract",
+          "kind": "security",
+          "producer": "Todos os módulos",
+          "consumers": [
+            "Build e implantação"
+          ],
+          "description": "A evolução não requer credenciais, integrações externas nem configuração secreta; nenhum segredo real pode ser versionado.",
+          "compatibility": "Regra constitucional permanente."
+        }
+      ],
+      "dataArchitecture": [
+        {
+          "resource": "Todo efetivo",
+          "owner": "Domínio Todo",
+          "storage": "Objeto TypeScript trafegado pelos casos de uso e pela porta TodoRepository.",
+          "change": "Adicionar priority obrigatória e fechada após normalização.",
+          "migrationRequired": false,
+          "compatibility": "Todo materializado sem prioridade deve receber `medium` na fronteira de leitura."
+        },
+        {
+          "resource": "Registro de tarefa em memória",
+          "owner": "Persistência em memória",
+          "storage": "Coleção privada do InMemoryTodoRepository, volátil durante a vida do processo backend.",
+          "change": "Armazenar priority nas novas tarefas e aceitar internamente registro legado sem o campo para leitura compatível.",
+          "migrationRequired": false,
+          "compatibility": "Sem backfill ou schema; ausência é normalizada para `medium`. Reiniciar o backend continua apagando os dados."
+        },
+        {
+          "resource": "Representação HTTP Todo",
+          "owner": "API REST Fastify",
+          "storage": "JSON transitório nas respostas GET/POST.",
+          "change": "Adicionar priority efetiva obrigatória nas respostas.",
+          "migrationRequired": true,
+          "compatibility": "Expansão aditiva; consumidores antigos podem ignorar o campo e o frontend novo tolera sua ausência durante rollback."
+        },
+        {
+          "resource": "Comando HTTP de criação",
+          "owner": "API REST Fastify",
+          "storage": "JSON transitório no POST /api/todos.",
+          "change": "Adicionar priority com enum `low|medium|high`.",
+          "migrationRequired": true,
+          "compatibility": "Campo permanece opcional durante a janela de compatibilidade e recebe default `medium`."
+        },
+        {
+          "resource": "Estado do filtro",
+          "owner": "Lista e itens de tarefas",
+          "storage": "Estado React volátil, inicialmente Todas.",
+          "change": "Novo estado derivado exclusivamente no cliente.",
+          "migrationRequired": false,
+          "compatibility": "Não altera a coleção da query nem o contrato do backend."
+        }
+      ],
+      "crossCuttingRules": [
+        "Toda mudança funcional deve incluir ou atualizar testes automatizados relevantes, executados com sucesso antes da conclusão.",
+        "Nenhum segredo, token, chave, senha ou credencial real pode entrar no Git, nos assets ou em configurações versionadas.",
+        "Fastify JSON Schema é a autoridade de validação runtime do enum recebido; tipos TypeScript isolados não são validação suficiente.",
+        "A regra de normalização deve ser única no backend e aplicada antes de produzir qualquer TodoTO; o frontend mantém apenas fallback defensivo de compatibilidade.",
+        "Não há autenticação nem tenancy nesta evolução; não introduzir esses limites incidentalmente.",
+        "A operação de filtro é local, síncrona e sem efeitos colaterais; a coleção retornada pelo TanStack Query não deve ser mutada.",
+        "As mutações existentes continuam sendo as fronteiras de concorrência. Após criar, concluir ou excluir, a invalidação/refetch deve manter a coleção canônica, e visibleTodos deve ser recalculada.",
+        "Priority deve sobreviver à atualização de done por atualização parcial lógica do objeto existente.",
+        "Persistência significa duração do processo backend atual. Sobrevivência a reinício exige Requirement e arquitetura separados.",
+        "Não adicionar endpoints de filtro, edição de prioridade, ordenação automática, banco de dados ou integração externa.",
+        "Reutilizar React, TanStack Query, Fastify, Vitest, Testing Library e MSW existentes; nenhuma capability catalogada justifica substituir a arquitetura atual."
+      ],
+      "migrationStrategy": [
+        "Definir primeiro os valores canônicos e a normalização `ausente -> medium` nas fronteiras backend e frontend.",
+        "Aplicar expand-first no backend: aceitar POST com ou sem priority, validar valores explícitos e sempre devolver priority efetiva.",
+        "Implantar ou entregar em seguida o frontend tolerante, que aceita resposta sem priority, envia o novo campo e oferece exibição e filtros.",
+        "Manter a janela bidirecional: frontend novo funciona com backend antigo pela normalização defensiva; backend novo funciona com frontend antigo pelo default do POST.",
+        "Não executar migração de banco ou backfill; o armazenamento é apenas em memória.",
+        "Para rollback do frontend, o backend continua aceitando POST legado. Para rollback do backend, o frontend interpreta respostas sem priority como Média e deve evitar depender de endpoint novo.",
+        "Não remover a tolerância de ausência sem uma evolução posterior que confirme o encerramento da janela de compatibilidade."
+      ],
+      "implementationSequence": [
+        "Estabelecer o contrato canônico Priority e a normalização efetiva no domínio/adaptadores.",
+        "Estender porta de repositório, casos de uso e mapeamento TodoTO, preservando priority na mudança de status.",
+        "Expandir schemas e handlers Fastify com enum runtime, default compatível e respostas completas.",
+        "Atualizar o cliente HTTP frontend para comandos novos e leitura tolerante.",
+        "Adicionar seleção Média por padrão e envio da prioridade no formulário.",
+        "Adicionar texto de prioridade e filtros derivados na lista, preservando coleção completa e contagem global.",
+        "Cobrir contratos, compatibilidade legada, três prioridades, filtros e regressões de concluir/excluir.",
+        "Executar `npm run test:ci` e `npm run check` como gates finais."
+      ],
+      "plannerGuidance": [
+        "Não existem Stories anteriores para revisar; criar uma nova DAG para esta evolução sem decompor trabalho histórico.",
+        "Codificar como pré-requisito o contrato canônico e a normalização antes dos consumidores backend e frontend.",
+        "Garantir que o backend compatível esteja disponível antes de tornar o frontend dependente do novo payload.",
+        "Manter filtragem no frontend; não planejar endpoint, banco de dados ou migração persistente.",
+        "Preservar explicitamente a contagem global do rodapé e as ações de conclusão/exclusão sob filtro ativo.",
+        "Exigir cobertura dos três valores, default Média, POST legado, registros/respostas legados, enum inválido, nova consulta após criação e ações sob filtro.",
+        "Tratar reload como nova consulta ao mesmo processo backend; não prometer sobrevivência após reinício.",
+        "Inserir testes e checks de ambos os workspaces como gates obrigatórios da DAG, em conformidade com a Constituição."
+      ],
+      "adrRecommendations": [
+        "Após a implementação, considerar ADR para a representação canônica de Priority (`low|medium|high`), seus rótulos de interface e a política de compatibilidade `ausente -> medium`.",
+        "Após a implementação, considerar ADR para registrar que a filtragem de prioridade é derivada no frontend sobre GET /api/todos, sem endpoint específico.",
+        "Não registrar ADR de banco ou persistência durável; essas capacidades não fazem parte desta evolução."
+      ],
+      "risks": [
+        {
+          "level": "medium",
+          "description": "Tornar priority obrigatória imediatamente no POST quebraria clientes existentes.",
+          "mitigation": "Manter o campo opcional durante a transição e aplicar `medium` quando ausente."
+        },
+        {
+          "level": "medium",
+          "description": "Normalizações duplicadas podem produzir prioridades diferentes entre endpoints e interface.",
+          "mitigation": "Centralizar a prioridade efetiva no backend e manter no frontend apenas fallback defensivo."
+        },
+        {
+          "level": "medium",
+          "description": "Tipos TypeScript não impedem valores arbitrários recebidos por HTTP.",
+          "mitigation": "Usar enum no JSON Schema Fastify e testes de contrato para valores inválidos."
+        },
+        {
+          "level": "medium",
+          "description": "Filtrar destrutivamente ou passar apenas visibleTodos ao rodapé pode alterar dados e contagens existentes.",
+          "mitigation": "Derivar visibleTodos sem mutação e calcular o rodapé com a coleção completa."
+        },
+        {
+          "level": "medium",
+          "description": "O requisito de prioridade após reload pode ser confundido com durabilidade após reinício do backend.",
+          "mitigation": "Validar por nova consulta enquanto o processo está ativo e explicitar que a persistência atual é volátil."
+        },
+        {
+          "level": "low",
+          "description": "A atualização de done pode descartar priority se reconstruir a tarefa parcialmente.",
+          "mitigation": "Atualizar por preservação do objeto existente e adicionar teste de regressão."
+        },
+        {
+          "level": "low",
+          "description": "Cor isolada ou filtro sem estado acessível prejudicaria compreensão e operação.",
+          "mitigation": "Exibir rótulos textuais, usar controles nativos e indicar programaticamente o filtro ativo."
+        },
+        {
+          "level": "low",
+          "description": "A entrega pode violar a Constituição se testes afetados não forem atualizados e executados.",
+          "mitigation": "Tornar `npm run test:ci` e `npm run check` gates de conclusão."
+        }
+      ]
+    }
+  ],
+  "architectureDecisions": [],
+  "repository": {
+    "status": "M backend/application/create-todo.test.ts\n M backend/application/create-todo.ts\n M backend/application/get-all-todos.test.ts\n M backend/application/get-all-todos.ts\n M backend/application/get-todo.test.ts\n M backend/application/get-todo.ts\n M backend/application/mark-todo-status.test.ts\n M backend/application/remove-todo.test.ts\n M backend/application/types.ts\n M backend/domain/todo.ts\n M backend/infrastructure/incoming.test.ts\n M backend/infrastructure/outgoing.test.ts\n M backend/infrastructure/outgoing.ts\n?? .factory/\n?? AGENTS.md\n?? backend/domain/todo.test.ts",
+    "log": "595a63e Vite (#2)\na24f879 fixed a few typos in the readme\nff9a1d0 Fixes + extra bonus\n9920c80 Make sure all calls have a JSON response\n86d49c7 Squash to hide solutions in history\nf50b0a4 Initial commit",
+    "files": [
+      ".devcontainer/devcontainer.json",
+      ".editorconfig",
+      ".gitignore",
+      ".nvmrc",
+      ".vscode/launch.json",
+      "LICENSE",
+      "README.md",
+      "backend/application/create-todo.test.ts",
+      "backend/application/create-todo.ts",
+      "backend/application/get-all-todos.test.ts",
+      "backend/application/get-all-todos.ts",
+      "backend/application/get-todo.test.ts",
+      "backend/application/get-todo.ts",
+      "backend/application/index.ts",
+      "backend/application/mark-todo-status.test.ts",
+      "backend/application/mark-todo-status.ts",
+      "backend/application/remove-todo.test.ts",
+      "backend/application/remove-todo.ts",
+      "backend/application/types.ts",
+      "backend/domain/todo.ts",
+      "backend/infrastructure/incoming.test.ts",
+      "backend/infrastructure/incoming.ts",
+      "backend/infrastructure/outgoing.test.ts",
+      "backend/infrastructure/outgoing.ts",
+      "backend/main/dependency-injection.ts",
+      "backend/main/main.e2e.test.ts",
+      "backend/main/main.ts",
+      "backend/package.json",
+      "backend/tsconfig.json",
+      "backend/vitest.config.ts",
+      "docs/assets/add-todo-closeup-empty.png",
+      "docs/assets/add-todo-closeup-error.png",
+      "docs/assets/application.png",
+      "docs/assets/error-screen.png",
+      "docs/assets/footer-closeup-all-done.png",
+      "docs/assets/footer-closeup-items.png",
+      "docs/assets/ports.png",
+      "frontend/README.md",
+      "frontend/index.html",
+      "frontend/package.json",
+      "frontend/src/app.module.css",
+      "frontend/src/app.test.tsx",
+      "frontend/src/app.tsx",
+      "frontend/src/assets/background.jpg",
+      "frontend/src/assets/inter-italic.var.woff2",
+      "frontend/src/assets/inter-roman.var.woff2",
+      "frontend/src/components/add-todo/add-todo.module.css",
+      "frontend/src/components/add-todo/add-todo.test.tsx",
+      "frontend/src/components/add-todo/index.tsx",
+      "frontend/src/components/add-todo/use-add-todo.ts",
+      "frontend/src/components/add-todo/validate.test.ts",
+      "frontend/src/components/add-todo/validate.ts",
+      "frontend/src/components/footer/count.test.ts",
+      "frontend/src/components/footer/count.ts",
+      "frontend/src/components/footer/footer.module.css",
+      "frontend/src/components/footer/footer.test.tsx",
+      "frontend/src/components/footer/index.tsx",
+      "frontend/src/components/remove-todo/index.tsx",
+      "frontend/src/components/remove-todo/remove-todo.module.css",
+      "frontend/src/components/remove-todo/use-remove-todo.ts",
+      "frontend/src/components/todo-item/index.tsx",
+      "frontend/src/components/todo-item/todo-item.module.css",
+      "frontend/src/components/todo-item/use-mark-todo-status.ts",
+      "frontend/src/components/todo-list/index.tsx",
+      "frontend/src/components/todo-list/todo-list.module.css",
+      "frontend/src/components/todo-list/use-todos.ts",
+      "frontend/src/index.css",
+      "frontend/src/index.tsx",
+      "frontend/src/lib/api.ts",
+      "frontend/src/lib/app-providers.tsx",
+      "frontend/src/lib/placeholders/broken.svg",
+      "frontend/src/lib/placeholders/empty-state.svg",
+      "frontend/src/lib/placeholders/empty-state.tsx",
+      "frontend/src/lib/placeholders/error-placeholder.tsx",
+      "frontend/src/lib/placeholders/image-placeholder.module.css",
+      "frontend/src/lib/placeholders/loading-placeholder.module.css",
+      "frontend/src/lib/placeholders/loading-placeholder.tsx",
+      "frontend/src/lib/trash-icon.tsx",
+      "frontend/src/setupTests.ts",
+      "frontend/src/test-lib/test-server.ts",
+      "frontend/src/test-lib/test-utils.tsx",
+      "frontend/tsconfig.json",
+      "frontend/tsconfig.node.json",
+      "frontend/vite.config.ts",
+      "package-lock.json",
+      "package.json"
+    ]
+  },
+  "policy": {
+    "protectDeliveredBehavior": true,
+    "deduplicateEquivalentChecks": true,
+    "preferMinimalHighValueSuite": true
+  }
+}

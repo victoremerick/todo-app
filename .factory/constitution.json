@@ -1,0 +1,46 @@
+{
+  "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+  "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+  "version": 1,
+  "rules": [
+    {
+      "id": "119ead9e-98e8-4d61-a351-98b38d93105d",
+      "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+      "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+      "key": "tests-required",
+      "title": "Testes obrigatórios",
+      "statement": "Toda mudança funcional deve incluir ou atualizar testes automatizados relevantes e esses testes devem ser executados antes da conclusão.",
+      "severity": "required",
+      "scope": [
+        "development",
+        "qa"
+      ],
+      "rationale": "Evitar regressões e impedir entrega sem validação objetiva.",
+      "source": "default",
+      "enabled": true,
+      "createdAt": "2026-08-30T13:46:52.025Z",
+      "updatedAt": "2026-08-30T13:46:52.025Z"
+    },
+    {
+      "id": "0ac5f45d-297a-4e87-b953-448cb94b8604",
+      "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+      "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+      "key": "no-secrets-in-git",
+      "title": "Nenhum segredo no Git",
+      "statement": "Credenciais, tokens, chaves privadas, senhas e secrets reais não podem ser persistidos no repositório Git, imagens ou arquivos versionados.",
+      "severity": "forbidden",
+      "scope": [
+        "security",
+        "git",
+        "deployment"
+      ],
+      "rationale": "Segredos versionados representam risco de vazamento e comprometimento persistente.",
+      "source": "default",
+      "enabled": true,
+      "createdAt": "2026-08-30T13:46:52.025Z",
+      "updatedAt": "2026-08-30T13:46:52.025Z"
+    }
+  ],
+  "createdAt": "2026-08-30T13:46:52.025Z",
+  "updatedAt": "2026-08-30T13:46:52.025Z"
+}

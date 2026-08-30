@@ -49,7 +49,7 @@ describe("REST api", () => {
 
         await expect(call).resolves.toMatchObject({
             status: 200,
-            data: todos,
+            data: todos.map(({ priority: _priority, ...todo }) => todo),
         });
     });
 
@@ -64,7 +64,7 @@ describe("REST api", () => {
 
         await expect(call).resolves.toMatchObject({
             status: 200,
-            data: todo,
+            data: { id: todo.id, description: todo.description, done: todo.done },
         });
         expect(useCases.getTodo).toHaveBeenCalledWith({ id: todo.id });
     });
@@ -100,7 +100,11 @@ describe("REST api", () => {
 
         await expect(call).resolves.toMatchObject({
             status: 200,
-            data: expectedTodo,
+            data: {
+                id: expectedTodo.id,
+                description: expectedTodo.description,
+                done: expectedTodo.done,
+            },
         });
         expect(useCases.createTodo).toHaveBeenCalledWith({
             description: expectedTodo.description,
@@ -176,11 +180,19 @@ describe("REST api", () => {
     });
 });
 
-function aTodo(overrides: Partial<{ id: string; description: string; done: boolean }> = {}) {
+function aTodo(
+    overrides: Partial<{
+        id: string;
+        description: string;
+        done: boolean;
+        priority: "low" | "medium" | "high";
+    }> = {},
+) {
     return {
         id: randomUUID(),
         description: randomUUID(),
         done: false,
+        priority: "medium" as const,
         ...overrides,
     };
 }

@@ -17,12 +17,29 @@ describe("Create Todo", () => {
 
         expect(response).toEqual({
             status: "OK",
-            result: { id: expect.any(String), description: "go to gym", done: false },
+            result: {
+                id: expect.any(String),
+                description: "go to gym",
+                done: false,
+                priority: "medium",
+            },
         });
 
         expect(todoRepository.getAll()).toEqual([
-            { id: expect.any(String), description: "go to gym", done: false },
+            {
+                id: expect.any(String),
+                description: "go to gym",
+                done: false,
+                priority: "medium",
+            },
         ]);
+    });
+
+    test.each(["low", "medium", "high"] as const)("persists %s priority", (priority) => {
+        const response = createTodo({ description: "go to gym", priority });
+
+        expect(response).toMatchObject({ status: "OK", result: { priority } });
+        expect(todoRepository.getAll()).toEqual([expect.objectContaining({ priority })]);
     });
 
     test.each(["", "  ", "\t"])(

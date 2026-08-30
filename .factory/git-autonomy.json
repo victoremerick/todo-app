@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "localGitAutonomy": "full_within_assigned_worktree",
+  "allowedLocalOperations": [
+    "status",
+    "diff",
+    "log",
+    "show",
+    "branch",
+    "rev-parse",
+    "merge-base",
+    "blame",
+    "add",
+    "restore",
+    "checkout paths",
+    "switch current/story-safe branches",
+    "stash",
+    "reset local uncommitted state",
+    "clean generated/untracked files after inspection",
+    "merge",
+    "rebase",
+    "cherry-pick",
+    "revert",
+    "conflict resolution"
+  ],
+  "repositoryManagerOwnedOperations": [
+    "clone",
+    "fetch authenticated upstream",
+    "pull authenticated upstream",
+    "push",
+    "remote credential changes"
+  ],
+  "rules": [
+    "Resolve technical Git problems autonomously when they can be fixed inside the assigned worktree.",
+    "Do not ask the user to run routine Git repair commands.",
+    "Do not rewrite completed/delivered history or force-push.",
+    "Do not expose, print, copy, or search for private SSH keys or Git credentials.",
+    "If a remote-authenticated operation is required, report the exact Repository Manager operation needed rather than attempting to bypass credential isolation."
+  ],
+  "doctor": {
+    "healthy": true,
+    "repaired": true,
+    "actions": [
+      "pruned stale worktree metadata"
+    ],
+    "warnings": [],
+    "branch": "factory/story-0f0a6afa-1-d465fd2b",
+    "commit": "595a63ebfe01ae6b0527f5d0ae37c3dbe0fee841"
+  }
+}

@@ -12,9 +12,19 @@ describe("Remove Todo", () => {
     });
 
     test("can remove a todo", () => {
-        const todo1 = { id: "1", description: "something something", done: true };
+        const todo1 = {
+            id: "1",
+            description: "something something",
+            done: true,
+            priority: "medium" as const,
+        };
         todoRepository.save(todo1);
-        const todo2 = { id: "2", description: "something else", done: false };
+        const todo2 = {
+            id: "2",
+            description: "something else",
+            done: false,
+            priority: "medium" as const,
+        };
         todoRepository.save(todo2);
 
         removeTodo({ id: todo1.id });

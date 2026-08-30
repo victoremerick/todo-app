@@ -1,0 +1,397 @@
+[
+  {
+    "id": "1b9e67c1-6d55-4617-84cb-38c7b7394462",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "evolutionId": "dfffe9b0-82c6-4b00-95ef-3243bb2a3a7d",
+    "triggerEventIds": [],
+    "triggerReason": "Initial project architecture must be defined before the first DAG is planned.",
+    "repositoryCommit": "595a63e",
+    "createdAt": "2026-08-30T13:50:35.842Z",
+    "summary": "A evolução cabe na arquitetura React + Fastify existente, sem novos serviços ou dependências. A prioridade será um valor fechado (`low`, `medium`, `high`) no contrato técnico, apresentado como Baixa, Média e Alta. O backend permanece responsável por validar e materializar a prioridade efetiva; dados e payloads legados sem o campo tornam-se `medium`. A filtragem permanece local no frontend, sobre a coleção já retornada por `GET /api/todos`.",
+    "changeScope": [
+      "Estender o domínio Todo, comandos e DTOs com prioridade.",
+      "Expandir os schemas Fastify e o contrato HTTP do frontend.",
+      "Persistir prioridade no InMemoryTodoRepository e normalizar registros legados.",
+      "Adicionar seleção de prioridade na criação, texto de prioridade nos itens e filtros locais.",
+      "Preservar criação, conclusão, exclusão e contagem global existentes.",
+      "Atualizar e executar testes automatizados de backend e frontend."
+    ],
+    "moduleBoundaries": [
+      {
+        "name": "Domínio Todo",
+        "responsibility": "Definir Todo e Priority, garantindo que objetos de domínio materializados possuam prioridade efetiva válida.",
+        "owns": [
+          "Tipo fechado Priority",
+          "Entidade Todo efetiva",
+          "Regra canônica de prioridade padrão medium"
+        ],
+        "mayDependOn": [],
+        "mustNotDependOn": [
+          "Aplicação",
+          "Fastify/HTTP",
+          "Persistência concreta",
+          "React/DOM"
+        ],
+        "publicSurface": [
+          "Priority = low | medium | high",
+          "Todo com priority obrigatória",
+          "Função pura de normalização de prioridade ausente para medium"
+        ]
+      },
+      {
+        "name": "Aplicação backend",
+        "responsibility": "Executar criação, consulta, conclusão e exclusão através da porta TodoRepository e mapear Todo para TodoTO.",
+        "owns": [
+          "Comandos dos casos de uso",
+          "TodoTO do backend",
+          "Orquestração e validações de negócio"
+        ],
+        "mayDependOn": [
+          "Domínio Todo"
+        ],
+        "mustNotDependOn": [
+          "Fastify",
+          "React",
+          "Detalhes internos do InMemoryTodoRepository"
+        ],
+        "publicSurface": [
+          "CreateTodo aceitando priority opcional durante a compatibilidade",
+          "GetTodo e GetAllTodos retornando priority efetiva",
+          "MarkTodoStatus preservando priority"
+        ]
+      },
+      {
+        "name": "API REST Fastify",
+        "responsibility": "Validar entradas HTTP, traduzir payloads para comandos e serializar respostas.",
+        "owns": [
+          "Schemas JSON de requisição e resposta",
+          "Rotas /api/todos",
+          "Tradução de erros HTTP"
+        ],
+        "mayDependOn": [
+          "Aplicação backend"
+        ],
+        "mustNotDependOn": [
+          "Estado interno do repositório",
+          "Componentes frontend"
+        ],
+        "publicSurface": [
+          "GET /api/todos",
+          "GET /api/todos/:id",
+          "POST /api/todos",
+          "PUT /api/todos/:id/status",
+          "DELETE /api/todos/:id"
+        ]
+      },
+      {
+        "name": "Persistência em memória",
+        "responsibility": "Armazenar tarefas durante a vida do processo e adaptar registros armazenados sem priority para Todo efetivo.",
+        "owns": [
+          "Coleção volátil de tarefas",
+          "Implementação de TodoRepository",
+          "Compatibilidade de leitura de registro legado"
+        ],
+        "mayDependOn": [
+          "Domínio Todo"
+        ],
+        "mustNotDependOn": [
+          "Fastify",
+          "Casos de uso concretos",
+          "Frontend"
+        ],
+        "publicSurface": [
+          "TodoRepository implementado por InMemoryTodoRepository"
+        ]
+      },
+      {
+        "name": "Cliente HTTP frontend",
+        "responsibility": "Definir comandos e respostas HTTP do frontend e normalizar respostas antigas antes de entregá-las à UI.",
+        "owns": [
+          "AddTodoCommand",
+          "Representação wire tolerante",
+          "TodoTO efetivo consumido pelos componentes"
+        ],
+        "mayDependOn": [
+          "Fetch API"
+        ],
+        "mustNotDependOn": [
+          "Componentes visuais específicos",
+          "Backend em tempo de compilação"
+        ],
+        "publicSurface": [
+          "TodoTO com priority obrigatória para a UI",
+          "AddTodoCommand com priority",
+          "Normalização de priority ausente para medium",
+          "validateResponse"
+        ]
+      },
+      {
+        "name": "Formulário de criação",
+        "responsibility": "Coletar descrição e uma prioridade, inicialmente Média, e enviar o comando de criação.",
+        "owns": [
+          "Estado da seleção",
+          "Select nativo rotulado",
+          "Reset após criação bem-sucedida"
+        ],
+        "mayDependOn": [
+          "Cliente HTTP frontend",
+          "TanStack Query",
+          "React"
+        ],
+        "mustNotDependOn": [
+          "Repositório backend",
+          "Schemas Fastify"
+        ],
+        "publicSurface": [
+          "AddTodoForm",
+          "useAddTodo"
+        ]
+      },
+      {
+        "name": "Lista e itens de tarefas",
+        "responsibility": "Exibir prioridade textual, derivar a lista visível pelo filtro ativo e manter ações disponíveis.",
+        "owns": [
+          "Estado local do filtro",
+          "Derivação visibleTodos",
+          "Apresentação textual da prioridade",
+          "Indicação acessível do filtro ativo"
+        ],
+        "mayDependOn": [
+          "Cliente HTTP frontend",
+          "React",
+          "Hooks de consulta e mutação"
+        ],
+        "mustNotDependOn": [
+          "Persistência backend",
+          "Mutação destrutiva da coleção consultada"
+        ],
+        "publicSurface": [
+          "TodoList",
+          "TodoItem",
+          "Filtros Todas, Baixa, Média e Alta"
+        ]
+      }
+    ],
+    "contracts": [
+      {
+        "name": "Priority Canonical Contract",
+        "kind": "module",
+        "producer": "Domínio Todo",
+        "consumers": [
+          "Aplicação backend",
+          "API REST Fastify",
+          "Cliente HTTP frontend",
+          "Formulário de criação",
+          "Lista e itens de tarefas"
+        ],
+        "description": "Os valores técnicos canônicos são `low`, `medium` e `high`; a interface apresenta Baixa, Média e Alta. Ausência representa prioridade efetiva `medium`, não um quarto valor.",
+        "compatibility": "Adicionar ou renomear valores exige análise de compatibilidade. Consumidores devem tolerar ausência durante a janela de transição, mas rejeitar valores explícitos desconhecidos nas entradas do backend."
+      },
+      {
+        "name": "Create Todo API Contract",
+        "kind": "api",
+        "producer": "API REST Fastify",
+        "consumers": [
+          "Cliente HTTP frontend",
+          "Clientes HTTP existentes"
+        ],
+        "description": "POST /api/todos aceita description e priority. Priority usa enum fechado; durante a compatibilidade, o campo é opcional e sua ausência cria a tarefa como `medium`. A resposta sempre inclui a prioridade efetiva.",
+        "compatibility": "Mudança aditiva. Não tornar priority obrigatória enquanto clientes legados puderem enviar apenas description."
+      },
+      {
+        "name": "Todo Read API Contract",
+        "kind": "api",
+        "producer": "API REST Fastify",
+        "consumers": [
+          "Cliente HTTP frontend"
+        ],
+        "description": "GET individual, GET de coleção e resposta de POST expõem id, description, done e priority efetiva.",
+        "compatibility": "O frontend deve tolerar temporariamente respostas antigas sem priority e normalizá-las para `medium`."
+      },
+      {
+        "name": "Repository Normalization Contract",
+        "kind": "storage",
+        "producer": "Persistência em memória",
+        "consumers": [
+          "Aplicação backend"
+        ],
+        "description": "A representação armazenada pode conter registros legados sem priority, mas Todo devolvido pela porta do repositório deve possuir prioridade efetiva válida.",
+        "compatibility": "Sem backfill. A normalização de ausência para `medium` deve permanecer enquanto registros legados forem suportados."
+      },
+      {
+        "name": "Status Preservation Contract",
+        "kind": "module",
+        "producer": "Aplicação backend",
+        "consumers": [
+          "API REST Fastify",
+          "Persistência em memória"
+        ],
+        "description": "Alterar done modifica somente o estado de conclusão e preserva id, description e priority.",
+        "compatibility": "Mantém o contrato atual do endpoint de status; nenhuma edição de prioridade é adicionada."
+      },
+      {
+        "name": "Client-side Filter Contract",
+        "kind": "runtime",
+        "producer": "Lista e itens de tarefas",
+        "consumers": [
+          "Usuário da aplicação"
+        ],
+        "description": "Todas é o filtro inicial; Baixa, Média e Alta operam sobre priority efetiva da coleção existente, sem alterar tarefas ou emitir novo contrato de consulta.",
+        "compatibility": "Concluir e excluir continuam disponíveis sob qualquer filtro; a contagem do rodapé mantém a semântica global sobre a coleção completa."
+      },
+      {
+        "name": "Accessible Priority Interaction Contract",
+        "kind": "runtime",
+        "producer": "Formulário de criação e Lista e itens de tarefas",
+        "consumers": [
+          "Usuário da aplicação"
+        ],
+        "description": "A criação usa controle nativo rotulado, a prioridade aparece como texto legível e o filtro ativo possui indicação programática e visual que não depende somente de cor.",
+        "compatibility": "Preserva operação por teclado e nomes acessíveis dos controles existentes."
+      },
+      {
+        "name": "Repository Security Contract",
+        "kind": "security",
+        "producer": "Todos os módulos",
+        "consumers": [
+          "Build e implantação"
+        ],
+        "description": "A evolução não requer credenciais, integrações externas nem configuração secreta; nenhum segredo real pode ser versionado.",
+        "compatibility": "Regra constitucional permanente."
+      }
+    ],
+    "dataArchitecture": [
+      {
+        "resource": "Todo efetivo",
+        "owner": "Domínio Todo",
+        "storage": "Objeto TypeScript trafegado pelos casos de uso e pela porta TodoRepository.",
+        "change": "Adicionar priority obrigatória e fechada após normalização.",
+        "migrationRequired": false,
+        "compatibility": "Todo materializado sem prioridade deve receber `medium` na fronteira de leitura."
+      },
+      {
+        "resource": "Registro de tarefa em memória",
+        "owner": "Persistência em memória",
+        "storage": "Coleção privada do InMemoryTodoRepository, volátil durante a vida do processo backend.",
+        "change": "Armazenar priority nas novas tarefas e aceitar internamente registro legado sem o campo para leitura compatível.",
+        "migrationRequired": false,
+        "compatibility": "Sem backfill ou schema; ausência é normalizada para `medium`. Reiniciar o backend continua apagando os dados."
+      },
+      {
+        "resource": "Representação HTTP Todo",
+        "owner": "API REST Fastify",
+        "storage": "JSON transitório nas respostas GET/POST.",
+        "change": "Adicionar priority efetiva obrigatória nas respostas.",
+        "migrationRequired": true,
+        "compatibility": "Expansão aditiva; consumidores antigos podem ignorar o campo e o frontend novo tolera sua ausência durante rollback."
+      },
+      {
+        "resource": "Comando HTTP de criação",
+        "owner": "API REST Fastify",
+        "storage": "JSON transitório no POST /api/todos.",
+        "change": "Adicionar priority com enum `low|medium|high`.",
+        "migrationRequired": true,
+        "compatibility": "Campo permanece opcional durante a janela de compatibilidade e recebe default `medium`."
+      },
+      {
+        "resource": "Estado do filtro",
+        "owner": "Lista e itens de tarefas",
+        "storage": "Estado React volátil, inicialmente Todas.",
+        "change": "Novo estado derivado exclusivamente no cliente.",
+        "migrationRequired": false,
+        "compatibility": "Não altera a coleção da query nem o contrato do backend."
+      }
+    ],
+    "crossCuttingRules": [
+      "Toda mudança funcional deve incluir ou atualizar testes automatizados relevantes, executados com sucesso antes da conclusão.",
+      "Nenhum segredo, token, chave, senha ou credencial real pode entrar no Git, nos assets ou em configurações versionadas.",
+      "Fastify JSON Schema é a autoridade de validação runtime do enum recebido; tipos TypeScript isolados não são validação suficiente.",
+      "A regra de normalização deve ser única no backend e aplicada antes de produzir qualquer TodoTO; o frontend mantém apenas fallback defensivo de compatibilidade.",
+      "Não há autenticação nem tenancy nesta evolução; não introduzir esses limites incidentalmente.",
+      "A operação de filtro é local, síncrona e sem efeitos colaterais; a coleção retornada pelo TanStack Query não deve ser mutada.",
+      "As mutações existentes continuam sendo as fronteiras de concorrência. Após criar, concluir ou excluir, a invalidação/refetch deve manter a coleção canônica, e visibleTodos deve ser recalculada.",
+      "Priority deve sobreviver à atualização de done por atualização parcial lógica do objeto existente.",
+      "Persistência significa duração do processo backend atual. Sobrevivência a reinício exige Requirement e arquitetura separados.",
+      "Não adicionar endpoints de filtro, edição de prioridade, ordenação automática, banco de dados ou integração externa.",
+      "Reutilizar React, TanStack Query, Fastify, Vitest, Testing Library e MSW existentes; nenhuma capability catalogada justifica substituir a arquitetura atual."
+    ],
+    "migrationStrategy": [
+      "Definir primeiro os valores canônicos e a normalização `ausente -> medium` nas fronteiras backend e frontend.",
+      "Aplicar expand-first no backend: aceitar POST com ou sem priority, validar valores explícitos e sempre devolver priority efetiva.",
+      "Implantar ou entregar em seguida o frontend tolerante, que aceita resposta sem priority, envia o novo campo e oferece exibição e filtros.",
+      "Manter a janela bidirecional: frontend novo funciona com backend antigo pela normalização defensiva; backend novo funciona com frontend antigo pelo default do POST.",
+      "Não executar migração de banco ou backfill; o armazenamento é apenas em memória.",
+      "Para rollback do frontend, o backend continua aceitando POST legado. Para rollback do backend, o frontend interpreta respostas sem priority como Média e deve evitar depender de endpoint novo.",
+      "Não remover a tolerância de ausência sem uma evolução posterior que confirme o encerramento da janela de compatibilidade."
+    ],
+    "implementationSequence": [
+      "Estabelecer o contrato canônico Priority e a normalização efetiva no domínio/adaptadores.",
+      "Estender porta de repositório, casos de uso e mapeamento TodoTO, preservando priority na mudança de status.",
+      "Expandir schemas e handlers Fastify com enum runtime, default compatível e respostas completas.",
+      "Atualizar o cliente HTTP frontend para comandos novos e leitura tolerante.",
+      "Adicionar seleção Média por padrão e envio da prioridade no formulário.",
+      "Adicionar texto de prioridade e filtros derivados na lista, preservando coleção completa e contagem global.",
+      "Cobrir contratos, compatibilidade legada, três prioridades, filtros e regressões de concluir/excluir.",
+      "Executar `npm run test:ci` e `npm run check` como gates finais."
+    ],
+    "plannerGuidance": [
+      "Não existem Stories anteriores para revisar; criar uma nova DAG para esta evolução sem decompor trabalho histórico.",
+      "Codificar como pré-requisito o contrato canônico e a normalização antes dos consumidores backend e frontend.",
+      "Garantir que o backend compatível esteja disponível antes de tornar o frontend dependente do novo payload.",
+      "Manter filtragem no frontend; não planejar endpoint, banco de dados ou migração persistente.",
+      "Preservar explicitamente a contagem global do rodapé e as ações de conclusão/exclusão sob filtro ativo.",
+      "Exigir cobertura dos três valores, default Média, POST legado, registros/respostas legados, enum inválido, nova consulta após criação e ações sob filtro.",
+      "Tratar reload como nova consulta ao mesmo processo backend; não prometer sobrevivência após reinício.",
+      "Inserir testes e checks de ambos os workspaces como gates obrigatórios da DAG, em conformidade com a Constituição."
+    ],
+    "adrRecommendations": [
+      "Após a implementação, considerar ADR para a representação canônica de Priority (`low|medium|high`), seus rótulos de interface e a política de compatibilidade `ausente -> medium`.",
+      "Após a implementação, considerar ADR para registrar que a filtragem de prioridade é derivada no frontend sobre GET /api/todos, sem endpoint específico.",
+      "Não registrar ADR de banco ou persistência durável; essas capacidades não fazem parte desta evolução."
+    ],
+    "risks": [
+      {
+        "level": "medium",
+        "description": "Tornar priority obrigatória imediatamente no POST quebraria clientes existentes.",
+        "mitigation": "Manter o campo opcional durante a transição e aplicar `medium` quando ausente."
+      },
+      {
+        "level": "medium",
+        "description": "Normalizações duplicadas podem produzir prioridades diferentes entre endpoints e interface.",
+        "mitigation": "Centralizar a prioridade efetiva no backend e manter no frontend apenas fallback defensivo."
+      },
+      {
+        "level": "medium",
+        "description": "Tipos TypeScript não impedem valores arbitrários recebidos por HTTP.",
+        "mitigation": "Usar enum no JSON Schema Fastify e testes de contrato para valores inválidos."
+      },
+      {
+        "level": "medium",
+        "description": "Filtrar destrutivamente ou passar apenas visibleTodos ao rodapé pode alterar dados e contagens existentes.",
+        "mitigation": "Derivar visibleTodos sem mutação e calcular o rodapé com a coleção completa."
+      },
+      {
+        "level": "medium",
+        "description": "O requisito de prioridade após reload pode ser confundido com durabilidade após reinício do backend.",
+        "mitigation": "Validar por nova consulta enquanto o processo está ativo e explicitar que a persistência atual é volátil."
+      },
+      {
+        "level": "low",
+        "description": "A atualização de done pode descartar priority se reconstruir a tarefa parcialmente.",
+        "mitigation": "Atualizar por preservação do objeto existente e adicionar teste de regressão."
+      },
+      {
+        "level": "low",
+        "description": "Cor isolada ou filtro sem estado acessível prejudicaria compreensão e operação.",
+        "mitigation": "Exibir rótulos textuais, usar controles nativos e indicar programaticamente o filtro ativo."
+      },
+      {
+        "level": "low",
+        "description": "A entrega pode violar a Constituição se testes afetados não forem atualizados e executados.",
+        "mitigation": "Tornar `npm run test:ci` e `npm run check` gates de conclusão."
+      }
+    ]
+  }
+]
