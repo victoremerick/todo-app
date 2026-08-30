@@ -12,7 +12,7 @@ export function initGetTodo(todoRepository: TodoRepository): GetTodo {
                 errorMessage: "Could not find todo",
             };
         }
-        const { id, description, done } = todo;
-        return { status: "OK", result: { id, description, done } };
+        const { id, description, done, priority } = todo;
+        return { status: "OK", result: { id, description, done, priority } };
     };
 }

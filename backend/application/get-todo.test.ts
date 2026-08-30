@@ -14,9 +14,9 @@ describe("Get Todo", () => {
     });
 
     test("returns saved todo with given id", () => {
-        const todo = { id: "1", description: "First", done: false };
+        const todo = { id: "1", description: "First", done: false, priority: "low" as const };
         todoRepository.save(todo);
-        todoRepository.save({ id: "2", description: "Second", done: false });
+        todoRepository.save({ id: "2", description: "Second", done: false, priority: "high" });
 
         expect(getTodo({ id: todo.id })).toEqual({ status: "OK", result: todo });
     });
@@ -26,6 +26,17 @@ describe("Get Todo", () => {
             status: "ERROR",
             code: ErrorCode.TodoNotFound,
             errorMessage: "Could not find todo",
+        });
+    });
+
+    test("returns medium for a legacy todo without priority", () => {
+        const legacyTodo = { id: "legacy", description: "First", done: false };
+        todoRepository = new InMemoryTodoRepository([legacyTodo]);
+        getTodo = initGetTodo(todoRepository);
+
+        expect(getTodo({ id: legacyTodo.id })).toEqual({
+            status: "OK",
+            result: { ...legacyTodo, priority: "medium" },
         });
     });
 });
