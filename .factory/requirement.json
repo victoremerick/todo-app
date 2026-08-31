@@ -19,14 +19,14 @@
   "teamId": null,
   "createdByUserId": "7b76d331b2ef027d38b95a08a7c40fc5",
   "createdAt": "2026-08-30T13:40:10.690Z",
-  "updatedAt": "2026-08-31T01:01:41.088Z",
+  "updatedAt": "2026-08-31T01:56:29.487Z",
   "budgetUsage": {
-    "codexExecutions": 40,
+    "codexExecutions": 60,
     "estimatedCostUsd": 0,
     "pricingComplete": false,
     "exceeded": false,
     "reasons": [],
-    "checkedAt": "2026-08-30T22:43:46.128Z"
+    "checkedAt": "2026-08-31T01:40:43.961Z"
   },
   "error": null
 }

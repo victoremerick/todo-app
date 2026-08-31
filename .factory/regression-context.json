@@ -20,88 +20,116 @@
     "teamId": null,
     "createdByUserId": "7b76d331b2ef027d38b95a08a7c40fc5",
     "createdAt": "2026-08-30T13:40:10.690Z",
-    "updatedAt": "2026-08-31T01:10:05.158Z",
+    "updatedAt": "2026-08-31T02:14:14.886Z",
     "budgetUsage": {
-      "codexExecutions": 45,
+      "codexExecutions": 67,
       "estimatedCostUsd": 0,
       "pricingComplete": false,
       "exceeded": false,
       "reasons": [],
-      "checkedAt": "2026-08-31T01:10:05.158Z"
+      "checkedAt": "2026-08-31T02:14:14.886Z"
     },
     "error": null
   },
   "currentStory": {
-    "id": "02981016-0d0b-4312-94ca-deaefa07738c",
+    "id": "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
     "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
     "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
-    "seq": 2,
-    "title": "Expandir o contrato REST de tarefas com prioridade compatível",
-    "description": "Atualizar schemas e handlers Fastify para aceitar prioridade opcional no POST durante a janela de compatibilidade, validar valores explícitos por enum e incluir a prioridade efetiva em todas as respostas Todo. Esta Story materializa a migração aditiva do contrato HTTP definida no Architect brief.",
+    "seq": 3,
+    "title": "Permitir selecionar prioridade ao criar tarefas",
+    "description": "Estender o cliente HTTP frontend com o contrato efetivo de prioridade e fallback defensivo `ausente -> medium`. Adicionar ao formulário um select nativo rotulado com Baixa, Média e Alta, inicialmente em Média, enviando o valor canônico ao backend e mantendo o comportamento atual de validação e sucesso.",
     "status": "ready",
     "dependsOn": [
-      "d465fd2b-6dea-4a49-a723-58e6b6b4cebe"
+      "02981016-0d0b-4312-94ca-deaefa07738c"
     ],
     "acceptanceCriteria": [
-      "POST /api/todos aceita `low`, `medium` e `high`, persiste o valor e o devolve na resposta.",
-      "POST legado contendo somente description continua válido e cria a tarefa com prioridade `medium`.",
-      "Valor explícito fora do enum é rejeitado com HTTP 400 sem persistir uma tarefa.",
-      "Respostas de POST, GET /api/todos e GET /api/todos/:id incluem prioridade efetiva.",
-      "O fluxo backend cria e consulta novamente tarefas nas três prioridades, preserva prioridade após conclusão e continua permitindo exclusão.",
-      "Testes de contrato, integração e E2E do backend são atualizados e executados com sucesso."
+      "O cliente frontend expõe TodoTO com prioridade efetiva e normaliza respostas legadas sem o campo para `medium`.",
+      "O formulário apresenta exatamente as opções Baixa, Média e Alta com nomes acessíveis.",
+      "Média está selecionada inicialmente e o usuário pode escolher qualquer prioridade antes de enviar.",
+      "O POST de criação contém o valor canônico correspondente à seleção do usuário.",
+      "Após criação bem-sucedida, a tarefa é consultável com a prioridade escolhida e o formulário retorna ao estado esperado, incluindo prioridade Média.",
+      "Validações existentes de descrição permanecem funcionais.",
+      "Testes de componente e cliente cobrem as três opções, seleção inicial, payload, fallback legado e reset, e são executados com sucesso."
     ],
-    "priority": 2,
+    "priority": 3,
     "iteration": 1,
     "canRunInParallel": false,
-    "executionGroup": "backend-api",
+    "executionGroup": "frontend-create",
     "createdBy": "planner",
     "createdAt": "2026-08-30T13:51:54.008Z",
-    "updatedAt": "2026-08-31T01:01:41.091Z",
+    "updatedAt": "2026-08-31T01:56:29.490Z",
     "error": null,
     "qaAttempts": 0,
     "reusedCapabilityIds": [],
+    "codeReviewRejections": 1,
     "latestQaPlan": {
       "profile": {
-        "kind": "api",
+        "kind": "frontend",
         "language": "TypeScript",
         "frameworks": [
-          "Fastify",
-          "Vitest"
+          "React",
+          "TanStack Query",
+          "Vitest",
+          "Testing Library",
+          "MSW",
+          "Vite"
         ],
         "packageManager": "npm"
       },
       "checks": [
         {
-          "id": "backend-typecheck",
+          "id": "frontend-typecheck",
           "layer": "typecheck",
           "required": true,
-          "command": "npm run check -w backend",
+          "command": "npx tsc -p frontend/tsconfig.json --noEmit",
           "workingDirectory": "/workspace",
           "timeoutMs": 120000,
           "source": "existing",
-          "reason": "Validates the changed Fastify JSON schemas, inferred request types, canonical Priority enum reuse, and handler-to-use-case contract with the existing backend TypeScript gate.",
+          "reason": "Validates the canonical Priority, AddTodoCommand and effective TodoTO contracts plus their React and TanStack Query consumers. The standalone compiler gate avoids the repository's documented pre-existing ESLint failures.",
           "runtimeRequired": false
         },
         {
-          "id": "todo-rest-contract",
-          "layer": "api",
+          "id": "frontend-api-client-tests",
+          "layer": "unit",
           "required": true,
-          "command": "npm run test -w backend -- run infrastructure/incoming.test.ts",
+          "command": "npm run test -w frontend -- run src/lib/api.test.ts",
           "workingDirectory": "/workspace",
           "timeoutMs": 120000,
           "source": "existing",
-          "reason": "Runs the HTTP contract/integration suite against a real local Fastify listener. It verifies all three explicit priorities, legacy omission, rejection of an invalid enum before the use case is called, and effective priority serialization from POST and both GET routes.",
+          "reason": "Directly verifies the frontend HTTP-client compatibility boundary: missing priority becomes medium, explicit canonical priorities are preserved in collection responses, and unknown explicit values are rejected.",
           "runtimeRequired": false
         },
         {
-          "id": "backend-todo-flow-e2e",
-          "layer": "e2e",
+          "id": "add-todo-component-flow",
+          "layer": "integration",
           "required": true,
-          "command": "npm run test -w backend -- run main/main.e2e.test.ts",
+          "command": "npm run test -w frontend -- run src/components/add-todo/add-todo.test.tsx",
           "workingDirectory": "/workspace",
           "timeoutMs": 120000,
           "source": "existing",
-          "reason": "Exercises the complete backend stack over HTTP with real use cases and the in-memory repository: invalid input does not persist, all priorities and the legacy medium default survive subsequent reads and completion, and deletion remains functional.",
+          "reason": "Uses Testing Library, user-event, TanStack Query and MSW to cover the native labeled select, exactly Baixa/Média/Alta, initial medium selection, all three canonical POST payloads, successful persistence/query behavior, reset to medium, and preserved description validation.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "changed-frontend-lint",
+          "layer": "lint",
+          "required": true,
+          "command": "npx eslint frontend/src/components/add-todo/index.tsx frontend/src/components/add-todo/use-add-todo.ts frontend/src/components/add-todo/add-todo.test.tsx frontend/src/components/todo-item/use-mark-todo-status.ts frontend/src/components/todo-list/use-todos.ts frontend/src/lib/api.ts frontend/src/lib/api.test.ts frontend/src/test-lib/test-server.ts",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "source": "generated",
+          "reason": "Applies the repository's existing ESLint configuration to every changed TypeScript/TSX file while excluding unrelated pre-existing unused-import failures in validate.test.ts and count.test.ts.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "frontend-production-build",
+          "layer": "build",
+          "required": true,
+          "command": "npm run build -w frontend",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "source": "existing",
+          "reason": "Confirms the changed React component, CSS module, generic response validator and client contracts compile and bundle successfully with the existing Vite production pipeline.",
           "runtimeRequired": false
         },
         {
@@ -112,53 +140,71 @@
           "workingDirectory": "/workspace",
           "timeoutMs": 30000,
           "source": "generated",
-          "reason": "Enforces the mandatory no-secrets-in-git constitution rule over added product lines without credentials, external services, or new dependencies.",
+          "reason": "Enforces the mandatory no-secrets-in-git rule over added product lines without credentials, external services or new dependencies.",
           "runtimeRequired": false
         }
       ],
       "provisioning": [],
-      "rationale": "This Story changes only the TypeScript Fastify REST boundary and its backend HTTP flow. The smallest sufficient plan is the existing backend typecheck, the focused REST contract/integration suite, the focused full-stack backend E2E suite explicitly required by the acceptance criteria, and the mandatory local secret scan. The tests start isolated Fastify listeners themselves and require no external runtime. A separate unit layer would duplicate domain and application behavior already delivered by the prerequisite Story; the E2E flow covers their relevant integration here. There is no backend build or lint script, browser UI is out of scope, and a separate smoke check would duplicate the two real-listener HTTP suites. No temporary provisioning or catalog capability is needed."
+      "rationale": "This is a frontend TypeScript form and HTTP-client change. The smallest sufficient plan combines standalone typechecking, focused client unit tests, the focused component/MSW integration flow explicitly required by the acceptance criteria, targeted linting, a production build, and the constitutional secret scan. Browser E2E provisioning is unnecessary because the native control's accessible name, options and user interaction are exercised through Testing Library, while MSW verifies the complete frontend mutation/query/reset behavior; no new cross-page or layout-dependent workflow was introduced. API and backend checks would duplicate already delivered contracts, and runtime smoke adds little beyond the focused integration tests and Vite build. The repository-wide frontend check is intentionally not selected because it is known to fail on unrelated pre-existing unused imports."
     },
     "latestQaResults": [
       {
-        "id": "backend-typecheck",
+        "id": "frontend-typecheck",
         "layer": "typecheck",
         "status": "passed",
-        "command": "npm run check -w backend",
-        "summary": "Backend TypeScript validation completed without diagnostics.",
+        "command": "npx tsc -p frontend/tsconfig.json --noEmit",
+        "summary": "Frontend TypeScript compilation completed without diagnostics.",
         "evidence": [
           "Exit code 0.",
-          "Fastify schemas infer the optional request priority from the canonical domain enum.",
-          "The handler-to-use-case and effective Todo response contracts compile successfully."
+          "Priority, AddTodoCommand, TodoTO, React, and TanStack Query consumers typechecked successfully."
         ]
       },
       {
-        "id": "todo-rest-contract",
-        "layer": "api",
+        "id": "frontend-api-client-tests",
+        "layer": "unit",
         "status": "passed",
-        "command": "npm run test -w backend -- run infrastructure/incoming.test.ts",
-        "summary": "The focused REST contract suite passed against a real local Fastify listener.",
+        "command": "npm run test -w frontend -- run src/lib/api.test.ts",
+        "summary": "Focused HTTP-client compatibility tests passed.",
         "evidence": [
           "Exit code 0.",
-          "1 test file passed; 13 tests passed.",
-          "POST accepts low, medium, and high and forwards each value.",
-          "Legacy omission remains valid and returns effective medium priority.",
-          "Unknown priority returns HTTP 400 before createTodo is invoked.",
-          "POST, collection GET, and individual GET serialize effective priority."
+          "1 test file passed; 3 tests passed.",
+          "Verified missing priority defaults to medium, canonical priorities survive collection normalization, and explicit unknown priority is rejected."
         ]
       },
       {
-        "id": "backend-todo-flow-e2e",
-        "layer": "e2e",
+        "id": "add-todo-component-flow",
+        "layer": "integration",
         "status": "passed",
-        "command": "npm run test -w backend -- run main/main.e2e.test.ts",
-        "summary": "The complete backend HTTP flow passed with real use cases and in-memory persistence.",
+        "command": "npm run test -w frontend -- run src/components/add-todo/add-todo.test.tsx",
+        "summary": "The priority-selection and creation flow passed through Testing Library, TanStack Query, and MSW.",
         "evidence": [
           "Exit code 0.",
-          "1 test file passed; 1 comprehensive E2E test passed.",
-          "Invalid priority produced HTTP 400 and did not persist a task.",
-          "All three explicit priorities and the legacy medium default survived POST and subsequent GET requests.",
-          "Priority remained unchanged after completion, and all tasks could still be deleted."
+          "1 test file passed; 6 tests passed.",
+          "Verified the labeled native select exposes exactly Baixa, Média, and Alta and initially selects medium.",
+          "Verified low, medium, and high POST payloads, successful persistence/query behavior, reset to medium, and existing blank-description validation."
+        ]
+      },
+      {
+        "id": "changed-frontend-lint",
+        "layer": "lint",
+        "status": "passed",
+        "command": "npx eslint frontend/src/components/add-todo/index.tsx frontend/src/components/add-todo/use-add-todo.ts frontend/src/components/add-todo/add-todo.test.tsx frontend/src/components/todo-item/use-mark-todo-status.ts frontend/src/components/todo-list/use-todos.ts frontend/src/lib/api.ts frontend/src/lib/api.test.ts frontend/src/test-lib/test-server.ts",
+        "summary": "All changed TypeScript and TSX files passed the repository ESLint configuration.",
+        "evidence": [
+          "Exit code 0.",
+          "No lint diagnostics were emitted."
+        ]
+      },
+      {
+        "id": "frontend-production-build",
+        "layer": "build",
+        "status": "passed",
+        "command": "npm run build -w frontend",
+        "summary": "The frontend production bundle built successfully.",
+        "evidence": [
+          "Exit code 0.",
+          "Vite transformed 99 modules and emitted the production assets.",
+          "Build completed successfully in 11.94 seconds."
         ]
       },
       {
@@ -169,13 +215,13 @@
         "summary": "No recognized secret patterns were found in added product lines.",
         "evidence": [
           "Exit code 0.",
-          "The scan produced no matches.",
-          "No new product dependencies or external services were introduced."
+          "The planned changed-line scan produced no matches.",
+          "The untracked frontend API test was additionally scanned and produced no matches."
         ]
       }
     ],
     "latestRegressionPlan": {
-      "strategy": "Run one focused, non-interactive Vitest regression check covering the prior Story’s domain, application, and in-memory persistence behavior. Exclude typecheck, security scanning, REST contract, and E2E checks because they are either non-behavioral regression evidence or already belong to the current Story’s QA plan.",
+      "strategy": "Run the complete deterministic backend Vitest suite once. This reuses a previously successful command and subsumes the focused REST-contract and backend E2E commands while also retaining the domain, use-case, and in-memory repository coverage needed by Story 1.",
       "protectedStories": [
         {
           "storyId": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
@@ -190,47 +236,63 @@
             "Testes automatizados de domínio, casos de uso e repositório em memória cobrem os três valores, o default legado e a preservação durante conclusão.",
             "Os testes backend afetados são executados com sucesso e nenhum segredo ou serviço externo é introduzido."
           ]
+        },
+        {
+          "storyId": "02981016-0d0b-4312-94ca-deaefa07738c",
+          "seq": 2,
+          "title": "Expandir o contrato REST de tarefas com prioridade compatível",
+          "commit": "44853290d38f8dc38d1d785e22b8f4ddae2ba010",
+          "acceptanceCriteria": [
+            "POST /api/todos aceita `low`, `medium` e `high`, persiste o valor e o devolve na resposta.",
+            "POST legado contendo somente description continua válido e cria a tarefa com prioridade `medium`.",
+            "Valor explícito fora do enum é rejeitado com HTTP 400 sem persistir uma tarefa.",
+            "Respostas de POST, GET /api/todos e GET /api/todos/:id incluem prioridade efetiva.",
+            "O fluxo backend cria e consulta novamente tarefas nas três prioridades, preserva prioridade após conclusão e continua permitindo exclusão.",
+            "Testes de contrato, integração e E2E do backend são atualizados e executados com sucesso."
+          ]
         }
       ],
       "checks": [
         {
-          "id": "priority-domain-persistence-regression",
-          "layer": "unit",
+          "id": "backend-regression-suite",
+          "layer": "integration",
           "required": true,
-          "command": "npm run test -w backend -- run domain/todo.test.ts application/create-todo.test.ts application/get-todo.test.ts application/get-all-todos.test.ts application/mark-todo-status.test.ts infrastructure/outgoing.test.ts",
+          "command": "npm run test -w backend -- run",
           "workingDirectory": "/workspace",
           "timeoutMs": 120000,
           "sourceStoryIds": [
-            "d465fd2b-6dea-4a49-a723-58e6b6b4cebe"
+            "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+            "02981016-0d0b-4312-94ca-deaefa07738c"
           ],
-          "reason": "Protects the canonical priority values, omitted-priority default, persistence of all priorities, normalization when reading legacy stored records, application query mapping, and preservation of identity, description, and priority during status changes. This focused subset avoids rerunning the prior Story’s entire backend suite and avoids duplicating the current Story’s REST and E2E checks."
+          "reason": "The complete backend Vitest suite is a previously successful non-interactive check that protects both delivered layers: canonical priorities, legacy medium normalization, repository persistence and status preservation, plus Fastify REST validation/serialization and the real-use-case HTTP lifecycle including reads, completion, and deletion. One run subsumes the narrower REST and E2E commands without losing Story 1's focused domain/application coverage."
         }
       ],
       "omittedStoryIds": [],
-      "rationale": "There is one prior DONE Story and it has meaningful domain behavior, so it is fully protected. A single focused unit command is sufficient because these tests directly exercise every historical compatibility property that the current REST changes could regress, including the important stored-record legacy path that the current HTTP E2E flow does not independently construct. The prior typecheck is omitted because compilation alone is not behavioral regression evidence. Its changed-line secret scan is not repeated here because it does not protect historical product behavior and the current QA plan already enforces the binding no-secrets rule. Current REST contract and backend E2E checks remain part of the current Story’s QA plan and need not be duplicated as historical regression checks."
+      "rationale": "Both prior DONE Stories contain meaningful domain and user-visible API behavior and are protected. A single complete backend test command is the smallest sufficient suite because it includes the focused contract and E2E files from Story 2 as well as the domain, application, and repository tests required by Story 1. Backend typechecking is omitted because it is not objective runtime regression evidence for these behaviors. The historical changed-line secret scan is also omitted from this regression suite because it checks the current diff rather than previously delivered behavior and is already present in the current Story's QA plan."
     },
     "latestRegressionResults": [
       {
-        "id": "priority-domain-persistence-regression",
-        "layer": "unit",
+        "id": "backend-regression-suite",
+        "layer": "integration",
         "status": "passed",
-        "command": "npm run test -w backend -- run domain/todo.test.ts application/create-todo.test.ts application/get-todo.test.ts application/get-all-todos.test.ts application/mark-todo-status.test.ts infrastructure/outgoing.test.ts",
+        "command": "npm run test -w backend -- run",
         "sourceStoryIds": [
-          "d465fd2b-6dea-4a49-a723-58e6b6b4cebe"
+          "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+          "02981016-0d0b-4312-94ca-deaefa07738c"
         ],
-        "summary": "Priority domain, application, legacy normalization, status preservation, and in-memory persistence regression tests passed.",
+        "summary": "The complete backend regression suite passed.",
         "evidence": [
           "Command exited with code 0.",
-          "Vitest reported 6 passed test files out of 6.",
-          "Vitest reported 35 passed tests out of 35.",
-          "Completed in 6.13 seconds; no dependency provisioning was required."
+          "Vitest reported 9 passed test files and 51 passed tests.",
+          "Domain, application, in-memory infrastructure, REST contract, and backend E2E tests all passed.",
+          "Duration: 13.32 seconds."
         ]
       }
     ],
     "latestDoD": {
       "version": 1,
       "satisfied": false,
-      "evaluatedAt": "2026-08-30T22:44:14.078Z",
+      "evaluatedAt": "2026-08-31T01:41:18.040Z",
       "gates": [
         {
           "key": "story_review",
@@ -250,12 +312,14 @@
           "reason": "Developer produced an implementation.",
           "evidence": [
             "status=implemented",
-            "developer-test: npm ci (passed)",
-            "developer-test: npm run check -w backend (passed)",
-            "developer-test: npm run test -w backend -- run (passed: 9 files, 51 tests)",
-            "developer-test: npx prettier --check backend/infrastructure/incoming.ts backend/infrastructure/incoming.test.ts backend/main/main.e2e.test.ts (passed)",
+            "developer-test: npm run test -w frontend -- run (passed: 6 files, 13 tests)",
+            "developer-test: npm run build -w frontend (passed)",
+            "developer-test: npx tsc -p frontend/tsconfig.json --noEmit (passed)",
+            "developer-test: Targeted ESLint for changed frontend files (passed)",
+            "developer-test: Prettier check for changed frontend files (passed)",
             "developer-test: git diff --check (passed)",
-            "developer-test: Changed-line secret scan excluding .factory (passed)"
+            "developer-test: Changed-line secret scan excluding .factory (passed)",
+            "developer-test: npm run check -w frontend (failed on pre-existing unused imports in validate.test.ts and count.test.ts; changed-file ESLint and TypeScript checks passed)"
           ]
         },
         {
@@ -275,19 +339,22 @@
           "status": "passed",
           "reason": "All required non-build QA checks passed.",
           "evidence": [
-            "typecheck:backend-typecheck=passed",
-            "api:todo-rest-contract=passed",
-            "e2e:backend-todo-flow-e2e=passed",
+            "typecheck:frontend-typecheck=passed",
+            "unit:frontend-api-client-tests=passed",
+            "integration:add-todo-component-flow=passed",
+            "lint:changed-frontend-lint=passed",
             "security:changed-files-secret-scan=passed"
           ]
         },
         {
           "key": "build",
           "label": "Build",
-          "required": false,
-          "status": "not_applicable",
-          "reason": "QA Strategy did not require a build for this Story.",
-          "evidence": []
+          "required": true,
+          "status": "passed",
+          "reason": "All required build checks passed.",
+          "evidence": [
+            "frontend-production-build=passed"
+          ]
         },
         {
           "key": "qa",
@@ -306,7 +373,7 @@
           "status": "passed",
           "reason": "Previously delivered behavior passed the selected regression baseline.",
           "evidence": [
-            "protectedStories=#1"
+            "protectedStories=#1,#2"
           ]
         },
         {
@@ -316,73 +383,99 @@
           "status": "pending",
           "reason": "Story branch is committed, but delivery merge to the main project repository is still pending.",
           "evidence": [
-            "088c30f4fcd2d704860b8039afd3e169babf568d"
+            "f3ca5795b8dd73c267b83a39b6314c0e3a9152a2"
           ]
         }
       ],
-      "commit": "088c30f4fcd2d704860b8039afd3e169babf568d"
+      "commit": "f3ca5795b8dd73c267b83a39b6314c0e3a9152a2"
     },
-    "commit": "088c30f4fcd2d704860b8039afd3e169babf568d"
+    "commit": "f3ca5795b8dd73c267b83a39b6314c0e3a9152a2"
   },
-  "currentDiff": "diff --git a/backend/infrastructure/incoming.test.ts b/backend/infrastructure/incoming.test.ts\nindex 88b3b06..bb608a8 100644\n--- a/backend/infrastructure/incoming.test.ts\n+++ b/backend/infrastructure/incoming.test.ts\n@@ -49,7 +49,7 @@ describe(\"REST api\", () => {\n \n         await expect(call).resolves.toMatchObject({\n             status: 200,\n-            data: todos.map(({ priority: _priority, ...todo }) => todo),\n+            data: todos,\n         });\n     });\n \n@@ -64,7 +64,7 @@ describe(\"REST api\", () => {\n \n         await expect(call).resolves.toMatchObject({\n             status: 200,\n-            data: { id: todo.id, description: todo.description, done: todo.done },\n+            data: todo,\n         });\n         expect(useCases.getTodo).toHaveBeenCalledWith({ id: todo.id });\n     });\n@@ -87,28 +87,53 @@ describe(\"REST api\", () => {\n         });\n     });\n \n-    test(\"POST /api/todos calls createTodo \", async () => {\n-        const expectedTodo = aTodo({ description: \"Get groceries\" });\n-        useCases.createTodo.mockReturnValue({\n-            status: \"OK\",\n-            result: expectedTodo,\n-        });\n+    test.each([\"low\", \"medium\", \"high\"] as const)(\n+        \"POST /api/todos accepts and returns %s priority\",\n+        async (priority) => {\n+            const expectedTodo = aTodo({ description: \"Get groceries\", priority });\n+            useCases.createTodo.mockReturnValue({\n+                status: \"OK\",\n+                result: expectedTodo,\n+            });\n \n-        const call = client.post(\"/api/todos\", {\n+            const call = client.post(\"/api/todos\", {\n+                description: expectedTodo.description,\n+                priority,\n+            });\n+\n+            await expect(call).resolves.toMatchObject({\n+                status: 200,\n+                data: expectedTodo,\n+            });\n+            expect(useCases.createTodo).toHaveBeenCalledWith({\n+                description: expectedTodo.description,\n+                priority,\n+            });\n+        },\n+    );\n+\n+    test(\"POST /api/todos accepts a legacy request without priority\", async () => {\n+        const expectedTodo = aTodo({ description: \"Legacy client\" });\n+        useCases.createTodo.mockReturnValue({ status: \"OK\", result: expectedTodo });\n+        const call = client.post(\"/api/todos\", { description: expectedTodo.description });\n+\n+        await expect(call).resolves.toMatchObject({ status: 200, data: expectedTodo });\n+        expect(useCases.createTodo).toHaveBeenCalledWith({\n             description: expectedTodo.description,\n+            priority: undefined,\n         });\n+    });\n+\n+    test(\"POST /api/todos rejects an unknown priority before creating a todo\", async () => {\n+        const call = client\n+            .post(\"/api/todos\", { description: \"Invalid\", priority: \"urgent\" })\n+            .catch((e) => e.response);\n \n         await expect(call).resolves.toMatchObject({\n-            status: 200,\n-            data: {\n-                id: expectedTodo.id,\n-                description: expectedTodo.description,\n-                done: expectedTodo.done,\n-            },\n-        });\n-        expect(useCases.createTodo).toHaveBeenCalledWith({\n-            description: expectedTodo.description,\n+            status: 400,\n+            data: { code: \"FST_ERR_VALIDATION\" },\n         });\n+        expect(useCases.createTodo).not.toHaveBeenCalled();\n     });\n \n     test(\"POST /api/todos returns 400 if createTodo fails\", async () => {\ndiff --git a/backend/infrastructure/incoming.ts b/backend/infrastructure/incoming.ts\nindex 77ef6a8..9eddb04 100644\n--- a/backend/infrastructure/incoming.ts\n+++ b/backend/infrastructure/incoming.ts\n@@ -7,6 +7,7 @@ import Fastify, {\n } from \"fastify\";\n import { JsonSchemaToTsProvider } from \"@fastify/type-provider-json-schema-to-ts\";\n import { ErrorCode } from \"../application/types.js\";\n+import { priorities } from \"../domain/todo.js\";\n \n type FastifyJsonSchema = FastifyInstance<\n     RawServerDefault,\n@@ -18,11 +19,12 @@ type FastifyJsonSchema = FastifyInstance<\n \n const todoTOType = {\n     type: \"object\",\n-    required: [\"id\", \"description\", \"done\"],\n+    required: [\"id\", \"description\", \"done\", \"priority\"],\n     properties: {\n         id: { type: \"string\" },\n         description: { type: \"string\" },\n         done: { type: \"boolean\" },\n+        priority: { type: \"string\", enum: priorities },\n     },\n } as const;\n const errorType = {\n@@ -83,6 +85,7 @@ export async function routes(app: FastifyJsonSchema) {\n                 required: [\"description\"],\n                 properties: {\n                     description: { type: \"string\" },\n+                    priority: { type: \"string\", enum: priorities },\n                 },\n             },\n             response: {\n@@ -91,8 +94,8 @@ export async function routes(app: FastifyJsonSchema) {\n             },\n         },\n         handler(request, reply) {\n-            const { description } = request.body;\n-            const result = app.useCases.createTodo({ description });\n+            const { description, priority } = request.body;\n+            const result = app.useCases.createTodo({ description, priority });\n \n             if (result.status === \"OK\") {\n                 reply.send(result.result);\ndiff --git a/backend/main/main.e2e.test.ts b/backend/main/main.e2e.test.ts\nindex a3a2461..afdba7b 100644\n--- a/backend/main/main.e2e.test.ts\n+++ b/backend/main/main.e2e.test.ts\n@@ -1,81 +1,63 @@\n import axios, { AxiosInstance } from \"axios\";\n-import { dependencyInjection } from \"./dependency-injection.js\";\n+import { Priority } from \"../domain/todo.js\";\n import { routes } from \"../infrastructure/incoming.js\";\n+import { dependencyInjection } from \"./dependency-injection.js\";\n import fastify, { FastifyInstance } from \"fastify\";\n \n-describe(\"E2E happy flow\", () => {\n-    const todoDescription = \"Get some groceries\";\n+describe(\"Todo API E2E flow\", () => {\n     let app: FastifyInstance;\n     let client: AxiosInstance;\n \n     beforeAll(async () => {\n         app = fastify();\n         await app.register(dependencyInjection, { routes }).listen();\n-\n-        client = axios.create({\n-            baseURL: `http://localhost:${app.addresses()[0].port}/`,\n-        });\n-    });\n-\n-    afterAll(async () => {\n-        await app.close();\n-    });\n-\n-    it(\"1 - start with no todos\", async () => {\n-        await expect(getAllTodos()).resolves.toEqual([]);\n-    });\n-\n-    it(\"2 - add a new todo\", async () => {\n-        const result = await createTodo({ description: todoDescription });\n-\n-        expect(result).toEqual({\n-            id: expect.any(String),\n-            description: todoDescription,\n-            done: false,\n-        });\n+        client = axios.create({ baseURL: `http://localhost:${app.addresses()[0].port}/` });\n     });\n \n-    it(\"3 - mark todo as done\", async () => {\n-        const [{ id }] = await getAllTodos();\n-\n-        await markAsDone({ id });\n-\n-        await expect(getTodo({ id })).resolves.toEqual({\n-            id,\n-            done: true,\n-            description: todoDescription,\n-        });\n-    });\n-\n-    it(\"4 - remove todo\", async () => {\n-        const [{ id }] = await getAllTodos();\n-\n-        await removeTodo({ id });\n-\n-        await expect(getAllTodos()).resolves.toEqual([]);\n+    afterAll(async () => app.close());\n+\n+    it(\"validates, persists, completes, reads, and deletes todos with priorities\", async () => {\n+        expect(await getAllTodos()).toEqual([]);\n+\n+        const invalid = await client\n+            .post(\"/api/todos\", { description: \"Invalid\", priority: \"urgent\" })\n+            .catch((error) => error.response);\n+        expect(invalid.status).toBe(400);\n+        expect(await getAllTodos()).toEqual([]);\n+\n+        const inputs: Array<{ description: string; priority?: Priority }> = [\n+            { description: \"Low task\", priority: \"low\" },\n+            { description: \"Medium task\", priority: \"medium\" },\n+            { description: \"High task\", priority: \"high\" },\n+            { description: \"Legacy task\" },\n+        ];\n+\n+        const created = [];\n+        for (const input of inputs) {\n+            const todo = await createTodo(input);\n+            expect(todo).toMatchObject({\n+                description: input.description,\n+                done: false,\n+                priority: input.priority ?? \"medium\",\n+            });\n+            created.push(todo);\n+        }\n+\n+        expect(await getAllTodos()).toEqual(created);\n+\n+        for (const todo of created) {\n+            await client.put(`/api/todos/${todo.id}/status`, { done: true });\n+            expect((await client.get(`/api/todos/${todo.id}`)).data).toEqual({\n+                ...todo,\n+                done: true,\n+            });\n+        }\n+\n+        for (const todo of created) await client.delete(`/api/todos/${todo.id}`);\n+        expect(await getAllTodos()).toEqual([]);\n     });\n \n-    const getAllTodos = () =>\n-        client\n-            .get(\"/api/todos\")\n-            .then((response) => response.data)\n-            .catch((e) => e.response);\n-\n-    const createTodo = ({ description }: { description: string }) =>\n-        client\n-            .post(\"/api/todos\", { description })\n-            .then((response) => response.data)\n-            .catch((e) => e.response);\n-\n-    const markAsDone = ({ id }: { id: string }) =>\n-        client.put(`/api/todos/${id}/status`, { done: true }).catch((e) => e.response);\n-\n-    const getTodo = ({ id }: { id: string }) =>\n-        client\n-            .get(`/api/todos/${id}`)\n-            .then((response) => response.data)\n-            .catch((e) => e.response);\n-\n-    const removeTodo = ({ id }: { id: string }) =>\n-        client.delete(`/api/todos/${id}`).catch((e) => e.response);\n+    const getAllTodos = () => client.get(\"/api/todos\").then((response) => response.data);\n+    const createTodo = (todo: { description: string; priority?: Priority }) =>\n+        client.post(\"/api/todos\", todo).then((response) => response.data);\n });",
+  "currentDiff": "diff --git a/frontend/src/components/add-todo/add-todo.module.css b/frontend/src/components/add-todo/add-todo.module.css\nindex dcd3f8e..66feb4c 100644\n--- a/frontend/src/components/add-todo/add-todo.module.css\n+++ b/frontend/src/components/add-todo/add-todo.module.css\n@@ -42,6 +42,18 @@\n     color: var(--darkgray);\n }\n \n+.priorityWrapper { margin-top: 12px; }\n+\n+.prioritySelect {\n+    margin-top: 5px;\n+    background-color: var(--snowwhite);\n+    border: 1px solid var(--gray);\n+    border-radius: 3px;\n+    color: var(--darkgray);\n+    font: inherit;\n+    padding: 5px;\n+}\n+\n .submitButton {\n     background: none;\n     border-radius: 5px;\ndiff --git a/frontend/src/components/add-todo/add-todo.test.tsx b/frontend/src/components/add-todo/add-todo.test.tsx\nindex f4fd5ca..85b8df5 100644\n--- a/frontend/src/components/add-todo/add-todo.test.tsx\n+++ b/frontend/src/components/add-todo/add-todo.test.tsx\n@@ -1,8 +1,66 @@\n-import { render, screen } from \"../../test-lib/test-utils\";\n+import { http, HttpResponse } from \"msw\";\n+import { render, screen, within } from \"../../test-lib/test-utils\";\n+import { mswServer } from \"../../test-lib/test-server\";\n import { AddTodoForm } from \"./index.tsx\";\n+import App from \"../../app\";\n \n-test(\"dummy test\", () => {\n+test(\"shows exactly three labeled options and initially selects medium\", () => {\n     render(<AddTodoForm />);\n-    const addButton = screen.getByRole(\"button\", { name: /add/i });\n-    expect(addButton).toBeDisabled();\n+    const select = screen.getByRole(\"combobox\", { name: \"Prioridade\" });\n+    expect(select).toHaveValue(\"medium\");\n+    expect(within(select).getAllByRole(\"option\").map((option) => option.textContent))\n+        .toEqual([\"Baixa\", \"Média\", \"Alta\"]);\n+});\n+\n+test.each([[\"Baixa\", \"low\"], [\"Média\", \"medium\"], [\"Alta\", \"high\"]] as const)(\n+    \"posts %s as %s and resets after success\", async (_label, priority) => {\n+        let postedBody: unknown;\n+        mswServer.use(http.post(\"/api/todos\", async ({ request }) => {\n+            postedBody = await request.json();\n+            return HttpResponse.json({ id: \"created\", description: \"Write tests\", done: false, priority });\n+        }));\n+        const { user } = render(<AddTodoForm />);\n+        await user.type(screen.getByRole(\"textbox\", { name: \"Description\" }), \"Write tests\");\n+        await user.selectOptions(screen.getByRole(\"combobox\", { name: \"Prioridade\" }), priority);\n+        await user.click(screen.getByRole(\"button\", { name: \"Add\" }));\n+\n+        expect(postedBody).toEqual({ description: \"Write tests\", priority });\n+        expect(await screen.findByRole(\"textbox\", { name: \"Description\" })).toHaveValue(\"\");\n+        expect(screen.getByRole(\"combobox\", { name: \"Prioridade\" })).toHaveValue(\"medium\");\n+    },\n+);\n+\n+test(\"keeps existing description validation\", async () => {\n+    const { user } = render(<AddTodoForm />);\n+    const description = screen.getByRole(\"textbox\", { name: \"Description\" });\n+    const add = screen.getByRole(\"button\", { name: \"Add\" });\n+    expect(add).toBeDisabled();\n+    await user.type(description, \"   \");\n+    expect(add).toBeDisabled();\n+    await user.type(description, \"valid\");\n+    expect(add).toBeEnabled();\n+});\n+\n+test(\"does not reset fields after a failed creation\", async () => {\n+    mswServer.use(http.post(\"/api/todos\", () => HttpResponse.json(\n+        { code: \"description_too_long\", errorMessage: \"Description is too long\" }, { status: 400 },\n+    )));\n+    const { user } = render(<AddTodoForm />);\n+    await user.type(screen.getByRole(\"textbox\", { name: \"Description\" }), \"Keep me\");\n+    await user.selectOptions(screen.getByRole(\"combobox\", { name: \"Prioridade\" }), \"high\");\n+    await user.click(screen.getByRole(\"button\", { name: \"Add\" }));\n+\n+    expect(await screen.findByRole(\"alert\")).toHaveTextContent(\"Description is too long\");\n+    expect(screen.getByRole(\"textbox\", { name: \"Description\" })).toHaveValue(\"Keep me\");\n+    expect(screen.getByRole(\"combobox\", { name: \"Prioridade\" })).toHaveValue(\"high\");\n+});\n+\n+test(\"makes a successfully created todo available through the refreshed query\", async () => {\n+    const { user } = render(<App />);\n+    await user.type(screen.getByRole(\"textbox\", { name: \"Description\" }), \"Consultable todo\");\n+    await user.selectOptions(screen.getByRole(\"combobox\", { name: \"Prioridade\" }), \"high\");\n+    await user.click(screen.getByRole(\"button\", { name: \"Add\" }));\n+\n+    expect(await screen.findByText(\"Consultable todo\")).toBeInTheDocument();\n+    expect(screen.getByRole(\"combobox\", { name: \"Prioridade\" })).toHaveValue(\"medium\");\n });\ndiff --git a/frontend/src/components/add-todo/index.tsx b/frontend/src/components/add-todo/index.tsx\nindex 84c1c82..b2fe5f3 100644\n--- a/frontend/src/components/add-todo/index.tsx\n+++ b/frontend/src/components/add-todo/index.tsx\n@@ -2,15 +2,20 @@ import { FormEvent, useId, useState } from \"react\";\n import styles from \"./add-todo.module.css\";\n import { useAddTodo } from \"./use-add-todo\";\n import { isValid } from \"./validate.ts\";\n+import { Priority } from \"../../lib/api\";\n \n export function AddTodoForm() {\n     const id = useId();\n     const [description, setDescription] = useState(\"\");\n+    const [priority, setPriority] = useState<Priority>(\"medium\");\n     const { mutate, error, isPending } = useAddTodo();\n \n     const onSubmit = (event: FormEvent) => {\n         event.preventDefault();\n-        mutate({ description }, { onSuccess: () => setDescription(\"\") });\n+        mutate({ description, priority }, { onSuccess: () => {\n+            setDescription(\"\");\n+            setPriority(\"medium\");\n+        } });\n     };\n \n     return (\n@@ -39,6 +44,15 @@ export function AddTodoForm() {\n                     )}\n                 </div>\n             </div>\n+            <div className={styles.priorityWrapper}>\n+                <label className={styles.label} htmlFor={`priority-${id}`}>Prioridade</label>\n+                <select id={`priority-${id}`} className={styles.prioritySelect} value={priority}\n+                    onChange={(event) => setPriority(event.target.value as Priority)}>\n+                    <option value=\"low\">Baixa</option>\n+                    <option value=\"medium\">Média</option>\n+                    <option value=\"high\">Alta</option>\n+                </select>\n+            </div>\n             <button\n                 type=\"submit\"\n                 className={styles.submitButton}\ndiff --git a/frontend/src/components/add-todo/use-add-todo.ts b/frontend/src/components/add-todo/use-add-todo.ts\nindex fc94b1c..a5207b8 100644\n--- a/frontend/src/components/add-todo/use-add-todo.ts\n+++ b/frontend/src/components/add-todo/use-add-todo.ts\n@@ -1,15 +1,15 @@\n import { useQueryClient, useMutation, UseMutationResult } from \"@tanstack/react-query\";\n-import { validateResponse, AddTodoCommand, TodoTO, ApiError } from \"../../lib/api\";\n+import { validateResponse, AddTodoCommand, TodoTO, ApiError, normalizeTodo } from \"../../lib/api\";\n \n export function useAddTodo(): UseMutationResult<TodoTO, ApiError, AddTodoCommand> {\n     const queryClient = useQueryClient();\n     return useMutation({\n-        mutationFn: ({ description }: AddTodoCommand) =>\n+        mutationFn: (command: AddTodoCommand) =>\n             fetch(\"/api/todos\", {\n                 method: \"POST\",\n-                body: JSON.stringify({ description }),\n+                body: JSON.stringify(command),\n                 headers: { accept: \"application/json\", \"content-type\": \"application/json\" },\n-            }).then(validateResponse),\n+            }).then((response) => validateResponse(response, normalizeTodo)),\n         onSuccess: () => queryClient.invalidateQueries({ queryKey: [\"todos\"] }),\n     });\n }\ndiff --git a/frontend/src/components/remove-todo/use-remove-todo.ts b/frontend/src/components/remove-todo/use-remove-todo.ts\nindex 9b975e1..64d325e 100644\n--- a/frontend/src/components/remove-todo/use-remove-todo.ts\n+++ b/frontend/src/components/remove-todo/use-remove-todo.ts\n@@ -8,7 +8,7 @@ export function useRemoveTodo({ id }: { id: string }) {\n             fetch(`/api/todos/${encodeURIComponent(id)}`, {\n                 method: \"DELETE\",\n                 headers: { accept: \"application/json\" },\n-            }).then(validateResponse),\n+            }).then((response) => validateResponse<void>(response)),\n         onSuccess: () => queryClient.invalidateQueries({ queryKey: [\"todos\"] }),\n     });\n }\ndiff --git a/frontend/src/components/todo-item/use-mark-todo-status.ts b/frontend/src/components/todo-item/use-mark-todo-status.ts\nindex 8e4e9e7..36e16ac 100644\n--- a/frontend/src/components/todo-item/use-mark-todo-status.ts\n+++ b/frontend/src/components/todo-item/use-mark-todo-status.ts\n@@ -12,7 +12,7 @@ export function useMarkTodoStatus({ id }: Args): Result {\n                 method: \"PUT\",\n                 body: JSON.stringify(body),\n                 headers: { accept: \"application/json\", \"content-type\": \"application/json\" },\n-            }).then(validateResponse),\n+            }).then((response) => validateResponse<void>(response)),\n         onMutate: ({ done }) => {\n             const original: Array<TodoTO> | undefined = queryClient.getQueryData([\"todos\"]);\n             queryClient.setQueryData(\ndiff --git a/frontend/src/components/todo-list/use-todos.ts b/frontend/src/components/todo-list/use-todos.ts\nindex 1ffe6db..b47297b 100644\n--- a/frontend/src/components/todo-list/use-todos.ts\n+++ b/frontend/src/components/todo-list/use-todos.ts\n@@ -1,5 +1,5 @@\n import { useQuery, UseQueryResult } from \"@tanstack/react-query\";\n-import { ApiError, TodoTO, validateResponse } from \"../../lib/api\";\n+import { ApiError, normalizeTodos, TodoTO, validateResponse } from \"../../lib/api\";\n \n export function useTodos(): UseQueryResult<Array<TodoTO>, ApiError> {\n     return useQuery({\n@@ -7,6 +7,6 @@ export function useTodos(): UseQueryResult<Array<TodoTO>, ApiError> {\n         queryFn: () =>\n             fetch(\"/api/todos\", {\n                 headers: { accept: \"application/json\" },\n-            }).then(validateResponse),\n+            }).then((response) => validateResponse(response, normalizeTodos)),\n     });\n }\ndiff --git a/frontend/src/lib/api.ts b/frontend/src/lib/api.ts\nindex f6d890b..645b1cd 100644\n--- a/frontend/src/lib/api.ts\n+++ b/frontend/src/lib/api.ts\n@@ -1,6 +1,7 @@\n-export type AddTodoCommand = { description: string };\n+export type Priority = \"low\" | \"medium\" | \"high\";\n+export type AddTodoCommand = { description: string; priority: Priority };\n \n-export type TodoTO = { id: string; description: string; done: boolean };\n+export type TodoTO = { id: string; description: string; done: boolean; priority: Priority };\n \n export type ErrorResponse = {\n     code: \"todo_not_found\" | \"description_not_filled_in\" | \"description_too_long\";\n@@ -13,10 +14,30 @@ export class ApiError extends Error {\n     }\n }\n \n-export async function validateResponse(response: Response) {\n+export async function validateResponse<T = unknown>(response: Response, transform?: (value: unknown) => T): Promise<T> {\n     const result = await response.json();\n     if (!response.ok) {\n         throw new ApiError(result);\n     }\n-    return result;\n+    return transform ? transform(result) : (result as T);\n+}\n+\n+function isPriority(value: unknown): value is Priority {\n+    return value === \"low\" || value === \"medium\" || value === \"high\";\n+}\n+\n+export function normalizeTodo(value: unknown): TodoTO {\n+    if (!value || typeof value !== \"object\") throw new TypeError(\"Invalid todo response\");\n+    const todo = value as Record<string, unknown>;\n+    const priority = todo.priority === undefined ? \"medium\" : todo.priority;\n+    if (typeof todo.id !== \"string\" || typeof todo.description !== \"string\" ||\n+        typeof todo.done !== \"boolean\" || !isPriority(priority)) {\n+        throw new TypeError(\"Invalid todo response\");\n+    }\n+    return { id: todo.id, description: todo.description, done: todo.done, priority };\n+}\n+\n+export function normalizeTodos(value: unknown): Array<TodoTO> {\n+    if (!Array.isArray(value)) throw new TypeError(\"Invalid todo collection response\");\n+    return value.map(normalizeTodo);\n }\ndiff --git a/frontend/src/test-lib/test-server.ts b/frontend/src/test-lib/test-server.ts\nindex 9f8f803..77a9e8c 100644\n--- a/frontend/src/test-lib/test-server.ts\n+++ b/frontend/src/test-lib/test-server.ts\n@@ -1,7 +1,7 @@\n import { setupServer } from \"msw/node\";\n import { http, HttpResponse } from \"msw\";\n import { faker } from \"@faker-js/faker\";\n-import { TodoTO } from \"../lib/api\";\n+import { Priority, TodoTO } from \"../lib/api\";\n \n let todos: Array<TodoTO> = [];\n \n@@ -25,8 +25,8 @@ export const mswServer = setupServer(\n     }),\n \n     http.post(\"/api/todos\", async ({ request }) => {\n-        const { description } = (await request.json()) as { description: string };\n-        const newTodo = { id: faker.string.uuid(), description, done: false };\n+        const { description, priority } = (await request.json()) as { description: string; priority: Priority };\n+        const newTodo: TodoTO = { id: faker.string.uuid(), description, done: false, priority };\n         todos.push(newTodo);\n         return HttpResponse.json(newTodo);\n     }),",
   "currentQaPlan": {
     "profile": {
-      "kind": "api",
+      "kind": "frontend",
       "language": "TypeScript",
       "frameworks": [
-        "Fastify",
-        "Vitest"
+        "React",
+        "TanStack Query",
+        "Vitest",
+        "Testing Library",
+        "MSW",
+        "Vite"
       ],
       "packageManager": "npm"
     },
     "checks": [
       {
-        "id": "backend-typecheck",
+        "id": "frontend-typecheck",
         "layer": "typecheck",
         "required": true,
-        "command": "npm run check -w backend",
+        "command": "npx tsc -p frontend/tsconfig.json --noEmit",
         "workingDirectory": "/workspace",
         "timeoutMs": 120000,
         "source": "existing",
-        "reason": "Validates the changed Fastify schemas, inferred request types, canonical Priority enum reuse, and handler-to-use-case contract with the existing TypeScript gate.",
+        "reason": "Validates the Priority, AddTodoCommand, effective TodoTO, generic response validation, React state, and TanStack Query consumers without invoking unrelated repository-wide ESLint failures.",
         "runtimeRequired": false
       },
       {
-        "id": "todo-rest-contract",
-        "layer": "api",
+        "id": "frontend-api-client-tests",
+        "layer": "unit",
         "required": true,
-        "command": "npm run test -w backend -- run infrastructure/incoming.test.ts",
+        "command": "npm run test -w frontend -- run src/lib/api.test.ts",
         "workingDirectory": "/workspace",
         "timeoutMs": 120000,
         "source": "existing",
-        "reason": "Exercises the REST contract through a local Fastify listener: all three priorities, legacy omission, invalid-enum rejection before use-case invocation, and effective priority serialization from POST and GET routes.",
+        "reason": "Directly verifies the HTTP-client compatibility boundary: absent priority becomes medium, all canonical priorities are preserved, and explicit unknown or null values are rejected.",
         "runtimeRequired": false
       },
       {
-        "id": "backend-todo-flow-e2e",
-        "layer": "e2e",
+        "id": "add-todo-component-flow",
+        "layer": "integration",
         "required": true,
-        "command": "npm run test -w backend -- run main/main.e2e.test.ts",
+        "command": "npm run test -w frontend -- run src/components/add-todo/add-todo.test.tsx",
         "workingDirectory": "/workspace",
         "timeoutMs": 120000,
         "source": "existing",
-        "reason": "Validates the complete backend HTTP flow with real use cases and in-memory persistence, including non-persistence of invalid input, subsequent reads, completion preservation, and deletion.",
+        "reason": "Uses Testing Library, user-event, TanStack Query, and MSW to verify the accessible native select, exactly Baixa/Média/Alta, initial medium selection, all three canonical POST payloads, successful refetch and reset, failed-submit preservation, and existing description validation.",
+        "runtimeRequired": false
+      },
+      {
+        "id": "changed-frontend-lint",
+        "layer": "lint",
+        "required": true,
+        "command": "npx eslint frontend/src/components/add-todo/index.tsx frontend/src/components/add-todo/use-add-todo.ts frontend/src/components/add-todo/add-todo.test.tsx frontend/src/components/remove-todo/use-remove-todo.ts frontend/src/components/todo-item/use-mark-todo-status.ts frontend/src/components/todo-list/use-todos.ts frontend/src/lib/api.ts frontend/src/lib/api.test.ts frontend/src/test-lib/test-server.ts",
+        "workingDirectory": "/workspace",
+        "timeoutMs": 120000,
+        "source": "generated",
+        "reason": "Applies the existing ESLint configuration to every changed or newly added TypeScript/TSX file while avoiding unrelated pre-existing failures elsewhere in the frontend suite.",
+        "runtimeRequired": false
+      },
+      {
+        "id": "frontend-production-build",
+        "layer": "build",
+        "required": true,
+        "command": "npm run build -w frontend",
+        "workingDirectory": "/workspace",
+        "timeoutMs": 120000,
+        "source": "existing",
+        "reason": "Confirms the changed React form, CSS module, client contracts, and response normalization compile and bundle through the existing Vite production pipeline.",
         "runtimeRequired": false
       },
       {
         "id": "changed-files-secret-scan",
         "layer": "security",
         "required": true,
-        "command": "if git diff --unified=0 -- . ':(exclude).factory/**' | rg '^\\+.*(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"'])'; then exit 1; fi",
+        "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg \"^+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg \"${secret_pattern}\"; then exit 1; fi",
         "workingDirectory": "/workspace",
         "timeoutMs": 30000,
         "source": "generated",
-        "reason": "Enforces the mandatory no-secrets-in-git constitution rule over added product lines without credentials, external services, or additional dependencies.",
+        "reason": "Enforces the mandatory no-secrets-in-git rule across added tracked lines and untracked product files without credentials, external services, or new dependencies.",
         "runtimeRequired": false
       }
     ],
     "provisioning": [],
-    "rationale": "The Story changes only the TypeScript Fastify REST boundary and backend HTTP behavior. The smallest sufficient plan uses the existing backend typecheck, focused REST contract suite, focused backend E2E suite explicitly required by the acceptance criteria, and mandatory changed-line secret scan. The test suites create isolated local Fastify listeners themselves. A separate unit layer would duplicate prerequisite domain and application coverage; no build or lint script exists for the backend, browser UI is out of scope, and a smoke check would duplicate the real-listener HTTP suites. No temporary provisioning or catalog capability is needed."
+    "rationale": "This is a frontend TypeScript form and HTTP-client compatibility change. The smallest sufficient plan combines focused client unit coverage, the component/MSW integration flow explicitly required by the acceptance criteria, standalone typechecking, targeted linting, a production build, and the constitutional secret scan. Browser E2E provisioning is unnecessary because the native control's accessible name, exact options, user selection, mutation, query refresh, validation, and reset behavior are exercised through Testing Library and MSW; no layout-dependent or cross-page browser workflow was introduced. Backend API checks would duplicate the already delivered contract, and runtime smoke adds little beyond the focused integration flow and Vite build."
   },
   "completedStories": [
     {
@@ -578,6 +671,229 @@
           }
         ],
         "commit": "28e0de8b1632c004587533c189f3bca6eac354ee"
+      }
+    },
+    {
+      "id": "02981016-0d0b-4312-94ca-deaefa07738c",
+      "seq": 2,
+      "title": "Expandir o contrato REST de tarefas com prioridade compatível",
+      "description": "Atualizar schemas e handlers Fastify para aceitar prioridade opcional no POST durante a janela de compatibilidade, validar valores explícitos por enum e incluir a prioridade efetiva em todas as respostas Todo. Esta Story materializa a migração aditiva do contrato HTTP definida no Architect brief.",
+      "commit": "44853290d38f8dc38d1d785e22b8f4ddae2ba010",
+      "acceptanceCriteria": [
+        "POST /api/todos aceita `low`, `medium` e `high`, persiste o valor e o devolve na resposta.",
+        "POST legado contendo somente description continua válido e cria a tarefa com prioridade `medium`.",
+        "Valor explícito fora do enum é rejeitado com HTTP 400 sem persistir uma tarefa.",
+        "Respostas de POST, GET /api/todos e GET /api/todos/:id incluem prioridade efetiva.",
+        "O fluxo backend cria e consulta novamente tarefas nas três prioridades, preserva prioridade após conclusão e continua permitindo exclusão.",
+        "Testes de contrato, integração e E2E do backend são atualizados e executados com sucesso."
+      ],
+      "qaPlan": {
+        "profile": {
+          "kind": "api",
+          "language": "TypeScript",
+          "frameworks": [
+            "Fastify",
+            "Vitest"
+          ],
+          "packageManager": "npm"
+        },
+        "checks": [
+          {
+            "id": "backend-typecheck",
+            "layer": "typecheck",
+            "required": true,
+            "command": "npm run check -w backend",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 120000,
+            "source": "existing",
+            "reason": "Validates the changed Fastify schemas, inferred request types, canonical Priority enum reuse, and handler-to-use-case contract with the existing TypeScript gate.",
+            "runtimeRequired": false
+          },
+          {
+            "id": "todo-rest-contract",
+            "layer": "api",
+            "required": true,
+            "command": "npm run test -w backend -- run infrastructure/incoming.test.ts",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 120000,
+            "source": "existing",
+            "reason": "Exercises the REST contract through a local Fastify listener: all three priorities, legacy omission, invalid-enum rejection before use-case invocation, and effective priority serialization from POST and GET routes.",
+            "runtimeRequired": false
+          },
+          {
+            "id": "backend-todo-flow-e2e",
+            "layer": "e2e",
+            "required": true,
+            "command": "npm run test -w backend -- run main/main.e2e.test.ts",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 120000,
+            "source": "existing",
+            "reason": "Validates the complete backend HTTP flow with real use cases and in-memory persistence, including non-persistence of invalid input, subsequent reads, completion preservation, and deletion.",
+            "runtimeRequired": false
+          },
+          {
+            "id": "changed-files-secret-scan",
+            "layer": "security",
+            "required": true,
+            "command": "if git diff --unified=0 -- . ':(exclude).factory/**' | rg '^\\+.*(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"'])'; then exit 1; fi",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 30000,
+            "source": "generated",
+            "reason": "Enforces the mandatory no-secrets-in-git constitution rule over added product lines without credentials, external services, or additional dependencies.",
+            "runtimeRequired": false
+          }
+        ],
+        "provisioning": [],
+        "rationale": "The Story changes only the TypeScript Fastify REST boundary and backend HTTP behavior. The smallest sufficient plan uses the existing backend typecheck, focused REST contract suite, focused backend E2E suite explicitly required by the acceptance criteria, and mandatory changed-line secret scan. The test suites create isolated local Fastify listeners themselves. A separate unit layer would duplicate prerequisite domain and application coverage; no build or lint script exists for the backend, browser UI is out of scope, and a smoke check would duplicate the real-listener HTTP suites. No temporary provisioning or catalog capability is needed."
+      },
+      "qaResults": [
+        {
+          "id": "backend-typecheck",
+          "layer": "typecheck",
+          "status": "passed",
+          "command": "npm run check -w backend",
+          "summary": "Backend TypeScript validation completed successfully.",
+          "evidence": [
+            "Exit code 0.",
+            "Fastify schemas, canonical priority enum reuse, inferred request types, and handler/use-case contracts compiled without diagnostics."
+          ]
+        },
+        {
+          "id": "todo-rest-contract",
+          "layer": "api",
+          "status": "passed",
+          "command": "npm run test -w backend -- run infrastructure/incoming.test.ts",
+          "summary": "The REST contract passed against real local Fastify listeners.",
+          "evidence": [
+            "Exit code 0.",
+            "Vitest: 1 file passed; 13 tests passed.",
+            "POST accepts low, medium, and high; omission remains valid; unknown priority returns HTTP 400 before createTodo is invoked.",
+            "POST and both GET routes serialize effective priority."
+          ]
+        },
+        {
+          "id": "backend-todo-flow-e2e",
+          "layer": "e2e",
+          "status": "passed",
+          "command": "npm run test -w backend -- run main/main.e2e.test.ts",
+          "summary": "The complete backend HTTP flow passed with real use cases and in-memory persistence.",
+          "evidence": [
+            "Exit code 0.",
+            "Vitest: 1 file passed; 1 comprehensive E2E test passed.",
+            "Invalid input did not persist; explicit priorities and the legacy medium default survived subsequent reads.",
+            "Priority was preserved after completion, and deletion remained functional."
+          ]
+        },
+        {
+          "id": "changed-files-secret-scan",
+          "layer": "security",
+          "status": "passed",
+          "command": "if git diff --unified=0 -- . ':(exclude).factory/**' | rg '^\\+.*(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"'])'; then exit 1; fi",
+          "summary": "No recognized secret patterns were found in added product lines.",
+          "evidence": [
+            "Exit code 0.",
+            "The scan produced no matches.",
+            "No external service or credential integration was introduced."
+          ]
+        }
+      ],
+      "dod": {
+        "version": 1,
+        "satisfied": true,
+        "evaluatedAt": "2026-08-31T01:15:15.237Z",
+        "gates": [
+          {
+            "key": "story_review",
+            "label": "Story Review",
+            "required": true,
+            "status": "passed",
+            "reason": "Story was approved before implementation.",
+            "evidence": [
+              "status=approved"
+            ]
+          },
+          {
+            "key": "developer",
+            "label": "Developer",
+            "required": true,
+            "status": "passed",
+            "reason": "Developer produced an implementation.",
+            "evidence": [
+              "status=implemented",
+              "developer-test: npm ci (passed)",
+              "developer-test: npm run check -w backend (passed)",
+              "developer-test: npm run test -w backend -- run infrastructure/incoming.test.ts (13 passed)",
+              "developer-test: npm run test -w backend -- run main/main.e2e.test.ts (1 passed)",
+              "developer-test: npm run test -w backend -- run domain/todo.test.ts application/create-todo.test.ts application/get-todo.test.ts application/get-all-todos.test.ts application/mark-todo-status.test.ts infrastructure/outgoing.test.ts (35 passed)",
+              "developer-test: npm run test -w backend -- run (51 passed)",
+              "developer-test: npx prettier --check backend/infrastructure/incoming.ts backend/infrastructure/incoming.test.ts backend/main/main.e2e.test.ts (passed)",
+              "developer-test: git diff --check (passed)",
+              "developer-test: Changed-line secret scan excluding .factory (passed)"
+            ]
+          },
+          {
+            "key": "code_review",
+            "label": "Code Review",
+            "required": true,
+            "status": "passed",
+            "reason": "Code Review approved the implementation.",
+            "evidence": [
+              "status=approved"
+            ]
+          },
+          {
+            "key": "tests",
+            "label": "Tests / checks",
+            "required": true,
+            "status": "passed",
+            "reason": "All required non-build QA checks passed.",
+            "evidence": [
+              "typecheck:backend-typecheck=passed",
+              "api:todo-rest-contract=passed",
+              "e2e:backend-todo-flow-e2e=passed",
+              "security:changed-files-secret-scan=passed"
+            ]
+          },
+          {
+            "key": "build",
+            "label": "Build",
+            "required": false,
+            "status": "not_applicable",
+            "reason": "QA Strategy did not require a build for this Story.",
+            "evidence": []
+          },
+          {
+            "key": "qa",
+            "label": "QA",
+            "required": true,
+            "status": "passed",
+            "reason": "Layered QA passed.",
+            "evidence": [
+              "status=passed"
+            ]
+          },
+          {
+            "key": "regression",
+            "label": "Regression",
+            "required": true,
+            "status": "passed",
+            "reason": "Previously delivered behavior passed the selected regression baseline after integration.",
+            "evidence": [
+              "protectedStories=#1"
+            ]
+          },
+          {
+            "key": "commit",
+            "label": "Commit",
+            "required": true,
+            "status": "passed",
+            "reason": "Git commit exists and is the current delivered HEAD.",
+            "evidence": [
+              "44853290d38f8dc38d1d785e22b8f4ddae2ba010"
+            ]
+          }
+        ],
+        "commit": "44853290d38f8dc38d1d785e22b8f4ddae2ba010"
       }
     }
   ],
@@ -1066,11 +1382,56 @@
       "supersededBy": null,
       "createdAt": "2026-08-30T22:33:57.165Z",
       "updatedAt": "2026-08-30T22:33:57.165Z"
+    },
+    {
+      "id": "57ed0d28-d16f-47dd-8d25-2cead27a72c9",
+      "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+      "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+      "number": 2,
+      "title": "Expandir o contrato REST de tarefas preservando clientes legados",
+      "status": "accepted",
+      "context": "A API REST passou a expor prioridade em tarefas, mas clientes existentes ainda podem enviar POST /api/todos somente com description. A evolução precisa introduzir o novo campo sem quebrar esses clientes e impedir que valores arbitrários atravessem a fronteira HTTP.",
+      "decision": "Adotar uma expansão aditiva do contrato REST: POST /api/todos aceita priority opcional com os valores `low`, `medium` e `high`; quando omitida, a aplicação materializa `medium`. Valores explícitos fora do enum são rejeitados pelo JSON Schema do Fastify com HTTP 400 antes da execução do caso de uso. As respostas de POST /api/todos, GET /api/todos e GET /api/todos/:id sempre incluem a prioridade efetiva.",
+      "rationale": "A estratégia expand-first mantém compatibilidade com clientes antigos, fornece um contrato completo aos consumidores novos e concentra a validação runtime na fronteira Fastify. O comportamento foi entregue no commit 44853290d38f8dc38d1d785e22b8f4ddae2ba010 e validado por testes de contrato e E2E.",
+      "consequences": [
+        "Clientes antigos podem continuar criando tarefas sem enviar priority durante a janela de compatibilidade.",
+        "Consumidores novos podem assumir que respostas Todo da API contêm priority efetiva.",
+        "O enum do JSON Schema Fastify deve permanecer alinhado ao contrato canônico de Priority do domínio.",
+        "A tolerância à ausência no POST não deve ser removida sem uma evolução posterior que encerre explicitamente a janela de compatibilidade.",
+        "Novos valores ou mudanças de obrigatoriedade exigem análise de compatibilidade do contrato HTTP."
+      ],
+      "scope": [
+        "backend/infrastructure/Fastify REST API",
+        "POST /api/todos",
+        "GET /api/todos",
+        "GET /api/todos/:id",
+        "compatibilidade de clientes HTTP"
+      ],
+      "tags": [
+        "todo",
+        "priority",
+        "rest-api",
+        "api-contract",
+        "expand-first",
+        "backward-compatibility",
+        "fastify"
+      ],
+      "source": {
+        "agent": "developer",
+        "storyId": "02981016-0d0b-4312-94ca-deaefa07738c",
+        "evolutionId": null,
+        "decisionId": null,
+        "commit": "44853290d38f8dc38d1d785e22b8f4ddae2ba010"
+      },
+      "supersedes": null,
+      "supersededBy": null,
+      "createdAt": "2026-08-31T01:16:02.903Z",
+      "updatedAt": "2026-08-31T01:16:02.903Z"
     }
   ],
   "repository": {
-    "status": "M .factory/adrs.json\n M .factory/capabilities.json\n M .factory/capability-sources/manifest.json\n M .factory/code-review.json\n M .factory/completed-stories.json\n M .factory/developer-result.json\n M .factory/epic.json\n M .factory/git-autonomy.json\n M .factory/git-diff.txt.json\n M .factory/qa-plan.json\n M .factory/qa.json\n M .factory/repo-summary.json\n M .factory/requirement.json\n M .factory/story.json\n M backend/infrastructure/incoming.test.ts\n M backend/infrastructure/incoming.ts\n M backend/main/main.e2e.test.ts\n?? .factory/capability-sources/backward-compatible-required-field-materialization/",
-    "log": "28e0de8 merge workspace factory/story-0f0a6afa-1-d465fd2b\n2126f47 story 1: Adicionar prioridade ao domínio e à persistência em memória\n595a63e Vite (#2)\na24f879 fixed a few typos in the readme\nff9a1d0 Fixes + extra bonus\n9920c80 Make sure all calls have a JSON response\n86d49c7 Squash to hide solutions in history\nf50b0a4 Initial commit",
+    "status": "M .factory/adrs.json\n M .factory/capabilities.json\n M .factory/capability-sources/manifest.json\n M .factory/code-review.json\n M .factory/completed-stories.json\n M .factory/developer-result.json\n M .factory/epic.json\n M .factory/git-autonomy.json\n M .factory/git-diff.txt.json\n M .factory/qa-plan.json\n M .factory/qa.json\n M .factory/repo-summary.json\n M .factory/requirement.json\n M .factory/story.json\n M frontend/src/components/add-todo/add-todo.module.css\n M frontend/src/components/add-todo/add-todo.test.tsx\n M frontend/src/components/add-todo/index.tsx\n M frontend/src/components/add-todo/use-add-todo.ts\n M frontend/src/components/remove-todo/use-remove-todo.ts\n M frontend/src/components/todo-item/use-mark-todo-status.ts\n M frontend/src/components/todo-list/use-todos.ts\n M frontend/src/lib/api.ts\n M frontend/src/test-lib/test-server.ts\n?? .factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.test.ts\n?? .factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.ts\n?? .factory/capability-sources/backward-compatible-required-field-materialization/backend/main/\n?? .factory/code-review-feedback.json\n?? frontend/dist/\n?? frontend/src/lib/api.test.ts",
+    "log": "4485329 merge workspace factory/story-0f0a6afa-2-02981016\n9bb9c2b story 2: Expandir o contrato REST de tarefas com prioridade compatível\n28e0de8 merge workspace factory/story-0f0a6afa-1-d465fd2b\n2126f47 story 1: Adicionar prioridade ao domínio e à persistência em memória\n595a63e Vite (#2)\na24f879 fixed a few typos in the readme\nff9a1d0 Fixes + extra bonus\n9920c80 Make sure all calls have a JSON response",
     "files": [
       ".devcontainer/devcontainer.json",
       ".editorconfig",
@@ -1078,6 +1439,15 @@
       ".factory/architecture-briefs.json",
       ".factory/attachments.json",
       ".factory/capabilities.json",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/create-todo.test.ts",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/create-todo.ts",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/get-all-todos.test.ts",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/get-todo.test.ts",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/mark-todo-status.test.ts",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/mark-todo-status.ts",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/domain/todo.ts",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.test.ts",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.ts",
       ".factory/capability-sources/canonical-finite-number-result-formatting/README.md",
       ".factory/capability-sources/canonical-finite-number-result-formatting/package.json",
       ".factory/capability-sources/canonical-finite-number-result-formatting/src/formatting/resultFormatter.js",

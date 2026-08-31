@@ -1,144 +1,158 @@
 [
   {
-    "id": "ab07be29-c5ce-416e-aa19-465119bd4f70",
-    "key": "spring-boot-postgresql-flyway-foundation",
-    "name": "Spring Boot PostgreSQL Flyway Foundation",
+    "id": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
+    "name": "Layered Static Web Release Validation Gate",
     "status": "validated",
-    "category": "backend-foundation",
-    "description": "Runnable Spring Boot service foundation with PostgreSQL persistence, Flyway-owned schema migrations, Hibernate schema validation, reproducible Maven builds, Docker Compose local runtime, and Testcontainers integration validation.",
+    "category": "quality-engineering",
+    "description": "A reproducible release-validation pattern for client-only static web applications that combines unit and jsdom regression, real-browser accessibility and performance checks, production build verification, browser smoke testing of served artifacts, and repository scans enforcing no-network, no-persistence, and no-secrets boundaries.",
     "aliases": [
-      "Spring PostgreSQL foundation",
-      "Flyway schema ownership",
-      "PostgreSQL Testcontainers integration",
-      "Spring Boot database bootstrap",
-      "Hibernate validate migration pattern"
+      "static web release gate",
+      "client-only validation pipeline",
+      "production bundle smoke test",
+      "layered frontend QA gate",
+      "static artifact security validation",
+      "offline web release validation"
     ],
     "technologies": [
-      "Java 21",
-      "Spring Boot 3.5.5",
-      "Spring Data JPA",
-      "PostgreSQL 17",
-      "Flyway",
-      "Hibernate",
-      "Maven Wrapper",
-      "Docker Compose",
-      "JUnit 5",
-      "Testcontainers"
+      "JavaScript ES modules",
+      "Node.js 20+",
+      "npm",
+      "Vite",
+      "Node.js test runner",
+      "jsdom",
+      "Playwright",
+      "Chromium",
+      "Git"
     ],
     "prerequisites": [
-      "Java 21",
-      "Docker runtime for PostgreSQL and integration tests",
-      "A Spring Boot application using Maven",
-      "Externally supplied datasource configuration"
+      "A static web application with an npm lockfile and reproducible production build",
+      "Node.js 20 or later and npm",
+      "Playwright Chromium installed for real-browser checks",
+      "Stable semantic selectors or accessible names for the critical browser workflow",
+      "A Git worktree so candidate versioned files can be enumerated deterministically"
     ],
     "constitutionConstraints": [
-      "Dependencies and build tooling must be reproducible from the Maven wrapper and project descriptor.",
-      "Database credentials and other secrets must be supplied externally and never committed.",
-      "Automated integration validation must use isolated infrastructure without shared persistent state."
+      "Functional changes must include or update relevant automated tests, and those tests must pass before delivery.",
+      "Real credentials, tokens, passwords, private keys, and other secrets must never be committed."
     ],
     "architectureConstraints": [
-      "Flyway is the sole production schema owner; Hibernate must use ddl-auto=validate rather than create or update.",
-      "Production and test startup must execute the same versioned migrations.",
-      "Integration tests must run against real PostgreSQL rather than substituting an in-memory database.",
-      "The application must disable Open Session in View to avoid leaking persistence concerns across request boundaries.",
-      "Runtime database settings must remain externalized."
+      "The canonical validation command must fail immediately when any required regression, browser, build, smoke, or security layer fails.",
+      "Production smoke tests must exercise the generated artifact through static hosting rather than relying only on the development server or source-level tests.",
+      "Browser validation must cover keyboard operation, accessible names and states, announced feedback, responsive layout, and locally observable performance requirements.",
+      "Static smoke validation must confirm that the entry page and referenced local assets load successfully and that the production bundle completes a representative critical workflow without runtime errors.",
+      "Client-only boundaries must be checked against production source for network APIs, cookies, Web Storage, and IndexedDB when those facilities are architecturally forbidden.",
+      "Secret scanning must inspect files that are tracked or eligible to be tracked while excluding generated factory metadata and the scanner's own literal detection patterns.",
+      "All checks must run locally without credentials, backend services, external application state, or dependency on a previous execution.",
+      "Product-specific selectors, text, workflow assertions, prohibited APIs, and secret patterns must be adapted explicitly rather than copied as universal assumptions."
     ],
     "contracts": [
       {
-        "name": "Schema Ownership Contract",
-        "kind": "storage",
-        "description": "Versioned Flyway migrations create and evolve the PostgreSQL schema while Hibernate only validates entity-to-schema compatibility."
-      },
-      {
-        "name": "PostgreSQL Startup Contract",
+        "name": "Canonical Release Gate Contract",
         "kind": "runtime",
-        "description": "The service starts only with externally supplied PostgreSQL connection settings and applies pending migrations before accepting normal operation."
+        "description": "`npm run validate` executes the complete required sequence—automated regression, real-browser checks, production build, static artifact smoke test, and security-boundary scan—and returns a nonzero status on any violation."
       },
       {
-        "name": "Real-Database Integration Contract",
+        "name": "Production Artifact Smoke Contract",
         "kind": "runtime",
-        "description": "The Maven verification lifecycle starts an isolated PostgreSQL Testcontainer, boots the full Spring context, and verifies successful Flyway migration."
+        "description": "After the production build, a strict local static server exposes the output, the test verifies the entry document and every referenced local asset, runs a critical workflow in Chromium, captures page errors, and always closes browser and server resources."
       },
       {
-        "name": "Reproducible Build Contract",
+        "name": "Browser Accessibility and Performance Contract",
+        "kind": "runtime",
+        "description": "Playwright checks representative wide and narrow viewports, keyboard focus and activation, accessible names and programmatic states, announced validation feedback, required contrast, layout containment, and the configured local response-time threshold."
+      },
+      {
+        "name": "Client-Only Boundary Scan Contract",
+        "kind": "security",
+        "description": "A deterministic repository scan rejects forbidden runtime network or persistence APIs and recognizable committed-secret patterns without requiring credentials or external scanning services."
+      },
+      {
+        "name": "Reproducible Validation Contract",
         "kind": "module",
-        "description": "The checked-in Maven Wrapper and locked project configuration provide the canonical clean build and verification workflow."
+        "description": "A clean `npm ci` followed by the canonical validation command restores the locked toolchain and runs every gate independently of prior build or browser state."
+      },
+      {
+        "name": "Release Evidence Contract",
+        "kind": "other",
+        "description": "Release documentation records the canonical commands, covered layers, environmental prerequisites, architectural exclusions, and latest verified results without embedding credentials or relying on undocumented manual steps."
       }
     ],
     "reusableAssets": [
       {
-        "path": "pom.xml",
+        "path": "package.json",
         "kind": "config",
-        "purpose": "Defines the Spring Boot, PostgreSQL, Flyway, Testcontainers, Maven Failsafe, and reproducible build dependencies and lifecycle."
+        "purpose": "Defines the composable test, browser, build, static-smoke, security-scan, and canonical validation commands."
       },
       {
-        "path": "mvnw",
+        "path": "package-lock.json",
         "kind": "config",
-        "purpose": "Provides the canonical Unix Maven Wrapper entry point."
+        "purpose": "Locks the validation toolchain for clean, reproducible installation."
       },
       {
-        "path": "mvnw.cmd",
+        "path": "playwright.config.js",
         "kind": "config",
-        "purpose": "Provides the canonical Windows Maven Wrapper entry point."
+        "purpose": "Configures Chromium execution and the local application server used by browser validation."
       },
       {
-        "path": ".mvn/wrapper/maven-wrapper.properties",
-        "kind": "config",
-        "purpose": "Pins Maven Wrapper distribution configuration."
-      },
-      {
-        "path": "src/main/resources/application.yml",
-        "kind": "config",
-        "purpose": "Configures external datasource settings, Flyway enablement, Hibernate schema validation, UTC JDBC handling, and disabled Open Session in View."
-      },
-      {
-        "path": "src/main/resources/db/migration/V1__initial_schema.sql",
-        "kind": "migration",
-        "purpose": "Demonstrates a versioned PostgreSQL migration with identities, constraints, foreign keys, indexes, and timestamp-aware columns; adapt the domain schema when reusing."
-      },
-      {
-        "path": "src/test/java/br/com/estoque/EstoqueApiApplicationIT.java",
+        "path": "scripts/static-smoke.mjs",
         "kind": "test",
-        "purpose": "Provides the validated full-context PostgreSQL Testcontainers and Flyway migration verification pattern."
+        "purpose": "Provides the reusable lifecycle for inspecting generated asset references, starting a strict static preview, probing page and assets, exercising the production bundle in Chromium, collecting runtime errors, and cleaning up resources."
       },
       {
-        "path": "compose.yml",
-        "kind": "container",
-        "purpose": "Provides local PostgreSQL runtime infrastructure driven by external environment settings."
+        "path": "scripts/security-scan.mjs",
+        "kind": "test",
+        "purpose": "Implements a local architectural-boundary and candidate-versioned-file secret scan; adapt prohibited APIs, exclusions, and secret signatures to the consuming project."
+      },
+      {
+        "path": "tests/browser/calculator-layout.spec.js",
+        "kind": "test",
+        "purpose": "Demonstrates real-browser assertions for responsive containment, element geometry, keyboard focus order, accessible names and states, announced errors, contrast, performance, critical workflow invariants, and reload behavior; replace calculator-specific selectors and assertions."
+      },
+      {
+        "path": "docs/RELEASE_VALIDATION.md",
+        "kind": "documentation",
+        "purpose": "Documents clean installation, the canonical gate order, isolated check commands, offline constraints, and verified release evidence."
       },
       {
         "path": "README.md",
         "kind": "documentation",
-        "purpose": "Documents prerequisites and canonical build, test, database startup, and application startup commands using placeholders."
+        "purpose": "Exposes developer-facing install, test, build, start, and validation commands."
       }
     ],
     "implementationGuide": [
-      "Create a Spring Boot Maven project with the web, validation, JPA, PostgreSQL, Flyway, and test dependencies.",
-      "Keep datasource values external and configure Flyway to run during application startup.",
-      "Set Hibernate ddl-auto to validate and disable Open Session in View.",
-      "Place every schema change in a forward versioned migration and avoid runtime schema generation.",
-      "Provide a Docker Compose PostgreSQL service whose credentials are supplied by the local environment.",
-      "Use a JUnit Testcontainers integration test with dynamic datasource properties to start the full application context against PostgreSQL.",
-      "Assert the expected Flyway version and successful schema-history entry during the Maven verify lifecycle.",
-      "Document clean build, test, local database, and startup commands without embedding credentials."
+      "Define one canonical release command that composes all required layers in dependency order and stops on the first failure.",
+      "Restore dependencies from the lockfile and install the configured browser runtime before validating a clean environment.",
+      "Keep fast pure and DOM-level regression tests separate from real-browser assertions, then invoke both from the canonical gate.",
+      "Use Playwright against representative viewport extremes to verify containment, focus order, native activation, accessible names and states, feedback regions, contrast, and measurable local performance.",
+      "Build the production artifact before smoke testing; inspect its entry document to discover referenced assets and reject unexpected non-local asset paths when the architecture requires an offline bundle.",
+      "Start the static server on an explicit loopback host and strict port, poll readiness with a bounded retry loop, and surface captured server output if startup fails.",
+      "Load the served artifact in Chromium, capture page errors, execute the smallest representative critical workflow, verify important state transitions and reload behavior, and close both browser and server in a finally block.",
+      "Enumerate tracked and untracked non-ignored files through Git, identify the production-runtime subset, and scan it for APIs forbidden by the project's architecture.",
+      "Scan candidate versioned text files for high-confidence credential, token, password, and private-key signatures while excluding generated metadata and the scanner source containing those signatures.",
+      "Adapt every selector, business assertion, runtime exclusion, asset-path expectation, timeout, port, and secret signature to the target project, then document the exact clean-install and validation commands.",
+      "Keep the gate free of backend, credential, external-service, and prior-run dependencies unless those dependencies are explicit parts of the target architecture.",
+      "Record concise release evidence such as passing test counts, built assets, browser coverage, and scan scope so the validation result can be audited and repeated."
     ],
     "validation": {
-      "sourceRequirementId": "9c140dbd-328c-48c9-864f-b1de9abfeeb2",
-      "sourceProjectId": null,
-      "sourceStoryId": "3be11fb9-aa14-4b51-8064-6c984f51c030",
-      "sourceCommit": "c7b98887d188e644cb779fef55ef35f72e0c06f1",
+      "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
+      "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
+      "sourceStoryId": "94747a58-a9fc-4fe6-a6fb-cf8c287559b9",
+      "sourceCommit": "4c5a7abff7f07491b5c220178b292eed625449c0",
       "qaLayers": [
-        "unit",
         "integration",
+        "e2e",
+        "build",
+        "smoke",
         "security"
       ],
       "regressionProtected": true,
-      "validatedAt": "2026-08-25T14:04:40.709Z"
+      "validatedAt": "2026-08-24T19:58:41.531Z"
     },
-    "usageCount": 1,
-    "lastUsedAt": "2026-08-25T22:23:09.735Z",
-    "createdAt": "2026-08-25T14:04:40.709Z",
-    "updatedAt": "2026-08-25T22:23:09.735Z"
+    "usageCount": 0,
+    "lastUsedAt": null,
+    "createdAt": "2026-08-24T19:58:41.531Z",
+    "updatedAt": "2026-08-24T20:02:19.945Z"
   },
   {
     "id": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
@@ -334,159 +348,328 @@
     "updatedAt": "2026-08-25T02:59:15.168Z"
   },
   {
-    "id": "46d2b628-d653-4655-b188-0ff5f0828e29",
-    "key": "layered-static-web-release-validation",
-    "name": "Layered Static Web Release Validation Gate",
+    "id": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "name": "Backward-Compatible Required Field Materialization",
     "status": "validated",
-    "category": "quality-engineering",
-    "description": "A reproducible release-validation pattern for client-only static web applications that combines unit and jsdom regression, real-browser accessibility and performance checks, production build verification, browser smoke testing of served artifacts, and repository scans enforcing no-network, no-persistence, and no-secrets boundaries.",
+    "category": "data-compatibility",
+    "description": "Expand a TypeScript domain and REST contract with a required closed-value field while temporarily accepting legacy creation requests and stored records that omit it. A canonical domain normalizer supplies the default, repository reads materialize valid domain objects, and Fastify JSON schemas validate explicit transport values and serialize the effective field in every resource response.",
     "aliases": [
-      "static web release gate",
-      "client-only validation pipeline",
-      "production bundle smoke test",
-      "layered frontend QA gate",
-      "static artifact security validation",
-      "offline web release validation"
+      "legacy record normalization",
+      "expand-first domain evolution",
+      "read-time default materialization",
+      "optional storage to required domain field",
+      "backward-compatible REST field addition",
+      "Fastify additive API evolution",
+      "legacy request defaulting"
     ],
     "technologies": [
-      "JavaScript ES modules",
-      "Node.js 20+",
-      "npm",
-      "Vite",
-      "Node.js test runner",
-      "jsdom",
-      "Playwright",
-      "Chromium",
-      "Git"
+      "TypeScript",
+      "Vitest",
+      "in-memory repository pattern",
+      "Fastify",
+      "@fastify/type-provider-json-schema-to-ts",
+      "JSON Schema"
     ],
     "prerequisites": [
-      "A static web application with an npm lockfile and reproducible production build",
-      "Node.js 20 or later and npm",
-      "Playwright Chromium installed for real-browser checks",
-      "Stable semantic selectors or accessible names for the critical browser workflow",
-      "A Git worktree so candidate versioned files can be enumerated deterministically"
+      "A domain model with a canonical closed-value type and deterministic default.",
+      "A repository boundary capable of distinguishing stored representations from materialized domain objects.",
+      "A compatibility window in which legacy inputs or records may omit the new field.",
+      "A compatibility window in which legacy creation requests or stored records may omit the new field.",
+      "A Fastify REST adapter using JSON Schema for runtime request validation and response serialization."
     ],
     "constitutionConstraints": [
-      "Functional changes must include or update relevant automated tests, and those tests must pass before delivery.",
-      "Real credentials, tokens, passwords, private keys, and other secrets must never be committed."
+      "Functional changes must include or update relevant automated tests and those tests must pass before completion.",
+      "No credentials, tokens, private keys, passwords, or other real secrets may be committed.",
+      "Functional changes must include or update relevant automated tests, and those tests must pass before completion.",
+      "Contract and compatibility behavior must be covered through real HTTP listener tests as well as focused domain and persistence tests."
     ],
     "architectureConstraints": [
-      "The canonical validation command must fail immediately when any required regression, browser, build, smoke, or security layer fails.",
-      "Production smoke tests must exercise the generated artifact through static hosting rather than relying only on the development server or source-level tests.",
-      "Browser validation must cover keyboard operation, accessible names and states, announced feedback, responsive layout, and locally observable performance requirements.",
-      "Static smoke validation must confirm that the entry page and referenced local assets load successfully and that the production bundle completes a representative critical workflow without runtime errors.",
-      "Client-only boundaries must be checked against production source for network APIs, cookies, Web Storage, and IndexedDB when those facilities are architecturally forbidden.",
-      "Secret scanning must inspect files that are tracked or eligible to be tracked while excluding generated factory metadata and the scanner's own literal detection patterns.",
-      "All checks must run locally without credentials, backend services, external application state, or dependency on a previous execution.",
-      "Product-specific selectors, text, workflow assertions, prohibited APIs, and secret patterns must be adapted explicitly rather than copied as universal assumptions."
+      "Keep the canonical type and defaulting rule in the dependency-free domain layer.",
+      "Represent legacy optionality only in input or stored-record types; materialized domain objects must contain the effective required value.",
+      "Apply normalization at creation and repository read boundaries so application consumers receive one invariant representation.",
+      "Preserve unrelated fields during partial logical updates.",
+      "Treat in-memory storage as process-lifetime persistence; do not imply restart durability or database migration.",
+      "Validate untrusted transport values at the runtime adapter boundary; TypeScript types alone are insufficient.",
+      "Keep the canonical value set, derived type, and defaulting rule in the dependency-free domain layer.",
+      "Represent legacy optionality only in compatibility-facing request, command, or stored-record types; materialized domain objects and REST responses must contain the effective required value.",
+      "Reuse the canonical runtime value set in transport schemas so runtime validation and compile-time types remain aligned.",
+      "Reject invalid explicit transport values before invoking application use cases or mutating persistence.",
+      "Apply normalization at creation and repository read boundaries so application and transport consumers receive one invariant representation.",
+      "Declare the effective field as required in every resource response schema to prevent accidental omission during serialization.",
+      "Preserve unrelated fields during focused updates."
     ],
     "contracts": [
       {
-        "name": "Canonical Release Gate Contract",
-        "kind": "runtime",
-        "description": "`npm run validate` executes the complete required sequence—automated regression, real-browser checks, production build, static artifact smoke test, and security-boundary scan—and returns a nonzero status on any violation."
-      },
-      {
-        "name": "Production Artifact Smoke Contract",
-        "kind": "runtime",
-        "description": "After the production build, a strict local static server exposes the output, the test verifies the entry document and every referenced local asset, runs a critical workflow in Chromium, captures page errors, and always closes browser and server resources."
-      },
-      {
-        "name": "Browser Accessibility and Performance Contract",
-        "kind": "runtime",
-        "description": "Playwright checks representative wide and narrow viewports, keyboard focus and activation, accessible names and programmatic states, announced validation feedback, required contrast, layout containment, and the configured local response-time threshold."
-      },
-      {
-        "name": "Client-Only Boundary Scan Contract",
-        "kind": "security",
-        "description": "A deterministic repository scan rejects forbidden runtime network or persistence APIs and recognizable committed-secret patterns without requiring credentials or external scanning services."
-      },
-      {
-        "name": "Reproducible Validation Contract",
+        "name": "Canonical Closed-Value Contract",
         "kind": "module",
-        "description": "A clean `npm ci` followed by the canonical validation command restores the locked toolchain and runs every gate independently of prior build or browser state."
+        "description": "The effective domain field is one of a fixed set of values; absence maps to one canonical default and is not a separate domain state."
       },
       {
-        "name": "Release Evidence Contract",
-        "kind": "other",
-        "description": "Release documentation records the canonical commands, covered layers, environmental prerequisites, architectural exclusions, and latest verified results without embedding credentials or relying on undocumented manual steps."
+        "name": "Legacy Input Compatibility Contract",
+        "kind": "api",
+        "description": "Creation requests may omit the new field during the compatibility window; explicit values must belong to the canonical enum, and omission produces the documented default."
+      },
+      {
+        "name": "Invalid Transport Rejection Contract",
+        "kind": "api",
+        "description": "The REST adapter returns HTTP 400 for an explicit value outside the enum before invoking the creation use case or persisting a resource."
+      },
+      {
+        "name": "Effective Resource Representation Contract",
+        "kind": "api",
+        "description": "Create, single-resource read, and collection-read responses always serialize the effective required field, including the default applied to legacy input or storage."
+      },
+      {
+        "name": "Repository Materialization Contract",
+        "kind": "storage",
+        "description": "Stored legacy records may omit the field, but repository read methods always return fully materialized domain objects with the canonical default applied."
+      },
+      {
+        "name": "Partial Update Preservation Contract",
+        "kind": "module",
+        "description": "Operations changing one attribute preserve identifiers and all other effective domain fields, including values normalized from legacy records."
       }
     ],
     "reusableAssets": [
       {
-        "path": "package.json",
-        "kind": "config",
-        "purpose": "Defines the composable test, browser, build, static-smoke, security-scan, and canonical validation commands."
+        "path": "backend/domain/todo.ts",
+        "kind": "source",
+        "purpose": "Defines the canonical readonly value set, derived union type, required domain field, and pure default normalizer."
       },
       {
-        "path": "package-lock.json",
-        "kind": "config",
-        "purpose": "Locks the validation toolchain for clean, reproducible installation."
+        "path": "backend/infrastructure/outgoing.ts",
+        "kind": "source",
+        "purpose": "Separates the legacy-tolerant stored representation from the required domain representation and normalizes repository reads."
       },
       {
-        "path": "playwright.config.js",
-        "kind": "config",
-        "purpose": "Configures Chromium execution and the local application server used by browser validation."
+        "path": "backend/application/create-todo.ts",
+        "kind": "source",
+        "purpose": "Demonstrates an optional compatibility-facing command field normalized before persistence."
       },
       {
-        "path": "scripts/static-smoke.mjs",
+        "path": "backend/application/mark-todo-status.ts",
+        "kind": "source",
+        "purpose": "Demonstrates a focused update that preserves the materialized object's remaining fields."
+      },
+      {
+        "path": "backend/infrastructure/incoming.ts",
+        "kind": "source",
+        "purpose": "Demonstrates Fastify request enum validation, legacy omission support, canonical schema reuse, HTTP 400 handling, and required response serialization."
+      },
+      {
+        "path": "backend/domain/todo.test.ts",
         "kind": "test",
-        "purpose": "Provides the reusable lifecycle for inspecting generated asset references, starting a strict static preview, probing page and assets, exercising the production bundle in Chromium, collecting runtime errors, and cleaning up resources."
+        "purpose": "Verifies every canonical value and the omitted-field default."
       },
       {
-        "path": "scripts/security-scan.mjs",
+        "path": "backend/infrastructure/outgoing.test.ts",
         "kind": "test",
-        "purpose": "Implements a local architectural-boundary and candidate-versioned-file secret scan; adapt prohibited APIs, exclusions, and secret signatures to the consuming project."
+        "purpose": "Verifies explicit-value preservation and materialization of legacy stored records."
       },
       {
-        "path": "tests/browser/calculator-layout.spec.js",
+        "path": "backend/application/create-todo.test.ts",
         "kind": "test",
-        "purpose": "Demonstrates real-browser assertions for responsive containment, element geometry, keyboard focus order, accessible names and states, announced errors, contrast, performance, critical workflow invariants, and reload behavior; replace calculator-specific selectors and assertions."
+        "purpose": "Verifies explicit values and backward-compatible creation defaults."
       },
       {
-        "path": "docs/RELEASE_VALIDATION.md",
-        "kind": "documentation",
-        "purpose": "Documents clean installation, the canonical gate order, isolated check commands, offline constraints, and verified release evidence."
+        "path": "backend/application/get-todo.test.ts",
+        "kind": "test",
+        "purpose": "Verifies normalized single-record reads."
+      },
+      {
+        "path": "backend/application/get-all-todos.test.ts",
+        "kind": "test",
+        "purpose": "Verifies normalized collection reads."
+      },
+      {
+        "path": "backend/application/mark-todo-status.test.ts",
+        "kind": "test",
+        "purpose": "Verifies focused updates preserve explicit and normalized values."
+      },
+      {
+        "path": "backend/infrastructure/incoming.test.ts",
+        "kind": "test",
+        "purpose": "Exercises the REST contract through local Fastify listeners, covering every enum value, legacy omission, pre-use-case invalid-value rejection, and effective-field serialization."
+      },
+      {
+        "path": "backend/main/main.e2e.test.ts",
+        "kind": "test",
+        "purpose": "Validates the complete HTTP flow with real use cases and in-memory persistence, including non-persistence of invalid input, subsequent reads, update preservation, and deletion."
+      }
+    ],
+    "implementationGuide": [
+      "Define allowed values as a readonly tuple and derive the TypeScript union from it.",
+      "Implement one pure domain normalizer that maps absence to the documented effective default.",
+      "Make the field required on domain entities and optional only on compatibility-facing creation commands, request schemas, and stored-record representations.",
+      "Normalize before saving new entities and whenever repository reads materialize legacy records.",
+      "Reuse the domain tuple as the Fastify JSON Schema enum so runtime validation cannot drift from the domain definition.",
+      "Keep the field optional in the creation request schema during the compatibility window, but require it in all resource response schemas.",
+      "Let Fastify reject unknown explicit enum values before the handler invokes the use case; map validation failures consistently to HTTP 400.",
+      "Return newly materialized values rather than mutating legacy storage as a side effect of reads.",
+      "Implement focused updates from the materialized entity so unrelated effective fields survive unchanged.",
+      "Test all canonical values, omitted legacy requests and records, invalid explicit requests with a persistence/use-case non-invocation assertion, create and read serialization, update preservation, and deletion through local HTTP listeners.",
+      "Run TypeScript checking plus focused unit, REST contract, and end-to-end suites; the validated implementation passed 13 REST contract tests, one comprehensive backend E2E test, and a 35-test regression suite across six domain, application, and persistence files."
+    ],
+    "validation": {
+      "sourceRequirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+      "sourceProjectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+      "sourceStoryId": "02981016-0d0b-4312-94ca-deaefa07738c",
+      "sourceCommit": "44853290d38f8dc38d1d785e22b8f4ddae2ba010",
+      "qaLayers": [
+        "typecheck",
+        "api",
+        "e2e",
+        "security"
+      ],
+      "regressionProtected": true,
+      "validatedAt": "2026-08-31T01:17:24.329Z"
+    },
+    "usageCount": 0,
+    "lastUsedAt": null,
+    "createdAt": "2026-08-30T22:34:48.833Z",
+    "updatedAt": "2026-08-31T01:17:24.329Z"
+  },
+  {
+    "id": "ab07be29-c5ce-416e-aa19-465119bd4f70",
+    "key": "spring-boot-postgresql-flyway-foundation",
+    "name": "Spring Boot PostgreSQL Flyway Foundation",
+    "status": "validated",
+    "category": "backend-foundation",
+    "description": "Runnable Spring Boot service foundation with PostgreSQL persistence, Flyway-owned schema migrations, Hibernate schema validation, reproducible Maven builds, Docker Compose local runtime, and Testcontainers integration validation.",
+    "aliases": [
+      "Spring PostgreSQL foundation",
+      "Flyway schema ownership",
+      "PostgreSQL Testcontainers integration",
+      "Spring Boot database bootstrap",
+      "Hibernate validate migration pattern"
+    ],
+    "technologies": [
+      "Java 21",
+      "Spring Boot 3.5.5",
+      "Spring Data JPA",
+      "PostgreSQL 17",
+      "Flyway",
+      "Hibernate",
+      "Maven Wrapper",
+      "Docker Compose",
+      "JUnit 5",
+      "Testcontainers"
+    ],
+    "prerequisites": [
+      "Java 21",
+      "Docker runtime for PostgreSQL and integration tests",
+      "A Spring Boot application using Maven",
+      "Externally supplied datasource configuration"
+    ],
+    "constitutionConstraints": [
+      "Dependencies and build tooling must be reproducible from the Maven wrapper and project descriptor.",
+      "Database credentials and other secrets must be supplied externally and never committed.",
+      "Automated integration validation must use isolated infrastructure without shared persistent state."
+    ],
+    "architectureConstraints": [
+      "Flyway is the sole production schema owner; Hibernate must use ddl-auto=validate rather than create or update.",
+      "Production and test startup must execute the same versioned migrations.",
+      "Integration tests must run against real PostgreSQL rather than substituting an in-memory database.",
+      "The application must disable Open Session in View to avoid leaking persistence concerns across request boundaries.",
+      "Runtime database settings must remain externalized."
+    ],
+    "contracts": [
+      {
+        "name": "Schema Ownership Contract",
+        "kind": "storage",
+        "description": "Versioned Flyway migrations create and evolve the PostgreSQL schema while Hibernate only validates entity-to-schema compatibility."
+      },
+      {
+        "name": "PostgreSQL Startup Contract",
+        "kind": "runtime",
+        "description": "The service starts only with externally supplied PostgreSQL connection settings and applies pending migrations before accepting normal operation."
+      },
+      {
+        "name": "Real-Database Integration Contract",
+        "kind": "runtime",
+        "description": "The Maven verification lifecycle starts an isolated PostgreSQL Testcontainer, boots the full Spring context, and verifies successful Flyway migration."
+      },
+      {
+        "name": "Reproducible Build Contract",
+        "kind": "module",
+        "description": "The checked-in Maven Wrapper and locked project configuration provide the canonical clean build and verification workflow."
+      }
+    ],
+    "reusableAssets": [
+      {
+        "path": "pom.xml",
+        "kind": "config",
+        "purpose": "Defines the Spring Boot, PostgreSQL, Flyway, Testcontainers, Maven Failsafe, and reproducible build dependencies and lifecycle."
+      },
+      {
+        "path": "mvnw",
+        "kind": "config",
+        "purpose": "Provides the canonical Unix Maven Wrapper entry point."
+      },
+      {
+        "path": "mvnw.cmd",
+        "kind": "config",
+        "purpose": "Provides the canonical Windows Maven Wrapper entry point."
+      },
+      {
+        "path": ".mvn/wrapper/maven-wrapper.properties",
+        "kind": "config",
+        "purpose": "Pins Maven Wrapper distribution configuration."
+      },
+      {
+        "path": "src/main/resources/application.yml",
+        "kind": "config",
+        "purpose": "Configures external datasource settings, Flyway enablement, Hibernate schema validation, UTC JDBC handling, and disabled Open Session in View."
+      },
+      {
+        "path": "src/main/resources/db/migration/V1__initial_schema.sql",
+        "kind": "migration",
+        "purpose": "Demonstrates a versioned PostgreSQL migration with identities, constraints, foreign keys, indexes, and timestamp-aware columns; adapt the domain schema when reusing."
+      },
+      {
+        "path": "src/test/java/br/com/estoque/EstoqueApiApplicationIT.java",
+        "kind": "test",
+        "purpose": "Provides the validated full-context PostgreSQL Testcontainers and Flyway migration verification pattern."
+      },
+      {
+        "path": "compose.yml",
+        "kind": "container",
+        "purpose": "Provides local PostgreSQL runtime infrastructure driven by external environment settings."
       },
       {
         "path": "README.md",
         "kind": "documentation",
-        "purpose": "Exposes developer-facing install, test, build, start, and validation commands."
+        "purpose": "Documents prerequisites and canonical build, test, database startup, and application startup commands using placeholders."
       }
     ],
     "implementationGuide": [
-      "Define one canonical release command that composes all required layers in dependency order and stops on the first failure.",
-      "Restore dependencies from the lockfile and install the configured browser runtime before validating a clean environment.",
-      "Keep fast pure and DOM-level regression tests separate from real-browser assertions, then invoke both from the canonical gate.",
-      "Use Playwright against representative viewport extremes to verify containment, focus order, native activation, accessible names and states, feedback regions, contrast, and measurable local performance.",
-      "Build the production artifact before smoke testing; inspect its entry document to discover referenced assets and reject unexpected non-local asset paths when the architecture requires an offline bundle.",
-      "Start the static server on an explicit loopback host and strict port, poll readiness with a bounded retry loop, and surface captured server output if startup fails.",
-      "Load the served artifact in Chromium, capture page errors, execute the smallest representative critical workflow, verify important state transitions and reload behavior, and close both browser and server in a finally block.",
-      "Enumerate tracked and untracked non-ignored files through Git, identify the production-runtime subset, and scan it for APIs forbidden by the project's architecture.",
-      "Scan candidate versioned text files for high-confidence credential, token, password, and private-key signatures while excluding generated metadata and the scanner source containing those signatures.",
-      "Adapt every selector, business assertion, runtime exclusion, asset-path expectation, timeout, port, and secret signature to the target project, then document the exact clean-install and validation commands.",
-      "Keep the gate free of backend, credential, external-service, and prior-run dependencies unless those dependencies are explicit parts of the target architecture.",
-      "Record concise release evidence such as passing test counts, built assets, browser coverage, and scan scope so the validation result can be audited and repeated."
+      "Create a Spring Boot Maven project with the web, validation, JPA, PostgreSQL, Flyway, and test dependencies.",
+      "Keep datasource values external and configure Flyway to run during application startup.",
+      "Set Hibernate ddl-auto to validate and disable Open Session in View.",
+      "Place every schema change in a forward versioned migration and avoid runtime schema generation.",
+      "Provide a Docker Compose PostgreSQL service whose credentials are supplied by the local environment.",
+      "Use a JUnit Testcontainers integration test with dynamic datasource properties to start the full application context against PostgreSQL.",
+      "Assert the expected Flyway version and successful schema-history entry during the Maven verify lifecycle.",
+      "Document clean build, test, local database, and startup commands without embedding credentials."
     ],
     "validation": {
-      "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
-      "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
-      "sourceStoryId": "94747a58-a9fc-4fe6-a6fb-cf8c287559b9",
-      "sourceCommit": "4c5a7abff7f07491b5c220178b292eed625449c0",
+      "sourceRequirementId": "9c140dbd-328c-48c9-864f-b1de9abfeeb2",
+      "sourceProjectId": null,
+      "sourceStoryId": "3be11fb9-aa14-4b51-8064-6c984f51c030",
+      "sourceCommit": "c7b98887d188e644cb779fef55ef35f72e0c06f1",
       "qaLayers": [
+        "unit",
         "integration",
-        "e2e",
-        "build",
-        "smoke",
         "security"
       ],
       "regressionProtected": true,
-      "validatedAt": "2026-08-24T19:58:41.531Z"
+      "validatedAt": "2026-08-25T14:04:40.709Z"
     },
-    "usageCount": 0,
-    "lastUsedAt": null,
-    "createdAt": "2026-08-24T19:58:41.531Z",
-    "updatedAt": "2026-08-24T20:02:19.945Z"
+    "usageCount": 1,
+    "lastUsedAt": "2026-08-25T22:23:09.735Z",
+    "createdAt": "2026-08-25T14:04:40.709Z",
+    "updatedAt": "2026-08-25T22:23:09.735Z"
   },
   {
     "id": "b90b01b7-86f0-4ecd-80da-8bffdf423923",
@@ -627,257 +810,6 @@
     "lastUsedAt": "2026-08-24T19:58:41.532Z",
     "createdAt": "2026-08-24T19:38:58.338Z",
     "updatedAt": "2026-08-24T20:02:19.945Z"
-  },
-  {
-    "id": "e263539f-80c3-400c-abe5-870f7e32b8f8",
-    "key": "archunit-api-persistence-boundary",
-    "name": "ArchUnit API-to-Persistence Boundary Enforcement",
-    "status": "validated",
-    "category": "software-architecture",
-    "description": "Executable Java architecture boundary that prevents REST/API packages from depending directly on JPA, Spring Data, or persistence-adapter packages, backed by both a production conformance test and a negative regression fixture proving violations are detected.",
-    "aliases": [
-      "ArchUnit layer boundary",
-      "controller persistence isolation",
-      "API adapter dependency rule",
-      "hexagonal architecture conformance test",
-      "negative architecture regression fixture"
-    ],
-    "technologies": [
-      "Java 21",
-      "ArchUnit 1.4.1",
-      "JUnit 5",
-      "Spring Data JPA",
-      "Jakarta Persistence",
-      "Maven"
-    ],
-    "prerequisites": [
-      "A Java codebase with stable package conventions for API and persistence concerns",
-      "JUnit 5 test execution",
-      "ArchUnit available in the test scope"
-    ],
-    "constitutionConstraints": [
-      "Architectural constraints that protect maintainability must be enforced automatically rather than relying only on documentation.",
-      "Architecture tests must remain deterministic and local."
-    ],
-    "architectureConstraints": [
-      "Classes in API packages must not depend on persistence-adapter packages, Spring Data APIs, or Jakarta Persistence APIs.",
-      "The production conformance scan must exclude test classes.",
-      "A deliberately invalid test fixture must prove that the rule fails for the prohibited dependency.",
-      "Persistence access must flow through an application or domain-facing boundary rather than directly from controllers."
-    ],
-    "contracts": [
-      {
-        "name": "API Persistence Isolation Contract",
-        "kind": "module",
-        "description": "No class residing in an API package may depend on application persistence-adapter packages, Spring Data, or Jakarta Persistence."
-      },
-      {
-        "name": "Production Architecture Scan Contract",
-        "kind": "runtime",
-        "description": "The architecture test imports production classes under the application root and fails the build when a prohibited API dependency is found."
-      },
-      {
-        "name": "Rule Effectiveness Regression Contract",
-        "kind": "module",
-        "description": "A test-only API fixture with a prohibited JPA dependency must cause the same ArchUnit rule to raise an assertion identifying the fixture and dependency."
-      }
-    ],
-    "reusableAssets": [
-      {
-        "path": "src/test/java/br/com/estoque/ArchitectureTest.java",
-        "kind": "test",
-        "purpose": "Implements the production API-to-persistence dependency rule and production-only class import."
-      },
-      {
-        "path": "src/test/java/br/com/estoque/ArchitectureRuleRegressionTest.java",
-        "kind": "test",
-        "purpose": "Verifies through a negative fixture that the architecture rule detects and reports a forbidden dependency."
-      },
-      {
-        "path": "src/test/java/br/com/estoque/architecturefixture/api/ForbiddenController.java",
-        "kind": "test",
-        "purpose": "Provides the intentionally invalid JPA-dependent API fixture used to test rule effectiveness."
-      },
-      {
-        "path": "src/main/java/br/com/estoque/api/package-info.java",
-        "kind": "source",
-        "purpose": "Establishes the API package boundary targeted by the rule."
-      },
-      {
-        "path": "docs/PROJECT_GUIDELINES.md",
-        "kind": "documentation",
-        "purpose": "Documents the modular package responsibilities and dependency direction to preserve when adapting the rule."
-      },
-      {
-        "path": "pom.xml",
-        "kind": "config",
-        "purpose": "Declares ArchUnit and JUnit test dependencies used by the executable architecture checks."
-      }
-    ],
-    "implementationGuide": [
-      "Define stable package names for inbound API code and outbound persistence adapters before writing the rule.",
-      "Create an ArchUnit rule selecting API packages and prohibiting dependencies on persistence packages, Spring Data, and Jakarta Persistence.",
-      "Import only production classes for the conformance test so intentional test fixtures do not contaminate normal validation.",
-      "Route controllers through application services or ports that hide storage technology.",
-      "Add a small test-only class under an API-shaped fixture package that directly references a prohibited persistence type.",
-      "Run the same boundary definition against the fixture and assert that it fails with both the fixture class and forbidden dependency in the diagnostic.",
-      "Execute architecture checks in the standard Maven test lifecycle so boundary violations fail normal verification.",
-      "Update package matchers and negative fixtures together when adapting package conventions."
-    ],
-    "validation": {
-      "sourceRequirementId": "9c140dbd-328c-48c9-864f-b1de9abfeeb2",
-      "sourceProjectId": null,
-      "sourceStoryId": "3be11fb9-aa14-4b51-8064-6c984f51c030",
-      "sourceCommit": "c7b98887d188e644cb779fef55ef35f72e0c06f1",
-      "qaLayers": [
-        "unit",
-        "integration",
-        "security"
-      ],
-      "regressionProtected": true,
-      "validatedAt": "2026-08-25T14:04:40.711Z"
-    },
-    "usageCount": 1,
-    "lastUsedAt": "2026-08-25T22:23:09.735Z",
-    "createdAt": "2026-08-25T14:04:40.711Z",
-    "updatedAt": "2026-08-25T22:23:09.735Z"
-  },
-  {
-    "id": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "name": "Backward-Compatible Required Field Materialization",
-    "status": "validated",
-    "category": "data-compatibility",
-    "description": "Expand a TypeScript domain model with a required closed-value field while continuing to accept legacy commands and stored records that omit it. A single pure domain normalizer supplies the default, and the repository materializes only fully valid domain objects at read boundaries.",
-    "aliases": [
-      "legacy record normalization",
-      "expand-first domain evolution",
-      "read-time default materialization",
-      "optional storage to required domain field"
-    ],
-    "technologies": [
-      "TypeScript",
-      "Vitest",
-      "in-memory repository pattern"
-    ],
-    "prerequisites": [
-      "A domain model with a canonical closed-value type and deterministic default.",
-      "A repository boundary capable of distinguishing stored representations from materialized domain objects.",
-      "A compatibility window in which legacy inputs or records may omit the new field."
-    ],
-    "constitutionConstraints": [
-      "Functional changes must include or update relevant automated tests and those tests must pass before completion.",
-      "No credentials, tokens, private keys, passwords, or other real secrets may be committed."
-    ],
-    "architectureConstraints": [
-      "Keep the canonical type and defaulting rule in the dependency-free domain layer.",
-      "Represent legacy optionality only in input or stored-record types; materialized domain objects must contain the effective required value.",
-      "Apply normalization at creation and repository read boundaries so application consumers receive one invariant representation.",
-      "Preserve unrelated fields during partial logical updates.",
-      "Treat in-memory storage as process-lifetime persistence; do not imply restart durability or database migration.",
-      "Validate untrusted transport values at the runtime adapter boundary; TypeScript types alone are insufficient."
-    ],
-    "contracts": [
-      {
-        "name": "Canonical Closed-Value Contract",
-        "kind": "module",
-        "description": "The effective domain field is one of a fixed set of values; absence maps to one canonical default and is not a separate domain state."
-      },
-      {
-        "name": "Legacy Input Compatibility Contract",
-        "kind": "module",
-        "description": "Creation input may omit the new field during the compatibility window, while newly created domain objects always store its effective value."
-      },
-      {
-        "name": "Repository Materialization Contract",
-        "kind": "storage",
-        "description": "Stored legacy records may omit the field, but repository read methods always return fully materialized domain objects with the canonical default applied."
-      },
-      {
-        "name": "Partial Update Preservation Contract",
-        "kind": "module",
-        "description": "Operations changing one attribute preserve identifiers and all other effective domain fields, including values normalized from legacy records."
-      }
-    ],
-    "reusableAssets": [
-      {
-        "path": "backend/domain/todo.ts",
-        "kind": "source",
-        "purpose": "Shows the canonical readonly value set, derived union type, required domain field, and pure default normalizer."
-      },
-      {
-        "path": "backend/infrastructure/outgoing.ts",
-        "kind": "source",
-        "purpose": "Shows separation between a legacy-tolerant stored type and the required domain type, with normalization on repository reads."
-      },
-      {
-        "path": "backend/application/create-todo.ts",
-        "kind": "source",
-        "purpose": "Shows expand-first command compatibility and normalization before persistence."
-      },
-      {
-        "path": "backend/application/mark-todo-status.ts",
-        "kind": "source",
-        "purpose": "Shows a focused update that preserves the materialized object's remaining fields."
-      },
-      {
-        "path": "backend/domain/todo.test.ts",
-        "kind": "test",
-        "purpose": "Verifies every canonical value and the omitted-field default."
-      },
-      {
-        "path": "backend/infrastructure/outgoing.test.ts",
-        "kind": "test",
-        "purpose": "Verifies value preservation and materialization of legacy stored records."
-      },
-      {
-        "path": "backend/application/create-todo.test.ts",
-        "kind": "test",
-        "purpose": "Verifies explicit values and backward-compatible creation defaults."
-      },
-      {
-        "path": "backend/application/get-todo.test.ts",
-        "kind": "test",
-        "purpose": "Verifies normalized single-record reads."
-      },
-      {
-        "path": "backend/application/get-all-todos.test.ts",
-        "kind": "test",
-        "purpose": "Verifies normalized collection reads."
-      },
-      {
-        "path": "backend/application/mark-todo-status.test.ts",
-        "kind": "test",
-        "purpose": "Verifies unrelated updates preserve explicit and normalized values."
-      }
-    ],
-    "implementationGuide": [
-      "Define the allowed values as a readonly tuple and derive the union type from it to keep runtime fixtures and compile-time types aligned.",
-      "Add one pure normalizer that accepts the canonical type or absence and returns the required effective type.",
-      "Make the field required on the domain entity but optional on compatibility-facing command and stored-record representations.",
-      "Normalize before saving new entities and whenever repository reads materialize stored records.",
-      "Return copies or newly materialized objects so normalization does not accidentally mutate legacy storage during reads.",
-      "Implement focused updates from the materialized existing entity so unrelated fields survive unchanged.",
-      "Test every canonical value, omitted legacy commands, omitted stored fields, individual and collection reads, and preservation through updates.",
-      "Run the complete affected typecheck and automated test suite; the validated implementation passed backend TypeScript checking and 50 Vitest tests across 9 files."
-    ],
-    "validation": {
-      "sourceRequirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
-      "sourceProjectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
-      "sourceStoryId": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
-      "sourceCommit": "28e0de8b1632c004587533c189f3bca6eac354ee",
-      "qaLayers": [
-        "typecheck",
-        "unit",
-        "security"
-      ],
-      "regressionProtected": true,
-      "validatedAt": "2026-08-30T22:34:48.833Z"
-    },
-    "usageCount": 0,
-    "lastUsedAt": null,
-    "createdAt": "2026-08-30T22:34:48.833Z",
-    "updatedAt": "2026-08-30T22:34:48.833Z"
   },
   {
     "id": "a18d7438-565a-4696-8eff-42e99790018a",
@@ -1099,5 +1031,119 @@
     "lastUsedAt": null,
     "createdAt": "2026-08-25T14:04:40.711Z",
     "updatedAt": "2026-08-25T14:04:40.711Z"
+  },
+  {
+    "id": "e263539f-80c3-400c-abe5-870f7e32b8f8",
+    "key": "archunit-api-persistence-boundary",
+    "name": "ArchUnit API-to-Persistence Boundary Enforcement",
+    "status": "validated",
+    "category": "software-architecture",
+    "description": "Executable Java architecture boundary that prevents REST/API packages from depending directly on JPA, Spring Data, or persistence-adapter packages, backed by both a production conformance test and a negative regression fixture proving violations are detected.",
+    "aliases": [
+      "ArchUnit layer boundary",
+      "controller persistence isolation",
+      "API adapter dependency rule",
+      "hexagonal architecture conformance test",
+      "negative architecture regression fixture"
+    ],
+    "technologies": [
+      "Java 21",
+      "ArchUnit 1.4.1",
+      "JUnit 5",
+      "Spring Data JPA",
+      "Jakarta Persistence",
+      "Maven"
+    ],
+    "prerequisites": [
+      "A Java codebase with stable package conventions for API and persistence concerns",
+      "JUnit 5 test execution",
+      "ArchUnit available in the test scope"
+    ],
+    "constitutionConstraints": [
+      "Architectural constraints that protect maintainability must be enforced automatically rather than relying only on documentation.",
+      "Architecture tests must remain deterministic and local."
+    ],
+    "architectureConstraints": [
+      "Classes in API packages must not depend on persistence-adapter packages, Spring Data APIs, or Jakarta Persistence APIs.",
+      "The production conformance scan must exclude test classes.",
+      "A deliberately invalid test fixture must prove that the rule fails for the prohibited dependency.",
+      "Persistence access must flow through an application or domain-facing boundary rather than directly from controllers."
+    ],
+    "contracts": [
+      {
+        "name": "API Persistence Isolation Contract",
+        "kind": "module",
+        "description": "No class residing in an API package may depend on application persistence-adapter packages, Spring Data, or Jakarta Persistence."
+      },
+      {
+        "name": "Production Architecture Scan Contract",
+        "kind": "runtime",
+        "description": "The architecture test imports production classes under the application root and fails the build when a prohibited API dependency is found."
+      },
+      {
+        "name": "Rule Effectiveness Regression Contract",
+        "kind": "module",
+        "description": "A test-only API fixture with a prohibited JPA dependency must cause the same ArchUnit rule to raise an assertion identifying the fixture and dependency."
+      }
+    ],
+    "reusableAssets": [
+      {
+        "path": "src/test/java/br/com/estoque/ArchitectureTest.java",
+        "kind": "test",
+        "purpose": "Implements the production API-to-persistence dependency rule and production-only class import."
+      },
+      {
+        "path": "src/test/java/br/com/estoque/ArchitectureRuleRegressionTest.java",
+        "kind": "test",
+        "purpose": "Verifies through a negative fixture that the architecture rule detects and reports a forbidden dependency."
+      },
+      {
+        "path": "src/test/java/br/com/estoque/architecturefixture/api/ForbiddenController.java",
+        "kind": "test",
+        "purpose": "Provides the intentionally invalid JPA-dependent API fixture used to test rule effectiveness."
+      },
+      {
+        "path": "src/main/java/br/com/estoque/api/package-info.java",
+        "kind": "source",
+        "purpose": "Establishes the API package boundary targeted by the rule."
+      },
+      {
+        "path": "docs/PROJECT_GUIDELINES.md",
+        "kind": "documentation",
+        "purpose": "Documents the modular package responsibilities and dependency direction to preserve when adapting the rule."
+      },
+      {
+        "path": "pom.xml",
+        "kind": "config",
+        "purpose": "Declares ArchUnit and JUnit test dependencies used by the executable architecture checks."
+      }
+    ],
+    "implementationGuide": [
+      "Define stable package names for inbound API code and outbound persistence adapters before writing the rule.",
+      "Create an ArchUnit rule selecting API packages and prohibiting dependencies on persistence packages, Spring Data, and Jakarta Persistence.",
+      "Import only production classes for the conformance test so intentional test fixtures do not contaminate normal validation.",
+      "Route controllers through application services or ports that hide storage technology.",
+      "Add a small test-only class under an API-shaped fixture package that directly references a prohibited persistence type.",
+      "Run the same boundary definition against the fixture and assert that it fails with both the fixture class and forbidden dependency in the diagnostic.",
+      "Execute architecture checks in the standard Maven test lifecycle so boundary violations fail normal verification.",
+      "Update package matchers and negative fixtures together when adapting package conventions."
+    ],
+    "validation": {
+      "sourceRequirementId": "9c140dbd-328c-48c9-864f-b1de9abfeeb2",
+      "sourceProjectId": null,
+      "sourceStoryId": "3be11fb9-aa14-4b51-8064-6c984f51c030",
+      "sourceCommit": "c7b98887d188e644cb779fef55ef35f72e0c06f1",
+      "qaLayers": [
+        "unit",
+        "integration",
+        "security"
+      ],
+      "regressionProtected": true,
+      "validatedAt": "2026-08-25T14:04:40.711Z"
+    },
+    "usageCount": 1,
+    "lastUsedAt": "2026-08-25T22:23:09.735Z",
+    "createdAt": "2026-08-25T14:04:40.711Z",
+    "updatedAt": "2026-08-25T22:23:09.735Z"
   }
 ]

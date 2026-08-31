@@ -1,74 +1,102 @@
 {
-  "id": "02981016-0d0b-4312-94ca-deaefa07738c",
+  "id": "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
   "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
   "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
-  "seq": 2,
-  "title": "Expandir o contrato REST de tarefas com prioridade compatível",
-  "description": "Atualizar schemas e handlers Fastify para aceitar prioridade opcional no POST durante a janela de compatibilidade, validar valores explícitos por enum e incluir a prioridade efetiva em todas as respostas Todo. Esta Story materializa a migração aditiva do contrato HTTP definida no Architect brief.",
+  "seq": 3,
+  "title": "Permitir selecionar prioridade ao criar tarefas",
+  "description": "Estender o cliente HTTP frontend com o contrato efetivo de prioridade e fallback defensivo `ausente -> medium`. Adicionar ao formulário um select nativo rotulado com Baixa, Média e Alta, inicialmente em Média, enviando o valor canônico ao backend e mantendo o comportamento atual de validação e sucesso.",
   "status": "ready",
   "dependsOn": [
-    "d465fd2b-6dea-4a49-a723-58e6b6b4cebe"
+    "02981016-0d0b-4312-94ca-deaefa07738c"
   ],
   "acceptanceCriteria": [
-    "POST /api/todos aceita `low`, `medium` e `high`, persiste o valor e o devolve na resposta.",
-    "POST legado contendo somente description continua válido e cria a tarefa com prioridade `medium`.",
-    "Valor explícito fora do enum é rejeitado com HTTP 400 sem persistir uma tarefa.",
-    "Respostas de POST, GET /api/todos e GET /api/todos/:id incluem prioridade efetiva.",
-    "O fluxo backend cria e consulta novamente tarefas nas três prioridades, preserva prioridade após conclusão e continua permitindo exclusão.",
-    "Testes de contrato, integração e E2E do backend são atualizados e executados com sucesso."
+    "O cliente frontend expõe TodoTO com prioridade efetiva e normaliza respostas legadas sem o campo para `medium`.",
+    "O formulário apresenta exatamente as opções Baixa, Média e Alta com nomes acessíveis.",
+    "Média está selecionada inicialmente e o usuário pode escolher qualquer prioridade antes de enviar.",
+    "O POST de criação contém o valor canônico correspondente à seleção do usuário.",
+    "Após criação bem-sucedida, a tarefa é consultável com a prioridade escolhida e o formulário retorna ao estado esperado, incluindo prioridade Média.",
+    "Validações existentes de descrição permanecem funcionais.",
+    "Testes de componente e cliente cobrem as três opções, seleção inicial, payload, fallback legado e reset, e são executados com sucesso."
   ],
-  "priority": 2,
+  "priority": 3,
   "iteration": 1,
   "canRunInParallel": false,
-  "executionGroup": "backend-api",
+  "executionGroup": "frontend-create",
   "createdBy": "planner",
   "createdAt": "2026-08-30T13:51:54.008Z",
-  "updatedAt": "2026-08-31T01:01:41.091Z",
+  "updatedAt": "2026-08-31T01:56:29.490Z",
   "error": null,
   "qaAttempts": 0,
   "reusedCapabilityIds": [],
+  "codeReviewRejections": 1,
   "latestQaPlan": {
     "profile": {
-      "kind": "api",
+      "kind": "frontend",
       "language": "TypeScript",
       "frameworks": [
-        "Fastify",
-        "Vitest"
+        "React",
+        "TanStack Query",
+        "Vitest",
+        "Testing Library",
+        "MSW",
+        "Vite"
       ],
       "packageManager": "npm"
     },
     "checks": [
       {
-        "id": "backend-typecheck",
+        "id": "frontend-typecheck",
         "layer": "typecheck",
         "required": true,
-        "command": "npm run check -w backend",
+        "command": "npx tsc -p frontend/tsconfig.json --noEmit",
         "workingDirectory": "/workspace",
         "timeoutMs": 120000,
         "source": "existing",
-        "reason": "Validates the changed Fastify JSON schemas, inferred request types, canonical Priority enum reuse, and handler-to-use-case contract with the existing backend TypeScript gate.",
+        "reason": "Validates the canonical Priority, AddTodoCommand and effective TodoTO contracts plus their React and TanStack Query consumers. The standalone compiler gate avoids the repository's documented pre-existing ESLint failures.",
         "runtimeRequired": false
       },
       {
-        "id": "todo-rest-contract",
-        "layer": "api",
+        "id": "frontend-api-client-tests",
+        "layer": "unit",
         "required": true,
-        "command": "npm run test -w backend -- run infrastructure/incoming.test.ts",
+        "command": "npm run test -w frontend -- run src/lib/api.test.ts",
         "workingDirectory": "/workspace",
         "timeoutMs": 120000,
         "source": "existing",
-        "reason": "Runs the HTTP contract/integration suite against a real local Fastify listener. It verifies all three explicit priorities, legacy omission, rejection of an invalid enum before the use case is called, and effective priority serialization from POST and both GET routes.",
+        "reason": "Directly verifies the frontend HTTP-client compatibility boundary: missing priority becomes medium, explicit canonical priorities are preserved in collection responses, and unknown explicit values are rejected.",
         "runtimeRequired": false
       },
       {
-        "id": "backend-todo-flow-e2e",
-        "layer": "e2e",
+        "id": "add-todo-component-flow",
+        "layer": "integration",
         "required": true,
-        "command": "npm run test -w backend -- run main/main.e2e.test.ts",
+        "command": "npm run test -w frontend -- run src/components/add-todo/add-todo.test.tsx",
         "workingDirectory": "/workspace",
         "timeoutMs": 120000,
         "source": "existing",
-        "reason": "Exercises the complete backend stack over HTTP with real use cases and the in-memory repository: invalid input does not persist, all priorities and the legacy medium default survive subsequent reads and completion, and deletion remains functional.",
+        "reason": "Uses Testing Library, user-event, TanStack Query and MSW to cover the native labeled select, exactly Baixa/Média/Alta, initial medium selection, all three canonical POST payloads, successful persistence/query behavior, reset to medium, and preserved description validation.",
+        "runtimeRequired": false
+      },
+      {
+        "id": "changed-frontend-lint",
+        "layer": "lint",
+        "required": true,
+        "command": "npx eslint frontend/src/components/add-todo/index.tsx frontend/src/components/add-todo/use-add-todo.ts frontend/src/components/add-todo/add-todo.test.tsx frontend/src/components/todo-item/use-mark-todo-status.ts frontend/src/components/todo-list/use-todos.ts frontend/src/lib/api.ts frontend/src/lib/api.test.ts frontend/src/test-lib/test-server.ts",
+        "workingDirectory": "/workspace",
+        "timeoutMs": 120000,
+        "source": "generated",
+        "reason": "Applies the repository's existing ESLint configuration to every changed TypeScript/TSX file while excluding unrelated pre-existing unused-import failures in validate.test.ts and count.test.ts.",
+        "runtimeRequired": false
+      },
+      {
+        "id": "frontend-production-build",
+        "layer": "build",
+        "required": true,
+        "command": "npm run build -w frontend",
+        "workingDirectory": "/workspace",
+        "timeoutMs": 120000,
+        "source": "existing",
+        "reason": "Confirms the changed React component, CSS module, generic response validator and client contracts compile and bundle successfully with the existing Vite production pipeline.",
         "runtimeRequired": false
       },
       {
@@ -79,53 +107,71 @@
         "workingDirectory": "/workspace",
         "timeoutMs": 30000,
         "source": "generated",
-        "reason": "Enforces the mandatory no-secrets-in-git constitution rule over added product lines without credentials, external services, or new dependencies.",
+        "reason": "Enforces the mandatory no-secrets-in-git rule over added product lines without credentials, external services or new dependencies.",
         "runtimeRequired": false
       }
     ],
     "provisioning": [],
-    "rationale": "This Story changes only the TypeScript Fastify REST boundary and its backend HTTP flow. The smallest sufficient plan is the existing backend typecheck, the focused REST contract/integration suite, the focused full-stack backend E2E suite explicitly required by the acceptance criteria, and the mandatory local secret scan. The tests start isolated Fastify listeners themselves and require no external runtime. A separate unit layer would duplicate domain and application behavior already delivered by the prerequisite Story; the E2E flow covers their relevant integration here. There is no backend build or lint script, browser UI is out of scope, and a separate smoke check would duplicate the two real-listener HTTP suites. No temporary provisioning or catalog capability is needed."
+    "rationale": "This is a frontend TypeScript form and HTTP-client change. The smallest sufficient plan combines standalone typechecking, focused client unit tests, the focused component/MSW integration flow explicitly required by the acceptance criteria, targeted linting, a production build, and the constitutional secret scan. Browser E2E provisioning is unnecessary because the native control's accessible name, options and user interaction are exercised through Testing Library, while MSW verifies the complete frontend mutation/query/reset behavior; no new cross-page or layout-dependent workflow was introduced. API and backend checks would duplicate already delivered contracts, and runtime smoke adds little beyond the focused integration tests and Vite build. The repository-wide frontend check is intentionally not selected because it is known to fail on unrelated pre-existing unused imports."
   },
   "latestQaResults": [
     {
-      "id": "backend-typecheck",
+      "id": "frontend-typecheck",
       "layer": "typecheck",
       "status": "passed",
-      "command": "npm run check -w backend",
-      "summary": "Backend TypeScript validation completed without diagnostics.",
+      "command": "npx tsc -p frontend/tsconfig.json --noEmit",
+      "summary": "Frontend TypeScript compilation completed without diagnostics.",
       "evidence": [
         "Exit code 0.",
-        "Fastify schemas infer the optional request priority from the canonical domain enum.",
-        "The handler-to-use-case and effective Todo response contracts compile successfully."
+        "Priority, AddTodoCommand, TodoTO, React, and TanStack Query consumers typechecked successfully."
       ]
     },
     {
-      "id": "todo-rest-contract",
-      "layer": "api",
+      "id": "frontend-api-client-tests",
+      "layer": "unit",
       "status": "passed",
-      "command": "npm run test -w backend -- run infrastructure/incoming.test.ts",
-      "summary": "The focused REST contract suite passed against a real local Fastify listener.",
+      "command": "npm run test -w frontend -- run src/lib/api.test.ts",
+      "summary": "Focused HTTP-client compatibility tests passed.",
       "evidence": [
         "Exit code 0.",
-        "1 test file passed; 13 tests passed.",
-        "POST accepts low, medium, and high and forwards each value.",
-        "Legacy omission remains valid and returns effective medium priority.",
-        "Unknown priority returns HTTP 400 before createTodo is invoked.",
-        "POST, collection GET, and individual GET serialize effective priority."
+        "1 test file passed; 3 tests passed.",
+        "Verified missing priority defaults to medium, canonical priorities survive collection normalization, and explicit unknown priority is rejected."
       ]
     },
     {
-      "id": "backend-todo-flow-e2e",
-      "layer": "e2e",
+      "id": "add-todo-component-flow",
+      "layer": "integration",
       "status": "passed",
-      "command": "npm run test -w backend -- run main/main.e2e.test.ts",
-      "summary": "The complete backend HTTP flow passed with real use cases and in-memory persistence.",
+      "command": "npm run test -w frontend -- run src/components/add-todo/add-todo.test.tsx",
+      "summary": "The priority-selection and creation flow passed through Testing Library, TanStack Query, and MSW.",
       "evidence": [
         "Exit code 0.",
-        "1 test file passed; 1 comprehensive E2E test passed.",
-        "Invalid priority produced HTTP 400 and did not persist a task.",
-        "All three explicit priorities and the legacy medium default survived POST and subsequent GET requests.",
-        "Priority remained unchanged after completion, and all tasks could still be deleted."
+        "1 test file passed; 6 tests passed.",
+        "Verified the labeled native select exposes exactly Baixa, Média, and Alta and initially selects medium.",
+        "Verified low, medium, and high POST payloads, successful persistence/query behavior, reset to medium, and existing blank-description validation."
+      ]
+    },
+    {
+      "id": "changed-frontend-lint",
+      "layer": "lint",
+      "status": "passed",
+      "command": "npx eslint frontend/src/components/add-todo/index.tsx frontend/src/components/add-todo/use-add-todo.ts frontend/src/components/add-todo/add-todo.test.tsx frontend/src/components/todo-item/use-mark-todo-status.ts frontend/src/components/todo-list/use-todos.ts frontend/src/lib/api.ts frontend/src/lib/api.test.ts frontend/src/test-lib/test-server.ts",
+      "summary": "All changed TypeScript and TSX files passed the repository ESLint configuration.",
+      "evidence": [
+        "Exit code 0.",
+        "No lint diagnostics were emitted."
+      ]
+    },
+    {
+      "id": "frontend-production-build",
+      "layer": "build",
+      "status": "passed",
+      "command": "npm run build -w frontend",
+      "summary": "The frontend production bundle built successfully.",
+      "evidence": [
+        "Exit code 0.",
+        "Vite transformed 99 modules and emitted the production assets.",
+        "Build completed successfully in 11.94 seconds."
       ]
     },
     {
@@ -136,13 +182,13 @@
       "summary": "No recognized secret patterns were found in added product lines.",
       "evidence": [
         "Exit code 0.",
-        "The scan produced no matches.",
-        "No new product dependencies or external services were introduced."
+        "The planned changed-line scan produced no matches.",
+        "The untracked frontend API test was additionally scanned and produced no matches."
       ]
     }
   ],
   "latestRegressionPlan": {
-    "strategy": "Run one focused, non-interactive Vitest regression check covering the prior Story’s domain, application, and in-memory persistence behavior. Exclude typecheck, security scanning, REST contract, and E2E checks because they are either non-behavioral regression evidence or already belong to the current Story’s QA plan.",
+    "strategy": "Run the complete deterministic backend Vitest suite once. This reuses a previously successful command and subsumes the focused REST-contract and backend E2E commands while also retaining the domain, use-case, and in-memory repository coverage needed by Story 1.",
     "protectedStories": [
       {
         "storyId": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
@@ -157,47 +203,63 @@
           "Testes automatizados de domínio, casos de uso e repositório em memória cobrem os três valores, o default legado e a preservação durante conclusão.",
           "Os testes backend afetados são executados com sucesso e nenhum segredo ou serviço externo é introduzido."
         ]
+      },
+      {
+        "storyId": "02981016-0d0b-4312-94ca-deaefa07738c",
+        "seq": 2,
+        "title": "Expandir o contrato REST de tarefas com prioridade compatível",
+        "commit": "44853290d38f8dc38d1d785e22b8f4ddae2ba010",
+        "acceptanceCriteria": [
+          "POST /api/todos aceita `low`, `medium` e `high`, persiste o valor e o devolve na resposta.",
+          "POST legado contendo somente description continua válido e cria a tarefa com prioridade `medium`.",
+          "Valor explícito fora do enum é rejeitado com HTTP 400 sem persistir uma tarefa.",
+          "Respostas de POST, GET /api/todos e GET /api/todos/:id incluem prioridade efetiva.",
+          "O fluxo backend cria e consulta novamente tarefas nas três prioridades, preserva prioridade após conclusão e continua permitindo exclusão.",
+          "Testes de contrato, integração e E2E do backend são atualizados e executados com sucesso."
+        ]
       }
     ],
     "checks": [
       {
-        "id": "priority-domain-persistence-regression",
-        "layer": "unit",
+        "id": "backend-regression-suite",
+        "layer": "integration",
         "required": true,
-        "command": "npm run test -w backend -- run domain/todo.test.ts application/create-todo.test.ts application/get-todo.test.ts application/get-all-todos.test.ts application/mark-todo-status.test.ts infrastructure/outgoing.test.ts",
+        "command": "npm run test -w backend -- run",
         "workingDirectory": "/workspace",
         "timeoutMs": 120000,
         "sourceStoryIds": [
-          "d465fd2b-6dea-4a49-a723-58e6b6b4cebe"
+          "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+          "02981016-0d0b-4312-94ca-deaefa07738c"
         ],
-        "reason": "Protects the canonical priority values, omitted-priority default, persistence of all priorities, normalization when reading legacy stored records, application query mapping, and preservation of identity, description, and priority during status changes. This focused subset avoids rerunning the prior Story’s entire backend suite and avoids duplicating the current Story’s REST and E2E checks."
+        "reason": "The complete backend Vitest suite is a previously successful non-interactive check that protects both delivered layers: canonical priorities, legacy medium normalization, repository persistence and status preservation, plus Fastify REST validation/serialization and the real-use-case HTTP lifecycle including reads, completion, and deletion. One run subsumes the narrower REST and E2E commands without losing Story 1's focused domain/application coverage."
       }
     ],
     "omittedStoryIds": [],
-    "rationale": "There is one prior DONE Story and it has meaningful domain behavior, so it is fully protected. A single focused unit command is sufficient because these tests directly exercise every historical compatibility property that the current REST changes could regress, including the important stored-record legacy path that the current HTTP E2E flow does not independently construct. The prior typecheck is omitted because compilation alone is not behavioral regression evidence. Its changed-line secret scan is not repeated here because it does not protect historical product behavior and the current QA plan already enforces the binding no-secrets rule. Current REST contract and backend E2E checks remain part of the current Story’s QA plan and need not be duplicated as historical regression checks."
+    "rationale": "Both prior DONE Stories contain meaningful domain and user-visible API behavior and are protected. A single complete backend test command is the smallest sufficient suite because it includes the focused contract and E2E files from Story 2 as well as the domain, application, and repository tests required by Story 1. Backend typechecking is omitted because it is not objective runtime regression evidence for these behaviors. The historical changed-line secret scan is also omitted from this regression suite because it checks the current diff rather than previously delivered behavior and is already present in the current Story's QA plan."
   },
   "latestRegressionResults": [
     {
-      "id": "priority-domain-persistence-regression",
-      "layer": "unit",
+      "id": "backend-regression-suite",
+      "layer": "integration",
       "status": "passed",
-      "command": "npm run test -w backend -- run domain/todo.test.ts application/create-todo.test.ts application/get-todo.test.ts application/get-all-todos.test.ts application/mark-todo-status.test.ts infrastructure/outgoing.test.ts",
+      "command": "npm run test -w backend -- run",
       "sourceStoryIds": [
-        "d465fd2b-6dea-4a49-a723-58e6b6b4cebe"
+        "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+        "02981016-0d0b-4312-94ca-deaefa07738c"
       ],
-      "summary": "Priority domain, application, legacy normalization, status preservation, and in-memory persistence regression tests passed.",
+      "summary": "The complete backend regression suite passed.",
       "evidence": [
         "Command exited with code 0.",
-        "Vitest reported 6 passed test files out of 6.",
-        "Vitest reported 35 passed tests out of 35.",
-        "Completed in 6.13 seconds; no dependency provisioning was required."
+        "Vitest reported 9 passed test files and 51 passed tests.",
+        "Domain, application, in-memory infrastructure, REST contract, and backend E2E tests all passed.",
+        "Duration: 13.32 seconds."
       ]
     }
   ],
   "latestDoD": {
     "version": 1,
     "satisfied": false,
-    "evaluatedAt": "2026-08-30T22:44:14.078Z",
+    "evaluatedAt": "2026-08-31T01:41:18.040Z",
     "gates": [
       {
         "key": "story_review",
@@ -217,12 +279,14 @@
         "reason": "Developer produced an implementation.",
         "evidence": [
           "status=implemented",
-          "developer-test: npm ci (passed)",
-          "developer-test: npm run check -w backend (passed)",
-          "developer-test: npm run test -w backend -- run (passed: 9 files, 51 tests)",
-          "developer-test: npx prettier --check backend/infrastructure/incoming.ts backend/infrastructure/incoming.test.ts backend/main/main.e2e.test.ts (passed)",
+          "developer-test: npm run test -w frontend -- run (passed: 6 files, 13 tests)",
+          "developer-test: npm run build -w frontend (passed)",
+          "developer-test: npx tsc -p frontend/tsconfig.json --noEmit (passed)",
+          "developer-test: Targeted ESLint for changed frontend files (passed)",
+          "developer-test: Prettier check for changed frontend files (passed)",
           "developer-test: git diff --check (passed)",
-          "developer-test: Changed-line secret scan excluding .factory (passed)"
+          "developer-test: Changed-line secret scan excluding .factory (passed)",
+          "developer-test: npm run check -w frontend (failed on pre-existing unused imports in validate.test.ts and count.test.ts; changed-file ESLint and TypeScript checks passed)"
         ]
       },
       {
@@ -242,19 +306,22 @@
         "status": "passed",
         "reason": "All required non-build QA checks passed.",
         "evidence": [
-          "typecheck:backend-typecheck=passed",
-          "api:todo-rest-contract=passed",
-          "e2e:backend-todo-flow-e2e=passed",
+          "typecheck:frontend-typecheck=passed",
+          "unit:frontend-api-client-tests=passed",
+          "integration:add-todo-component-flow=passed",
+          "lint:changed-frontend-lint=passed",
           "security:changed-files-secret-scan=passed"
         ]
       },
       {
         "key": "build",
         "label": "Build",
-        "required": false,
-        "status": "not_applicable",
-        "reason": "QA Strategy did not require a build for this Story.",
-        "evidence": []
+        "required": true,
+        "status": "passed",
+        "reason": "All required build checks passed.",
+        "evidence": [
+          "frontend-production-build=passed"
+        ]
       },
       {
         "key": "qa",
@@ -273,7 +340,7 @@
         "status": "passed",
         "reason": "Previously delivered behavior passed the selected regression baseline.",
         "evidence": [
-          "protectedStories=#1"
+          "protectedStories=#1,#2"
         ]
       },
       {
@@ -283,11 +350,11 @@
         "status": "pending",
         "reason": "Story branch is committed, but delivery merge to the main project repository is still pending.",
         "evidence": [
-          "088c30f4fcd2d704860b8039afd3e169babf568d"
+          "f3ca5795b8dd73c267b83a39b6314c0e3a9152a2"
         ]
       }
     ],
-    "commit": "088c30f4fcd2d704860b8039afd3e169babf568d"
+    "commit": "f3ca5795b8dd73c267b83a39b6314c0e3a9152a2"
   },
-  "commit": "088c30f4fcd2d704860b8039afd3e169babf568d"
+  "commit": "f3ca5795b8dd73c267b83a39b6314c0e3a9152a2"
 }

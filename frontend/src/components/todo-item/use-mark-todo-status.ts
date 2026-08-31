@@ -12,7 +12,7 @@ export function useMarkTodoStatus({ id }: Args): Result {
                 method: "PUT",
                 body: JSON.stringify(body),
                 headers: { accept: "application/json", "content-type": "application/json" },
-            }).then(validateResponse),
+            }).then((response) => validateResponse<void>(response)),
         onMutate: ({ done }) => {
             const original: Array<TodoTO> | undefined = queryClient.getQueryData(["todos"]);
             queryClient.setQueryData(

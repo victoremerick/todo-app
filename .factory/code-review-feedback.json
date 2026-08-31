@@ -1,0 +1,26 @@
+{
+  "status": "changes_requested",
+  "summary": "The prior unknown-priority issue is mostly fixed, and focused tests plus TypeScript and diff checks pass. One compatibility-boundary bug remains: explicit null priority is incorrectly treated as absent.",
+  "findings": [
+    {
+      "severity": "error",
+      "category": "correctness",
+      "file": "frontend/src/lib/api.ts",
+      "line": "32",
+      "message": "`todo.priority ?? \"medium\"` normalizes both `undefined` and `null`. The contract permits fallback only when priority is absent; an explicit null is not a canonical priority and must be rejected, just like `urgent`.",
+      "recommendation": "Default only when `todo.priority === undefined`; otherwise validate the explicit value with `isPriority`. Add a test asserting that explicit `null` is rejected."
+    }
+  ],
+  "regressionRisks": [
+    "Malformed responses containing `priority: null` can enter the application as valid medium-priority todos, weakening the closed-value client contract."
+  ],
+  "securityNotes": [
+    "No security or secrets-handling issue was found in the reviewed product diff."
+  ],
+  "qualityNotes": [
+    "Focused frontend tests passed: 2 files, 10 tests.",
+    "Frontend TypeScript compilation and `git diff --check` passed.",
+    "The previously reported explicit unknown string priority is now rejected."
+  ],
+  "question": null
+}

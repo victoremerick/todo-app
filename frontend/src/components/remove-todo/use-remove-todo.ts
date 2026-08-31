@@ -8,7 +8,7 @@ export function useRemoveTodo({ id }: { id: string }) {
             fetch(`/api/todos/${encodeURIComponent(id)}`, {
                 method: "DELETE",
                 headers: { accept: "application/json" },
-            }).then(validateResponse),
+            }).then((response) => validateResponse<void>(response)),
         onSuccess: () => queryClient.invalidateQueries({ queryKey: ["todos"] }),
     });
 }
