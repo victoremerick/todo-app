@@ -1,83 +1,83 @@
 [
   {
-    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
-    "key": "layered-static-web-release-validation",
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
     "asset": {
-      "path": "package.json",
-      "kind": "config",
-      "purpose": "Defines the composable test, browser, build, static-smoke, security-scan, and canonical validation commands."
+      "path": "frontend/src/lib/api.ts",
+      "kind": "source",
+      "purpose": "Demonstrates runtime materialization of legacy single-resource and collection responses, preservation of canonical values, and rejection of malformed explicit values."
     },
-    "localPath": ".factory/capability-sources/layered-static-web-release-validation/package.json"
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/lib/api.ts"
   },
   {
-    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
-    "key": "layered-static-web-release-validation",
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
     "asset": {
-      "path": "package-lock.json",
-      "kind": "config",
-      "purpose": "Locks the validation toolchain for clean, reproducible installation."
+      "path": "frontend/src/components/add-todo/use-add-todo.ts",
+      "kind": "source",
+      "purpose": "Applies response normalization at the mutation boundary before data reaches TanStack Query consumers and invalidates the collection after success."
     },
-    "localPath": ".factory/capability-sources/layered-static-web-release-validation/package-lock.json"
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/use-add-todo.ts"
   },
   {
-    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
-    "key": "layered-static-web-release-validation",
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
     "asset": {
-      "path": "playwright.config.js",
-      "kind": "config",
-      "purpose": "Configures Chromium execution and the local application server used by browser validation."
+      "path": "frontend/src/components/add-todo/index.tsx",
+      "kind": "source",
+      "purpose": "Demonstrates an accessible native closed-value selector whose canonical default is reset only after successful mutation."
     },
-    "localPath": ".factory/capability-sources/layered-static-web-release-validation/playwright.config.js"
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/index.tsx"
   },
   {
-    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
-    "key": "layered-static-web-release-validation",
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
     "asset": {
-      "path": "scripts/static-smoke.mjs",
+      "path": "frontend/src/components/add-todo/add-todo.test.tsx",
       "kind": "test",
-      "purpose": "Provides the reusable lifecycle for inspecting generated asset references, starting a strict static preview, probing page and assets, exercising the production bundle in Chromium, collecting runtime errors, and cleaning up resources."
+      "purpose": "Provides MSW-backed component coverage for accessible options, default selection, all canonical payloads, success reset, failure preservation, validation, and query refresh."
     },
-    "localPath": ".factory/capability-sources/layered-static-web-release-validation/scripts/static-smoke.mjs"
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/add-todo.test.tsx"
   },
   {
-    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
-    "key": "layered-static-web-release-validation",
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
     "asset": {
-      "path": "scripts/security-scan.mjs",
+      "path": "frontend/src/test-lib/test-server.ts",
       "kind": "test",
-      "purpose": "Implements a local architectural-boundary and candidate-versioned-file secret scan; adapt prohibited APIs, exclusions, and secret signatures to the consuming project."
+      "purpose": "Supplies the reusable MSW HTTP boundary used by component integration tests."
     },
-    "localPath": ".factory/capability-sources/layered-static-web-release-validation/scripts/security-scan.mjs"
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/test-lib/test-server.ts"
   },
   {
-    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
-    "key": "layered-static-web-release-validation",
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
     "asset": {
-      "path": "tests/browser/calculator-layout.spec.js",
-      "kind": "test",
-      "purpose": "Demonstrates real-browser assertions for responsive containment, element geometry, keyboard focus order, accessible names and states, announced errors, contrast, performance, critical workflow invariants, and reload behavior; replace calculator-specific selectors and assertions."
+      "path": "backend/domain/todo.ts",
+      "kind": "source",
+      "purpose": "Defines the canonical value set, derived union, required domain field, and default normalizer."
     },
-    "localPath": ".factory/capability-sources/layered-static-web-release-validation/tests/browser/calculator-layout.spec.js"
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/domain/todo.ts"
   },
   {
-    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
-    "key": "layered-static-web-release-validation",
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
     "asset": {
-      "path": "docs/RELEASE_VALIDATION.md",
-      "kind": "documentation",
-      "purpose": "Documents clean installation, the canonical gate order, isolated check commands, offline constraints, and verified release evidence."
+      "path": "backend/infrastructure/incoming.ts",
+      "kind": "source",
+      "purpose": "Demonstrates server-side enum validation, legacy omission support, and effective response serialization."
     },
-    "localPath": ".factory/capability-sources/layered-static-web-release-validation/docs/RELEASE_VALIDATION.md"
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.ts"
   },
   {
-    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
-    "key": "layered-static-web-release-validation",
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
     "asset": {
-      "path": "README.md",
-      "kind": "documentation",
-      "purpose": "Exposes developer-facing install, test, build, start, and validation commands."
+      "path": "backend/infrastructure/outgoing.ts",
+      "kind": "source",
+      "purpose": "Separates legacy-tolerant storage from required materialized domain objects."
     },
-    "localPath": ".factory/capability-sources/layered-static-web-release-validation/README.md"
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.ts"
   },
   {
     "capabilityId": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
@@ -170,124 +170,84 @@
     "localPath": ".factory/capability-sources/static-client-only-web-runtime/README.md"
   },
   {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
     "asset": {
-      "path": "backend/domain/todo.ts",
-      "kind": "source",
-      "purpose": "Defines the canonical readonly value set, derived union type, required domain field, and pure default normalizer."
+      "path": "package.json",
+      "kind": "config",
+      "purpose": "Defines the composable test, browser, build, static-smoke, security-scan, and canonical validation commands."
     },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/domain/todo.ts"
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/package.json"
   },
   {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
     "asset": {
-      "path": "backend/infrastructure/outgoing.ts",
-      "kind": "source",
-      "purpose": "Separates the legacy-tolerant stored representation from the required domain representation and normalizes repository reads."
+      "path": "package-lock.json",
+      "kind": "config",
+      "purpose": "Locks the validation toolchain for clean, reproducible installation."
     },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.ts"
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/package-lock.json"
   },
   {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
     "asset": {
-      "path": "backend/application/create-todo.ts",
-      "kind": "source",
-      "purpose": "Demonstrates an optional compatibility-facing command field normalized before persistence."
+      "path": "playwright.config.js",
+      "kind": "config",
+      "purpose": "Configures Chromium execution and the local application server used by browser validation."
     },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/create-todo.ts"
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/playwright.config.js"
   },
   {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
     "asset": {
-      "path": "backend/application/mark-todo-status.ts",
-      "kind": "source",
-      "purpose": "Demonstrates a focused update that preserves the materialized object's remaining fields."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/mark-todo-status.ts"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "backend/infrastructure/incoming.ts",
-      "kind": "source",
-      "purpose": "Demonstrates Fastify request enum validation, legacy omission support, canonical schema reuse, HTTP 400 handling, and required response serialization."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.ts"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "backend/infrastructure/outgoing.test.ts",
+      "path": "scripts/static-smoke.mjs",
       "kind": "test",
-      "purpose": "Verifies explicit-value preservation and materialization of legacy stored records."
+      "purpose": "Provides the reusable lifecycle for inspecting generated asset references, starting a strict static preview, probing page and assets, exercising the production bundle in Chromium, collecting runtime errors, and cleaning up resources."
     },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.test.ts"
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/scripts/static-smoke.mjs"
   },
   {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
     "asset": {
-      "path": "backend/application/create-todo.test.ts",
+      "path": "scripts/security-scan.mjs",
       "kind": "test",
-      "purpose": "Verifies explicit values and backward-compatible creation defaults."
+      "purpose": "Implements a local architectural-boundary and candidate-versioned-file secret scan; adapt prohibited APIs, exclusions, and secret signatures to the consuming project."
     },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/create-todo.test.ts"
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/scripts/security-scan.mjs"
   },
   {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
     "asset": {
-      "path": "backend/application/get-todo.test.ts",
+      "path": "tests/browser/calculator-layout.spec.js",
       "kind": "test",
-      "purpose": "Verifies normalized single-record reads."
+      "purpose": "Demonstrates real-browser assertions for responsive containment, element geometry, keyboard focus order, accessible names and states, announced errors, contrast, performance, critical workflow invariants, and reload behavior; replace calculator-specific selectors and assertions."
     },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/get-todo.test.ts"
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/tests/browser/calculator-layout.spec.js"
   },
   {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
     "asset": {
-      "path": "backend/application/get-all-todos.test.ts",
-      "kind": "test",
-      "purpose": "Verifies normalized collection reads."
+      "path": "docs/RELEASE_VALIDATION.md",
+      "kind": "documentation",
+      "purpose": "Documents clean installation, the canonical gate order, isolated check commands, offline constraints, and verified release evidence."
     },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/get-all-todos.test.ts"
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/docs/RELEASE_VALIDATION.md"
   },
   {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
     "asset": {
-      "path": "backend/application/mark-todo-status.test.ts",
-      "kind": "test",
-      "purpose": "Verifies focused updates preserve explicit and normalized values."
+      "path": "README.md",
+      "kind": "documentation",
+      "purpose": "Exposes developer-facing install, test, build, start, and validation commands."
     },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/mark-todo-status.test.ts"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "backend/infrastructure/incoming.test.ts",
-      "kind": "test",
-      "purpose": "Exercises the REST contract through local Fastify listeners, covering every enum value, legacy omission, pre-use-case invalid-value rejection, and effective-field serialization."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.test.ts"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "backend/main/main.e2e.test.ts",
-      "kind": "test",
-      "purpose": "Validates the complete HTTP flow with real use cases and in-memory persistence, including non-persistence of invalid input, subsequent reads, update preservation, and deletion."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/main/main.e2e.test.ts"
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/README.md"
   },
   {
     "capabilityId": "b90b01b7-86f0-4ecd-80da-8bffdf423923",

@@ -85,5 +85,50 @@
     "supersededBy": null,
     "createdAt": "2026-08-31T01:16:02.903Z",
     "updatedAt": "2026-08-31T01:16:02.903Z"
+  },
+  {
+    "id": "18724c52-08a8-4014-a433-7f340aa381c9",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "number": 3,
+    "title": "Normalizar prioridade legada na fronteira HTTP do frontend",
+    "status": "accepted",
+    "context": "O frontend passou a consumir o contrato REST expandido de tarefas, no qual respostas atuais incluem `priority`, mas precisa continuar funcionando temporariamente com respostas legadas ou com uma versão anterior do backend que omita o campo. Os componentes da interface não devem precisar tratar representações wire incompletas nem aceitar valores explícitos inválidos.",
+    "decision": "Definir no cliente HTTP do frontend uma representação efetiva de Todo com `priority` obrigatória e restrita a `low`, `medium` ou `high`. Toda resposta Todo, individual ou em coleção, é validada e normalizada na fronteira do cliente antes de chegar à UI: campo ausente torna-se `medium`, enquanto `null` ou valores explícitos desconhecidos são rejeitados. Comandos de criação enviados pelo frontend sempre incluem a prioridade canônica selecionada.",
+    "rationale": "A decisão mantém o frontend novo compatível durante rollback ou transição do backend, concentra a adaptação de payloads legados em uma única fronteira e permite que componentes e hooks operem sobre um modelo efetivo estável. Ela complementa, sem substituir, os ADRs ativos do domínio backend e da expansão REST. O comportamento foi entregue no commit `3bc30f319b576072e3e7139252ee3ede5a7c2e12` e coberto por testes do cliente e do fluxo de criação.",
+    "consequences": [
+      "Componentes frontend podem assumir que todo Todo recebido do cliente HTTP possui prioridade efetiva válida.",
+      "A compatibilidade com respostas sem `priority` permanece localizada no cliente HTTP e não deve ser duplicada nos componentes.",
+      "Ausência significa `medium`, mas `null` e valores explícitos desconhecidos continuam sendo erros de contrato.",
+      "As operações que recebem respostas Todo devem aplicar a normalização antes de disponibilizar os dados à UI.",
+      "A tolerância à ausência não deve ser removida sem uma evolução posterior que encerre explicitamente a janela de compatibilidade.",
+      "O formulário de criação envia sempre `low`, `medium` ou `high`; detalhes visuais e de reset permanecem decisões de implementação da interface."
+    ],
+    "scope": [
+      "frontend/src/lib/api.ts",
+      "frontend HTTP hooks",
+      "compatibilidade de respostas Todo legadas",
+      "contrato de criação do frontend"
+    ],
+    "tags": [
+      "todo",
+      "priority",
+      "frontend",
+      "http-client",
+      "boundary-validation",
+      "backward-compatibility",
+      "normalization"
+    ],
+    "source": {
+      "agent": "developer",
+      "storyId": "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
+      "evolutionId": null,
+      "decisionId": null,
+      "commit": "3bc30f319b576072e3e7139252ee3ede5a7c2e12"
+    },
+    "supersedes": null,
+    "supersededBy": null,
+    "createdAt": "2026-08-31T02:18:56.662Z",
+    "updatedAt": "2026-08-31T02:18:56.662Z"
   }
 ]
