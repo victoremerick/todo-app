@@ -40,5 +40,50 @@
     "supersededBy": null,
     "createdAt": "2026-08-30T22:33:57.165Z",
     "updatedAt": "2026-08-30T22:33:57.165Z"
+  },
+  {
+    "id": "57ed0d28-d16f-47dd-8d25-2cead27a72c9",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "number": 2,
+    "title": "Expandir o contrato REST de tarefas preservando clientes legados",
+    "status": "accepted",
+    "context": "A API REST passou a expor prioridade em tarefas, mas clientes existentes ainda podem enviar POST /api/todos somente com description. A evolução precisa introduzir o novo campo sem quebrar esses clientes e impedir que valores arbitrários atravessem a fronteira HTTP.",
+    "decision": "Adotar uma expansão aditiva do contrato REST: POST /api/todos aceita priority opcional com os valores `low`, `medium` e `high`; quando omitida, a aplicação materializa `medium`. Valores explícitos fora do enum são rejeitados pelo JSON Schema do Fastify com HTTP 400 antes da execução do caso de uso. As respostas de POST /api/todos, GET /api/todos e GET /api/todos/:id sempre incluem a prioridade efetiva.",
+    "rationale": "A estratégia expand-first mantém compatibilidade com clientes antigos, fornece um contrato completo aos consumidores novos e concentra a validação runtime na fronteira Fastify. O comportamento foi entregue no commit 44853290d38f8dc38d1d785e22b8f4ddae2ba010 e validado por testes de contrato e E2E.",
+    "consequences": [
+      "Clientes antigos podem continuar criando tarefas sem enviar priority durante a janela de compatibilidade.",
+      "Consumidores novos podem assumir que respostas Todo da API contêm priority efetiva.",
+      "O enum do JSON Schema Fastify deve permanecer alinhado ao contrato canônico de Priority do domínio.",
+      "A tolerância à ausência no POST não deve ser removida sem uma evolução posterior que encerre explicitamente a janela de compatibilidade.",
+      "Novos valores ou mudanças de obrigatoriedade exigem análise de compatibilidade do contrato HTTP."
+    ],
+    "scope": [
+      "backend/infrastructure/Fastify REST API",
+      "POST /api/todos",
+      "GET /api/todos",
+      "GET /api/todos/:id",
+      "compatibilidade de clientes HTTP"
+    ],
+    "tags": [
+      "todo",
+      "priority",
+      "rest-api",
+      "api-contract",
+      "expand-first",
+      "backward-compatibility",
+      "fastify"
+    ],
+    "source": {
+      "agent": "developer",
+      "storyId": "02981016-0d0b-4312-94ca-deaefa07738c",
+      "evolutionId": null,
+      "decisionId": null,
+      "commit": "44853290d38f8dc38d1d785e22b8f4ddae2ba010"
+    },
+    "supersedes": null,
+    "supersededBy": null,
+    "createdAt": "2026-08-31T01:16:02.903Z",
+    "updatedAt": "2026-08-31T01:16:02.903Z"
   }
 ]
