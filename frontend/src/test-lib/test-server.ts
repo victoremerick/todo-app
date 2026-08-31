@@ -6,7 +6,7 @@ import { Priority, TodoTO } from "../lib/api";
 let todos: Array<TodoTO> = [];
 
 export function resetTodos(initialTodos: Array<TodoTO> = []) {
-    todos = initialTodos;
+    todos = initialTodos.map((todo) => ({ ...todo }));
 }
 
 export const mswServer = setupServer(
@@ -29,5 +29,10 @@ export const mswServer = setupServer(
         const newTodo: TodoTO = { id: faker.string.uuid(), description, done: false, priority };
         todos.push(newTodo);
         return HttpResponse.json(newTodo);
+    }),
+
+    http.delete("/api/todos/:todoId", ({ params }) => {
+        todos = todos.filter((todo) => todo.id !== params.todoId);
+        return HttpResponse.json({});
     }),
 );
