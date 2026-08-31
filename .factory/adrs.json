@@ -1,1 +1,44 @@
-[]
+[
+  {
+    "id": "d1522772-ac71-4c22-a660-e6101ca54721",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "number": 1,
+    "title": "Adotar contrato canônico de prioridade com compatibilidade para registros legados",
+    "status": "accepted",
+    "context": "O domínio Todo passou a exigir uma prioridade efetiva, mas clientes e registros em memória anteriores podem omitir esse campo. A implementação precisa manter compatibilidade sem introduzir um quarto estado de prioridade ou uma migração de dados.",
+    "decision": "Representar Priority pelos valores fechados `low`, `medium` e `high`. Todo materializado pelo backend deve sempre possuir um desses valores. Prioridade ausente em comandos ou registros legados é normalizada para `medium` pela regra canônica do domínio; o InMemoryTodoRepository aplica essa normalização na leitura. Alterações no estado de conclusão preservam a prioridade efetiva.",
+    "rationale": "A decisão estabelece um contrato estável entre domínio, casos de uso e porta de persistência, mantém clientes e registros legados funcionais e evita regras divergentes de default. Ela foi entregue no commit 28e0de8b1632c004587533c189f3bca6eac354ee e está coberta por testes automatizados.",
+    "consequences": [
+      "Novos valores ou renomeações de prioridade exigem análise explícita de compatibilidade.",
+      "Consumidores internos podem assumir que Todo materializado sempre possui prioridade efetiva.",
+      "A ausência de prioridade continua sendo aceita durante a janela de compatibilidade e significa `medium`; ela não constitui um valor adicional.",
+      "Não há backfill ou migração de banco, pois o armazenamento permanece volátil e em memória.",
+      "Atualizações de `done` devem preservar id, descrição e prioridade."
+    ],
+    "scope": [
+      "backend/domain",
+      "backend/application",
+      "backend/infrastructure/InMemoryTodoRepository",
+      "compatibilidade de dados legados"
+    ],
+    "tags": [
+      "todo",
+      "priority",
+      "domain-contract",
+      "backward-compatibility",
+      "in-memory-storage"
+    ],
+    "source": {
+      "agent": "developer",
+      "storyId": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+      "evolutionId": null,
+      "decisionId": null,
+      "commit": "28e0de8b1632c004587533c189f3bca6eac354ee"
+    },
+    "supersedes": null,
+    "supersededBy": null,
+    "createdAt": "2026-08-30T22:33:57.165Z",
+    "updatedAt": "2026-08-30T22:33:57.165Z"
+  }
+]

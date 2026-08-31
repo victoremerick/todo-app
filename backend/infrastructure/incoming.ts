@@ -7,6 +7,7 @@ import Fastify, {
 } from "fastify";
 import { JsonSchemaToTsProvider } from "@fastify/type-provider-json-schema-to-ts";
 import { ErrorCode } from "../application/types.js";
+import { priorities } from "../domain/todo.js";
 
 type FastifyJsonSchema = FastifyInstance<
     RawServerDefault,
@@ -18,11 +19,12 @@ type FastifyJsonSchema = FastifyInstance<
 
 const todoTOType = {
     type: "object",
-    required: ["id", "description", "done"],
+    required: ["id", "description", "done", "priority"],
     properties: {
         id: { type: "string" },
         description: { type: "string" },
         done: { type: "boolean" },
+        priority: { type: "string", enum: priorities },
     },
 } as const;
 const errorType = {
@@ -83,6 +85,7 @@ export async function routes(app: FastifyJsonSchema) {
                 required: ["description"],
                 properties: {
                     description: { type: "string" },
+                    priority: { type: "string", enum: priorities },
                 },
             },
             response: {
@@ -91,8 +94,8 @@ export async function routes(app: FastifyJsonSchema) {
             },
         },
         handler(request, reply) {
-            const { description } = request.body;
-            const result = app.useCases.createTodo({ description });
+            const { description, priority } = request.body;
+            const result = app.useCases.createTodo({ description, priority });
 
             if (result.status === "OK") {
                 reply.send(result.result);

@@ -1,1 +1,223 @@
-[]
+[
+  {
+    "id": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
+    "seq": 1,
+    "title": "Adicionar prioridade ao domínio e à persistência em memória",
+    "description": "Introduzir o contrato canônico Priority (`low`, `medium`, `high`) no domínio e estender os casos de uso e o InMemoryTodoRepository. Centralizar a normalização de prioridade ausente para `medium`, persistir a prioridade selecionada e preservar esse valor ao alterar o estado de conclusão, sem adicionar banco de dados ou nova dependência.",
+    "status": "done",
+    "dependsOn": [],
+    "acceptanceCriteria": [
+      "Todo materializado pelo backend possui prioridade efetiva `low`, `medium` ou `high`.",
+      "CreateTodo persiste cada um dos três valores e usa `medium` quando a prioridade é omitida por um cliente legado.",
+      "GetTodo e GetAllTodos retornam `medium` para registros legados sem prioridade.",
+      "MarkTodoStatus altera somente `done` e preserva id, descrição e prioridade, inclusive para registros legados normalizados.",
+      "Testes automatizados de domínio, casos de uso e repositório em memória cobrem os três valores, o default legado e a preservação durante conclusão.",
+      "Os testes backend afetados são executados com sucesso e nenhum segredo ou serviço externo é introduzido."
+    ],
+    "priority": 1,
+    "iteration": 1,
+    "canRunInParallel": false,
+    "executionGroup": "backend-domain",
+    "createdBy": "planner",
+    "createdAt": "2026-08-30T13:51:54.008Z",
+    "updatedAt": "2026-08-30T22:33:07.771Z",
+    "qaAttempts": 1,
+    "codeReviewRejections": 0,
+    "qaFailures": 0,
+    "regressionFailures": 0,
+    "storyReviewRejections": 0,
+    "error": null,
+    "reusedCapabilityIds": [],
+    "latestQaPlan": {
+      "profile": {
+        "kind": "api",
+        "language": "TypeScript",
+        "frameworks": [
+          "Fastify",
+          "Vitest"
+        ],
+        "packageManager": "npm"
+      },
+      "checks": [
+        {
+          "id": "backend-typecheck",
+          "layer": "typecheck",
+          "required": true,
+          "command": "npm run check -w backend",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "source": "existing",
+          "reason": "Validates the changed Priority, Todo, TodoTO, repository, use-case, and Fastify adapter types using the existing backend TypeScript gate.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "backend-tests",
+          "layer": "unit",
+          "required": true,
+          "command": "npm run test -w backend -- run",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "source": "existing",
+          "reason": "Runs the complete non-interactive backend Vitest suite, covering all canonical priorities, the legacy medium default, repository materialization, application reads, and priority preservation during status changes. The suite also protects existing Fastify and backend end-to-end behavior; a separate API check is unnecessary because this Story intentionally leaves the HTTP representation unchanged.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "changed-files-secret-scan",
+          "layer": "security",
+          "required": true,
+          "command": "if git diff --unified=0 -- . ':(exclude).factory/**' | rg '^\\+.*(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"'])'; then exit 1; fi",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 30000,
+          "source": "generated",
+          "reason": "Enforces the mandatory no-secrets-in-git rule over added product lines without requiring credentials, external services, or new dependencies.",
+          "runtimeRequired": false
+        }
+      ],
+      "provisioning": [],
+      "rationale": "This is a backend-only TypeScript change confined to the domain, application cases, DTOs, and volatile in-memory repository. The smallest sufficient plan is the existing backend typecheck and complete deterministic Vitest suite, plus a local changed-line secret scan required by the Constitution. There is no backend build script. Browser E2E, frontend checks, runtime smoke testing, and separate HTTP validation are outside this Story because the Fastify representation deliberately remains unchanged for a later API Story. No catalog capability fits this scope or warrants additional tooling."
+    },
+    "latestQaResults": [
+      {
+        "id": "backend-typecheck",
+        "layer": "typecheck",
+        "status": "passed",
+        "command": "npm run check -w backend",
+        "summary": "Backend TypeScript validation completed without diagnostics.",
+        "evidence": [
+          "Exit code 0.",
+          "The changed domain, DTO, use-case, repository, and Fastify adapter types compiled successfully."
+        ]
+      },
+      {
+        "id": "backend-tests",
+        "layer": "unit",
+        "status": "passed",
+        "command": "npm run test -w backend -- run",
+        "summary": "The complete backend Vitest suite passed and covers the Story behavior.",
+        "evidence": [
+          "Exit code 0.",
+          "9 test files passed; 50 tests passed.",
+          "Coverage includes low, medium, and high priorities; omitted-priority defaulting; legacy materialization; application reads; persistence; and priority preservation during status changes.",
+          "Existing incoming Fastify adapter and backend end-to-end tests also passed."
+        ]
+      },
+      {
+        "id": "changed-files-secret-scan",
+        "layer": "security",
+        "status": "passed",
+        "command": "if git diff --unified=0 -- . ':(exclude).factory/**' | rg '^\\+.*(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"'])'; then exit 1; fi",
+        "summary": "No recognized secret patterns were found in added product lines.",
+        "evidence": [
+          "Exit code 0.",
+          "The planned scan produced no matches.",
+          "The untracked domain test and AGENTS.md were additionally scanned with no matches."
+        ]
+      }
+    ],
+    "latestRegressionPlan": {
+      "strategy": "No regression checks are selected because the authoritative regression context contains no previous DONE Stories. The current Story's checks belong to its QA plan and are not historical regression evidence.",
+      "protectedStories": [],
+      "checks": [],
+      "omittedStoryIds": [],
+      "rationale": "No historical regression baseline exists because completedStories is empty. Therefore, there is no previously delivered Story behavior to protect or omit."
+    },
+    "latestRegressionResults": [],
+    "latestDoD": {
+      "version": 1,
+      "satisfied": true,
+      "evaluatedAt": "2026-08-30T22:33:07.769Z",
+      "gates": [
+        {
+          "key": "story_review",
+          "label": "Story Review",
+          "required": true,
+          "status": "passed",
+          "reason": "Story was approved before implementation.",
+          "evidence": [
+            "status=approved"
+          ]
+        },
+        {
+          "key": "developer",
+          "label": "Developer",
+          "required": true,
+          "status": "passed",
+          "reason": "Developer produced an implementation.",
+          "evidence": [
+            "status=implemented",
+            "developer-test: npm ci",
+            "developer-test: npm run check -w backend (passed)",
+            "developer-test: npm run test -w backend -- run (passed: 9 files, 50 tests)",
+            "developer-test: npx prettier --check backend/domain backend/application backend/infrastructure (passed)",
+            "developer-test: git diff --check (passed)",
+            "developer-test: Changed-line secret scan excluding .factory (passed)"
+          ]
+        },
+        {
+          "key": "code_review",
+          "label": "Code Review",
+          "required": true,
+          "status": "passed",
+          "reason": "Code Review approved the implementation.",
+          "evidence": [
+            "status=approved"
+          ]
+        },
+        {
+          "key": "tests",
+          "label": "Tests / checks",
+          "required": true,
+          "status": "passed",
+          "reason": "All required non-build QA checks passed.",
+          "evidence": [
+            "typecheck:backend-typecheck=passed",
+            "unit:backend-tests=passed",
+            "security:changed-files-secret-scan=passed"
+          ]
+        },
+        {
+          "key": "build",
+          "label": "Build",
+          "required": false,
+          "status": "not_applicable",
+          "reason": "QA Strategy did not require a build for this Story.",
+          "evidence": []
+        },
+        {
+          "key": "qa",
+          "label": "QA",
+          "required": true,
+          "status": "passed",
+          "reason": "Layered QA passed.",
+          "evidence": [
+            "status=passed"
+          ]
+        },
+        {
+          "key": "regression",
+          "label": "Regression",
+          "required": false,
+          "status": "not_applicable",
+          "reason": "No historical regression baseline exists.",
+          "evidence": [
+            "protectedStories=none"
+          ]
+        },
+        {
+          "key": "commit",
+          "label": "Commit",
+          "required": true,
+          "status": "passed",
+          "reason": "Git commit exists and is the current delivered HEAD.",
+          "evidence": [
+            "28e0de8b1632c004587533c189f3bca6eac354ee"
+          ]
+        }
+      ],
+      "commit": "28e0de8b1632c004587533c189f3bca6eac354ee"
+    },
+    "commit": "28e0de8b1632c004587533c189f3bca6eac354ee"
+  }
+]

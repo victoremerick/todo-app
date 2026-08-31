@@ -1,5 +1,146 @@
 [
   {
+    "id": "ab07be29-c5ce-416e-aa19-465119bd4f70",
+    "key": "spring-boot-postgresql-flyway-foundation",
+    "name": "Spring Boot PostgreSQL Flyway Foundation",
+    "status": "validated",
+    "category": "backend-foundation",
+    "description": "Runnable Spring Boot service foundation with PostgreSQL persistence, Flyway-owned schema migrations, Hibernate schema validation, reproducible Maven builds, Docker Compose local runtime, and Testcontainers integration validation.",
+    "aliases": [
+      "Spring PostgreSQL foundation",
+      "Flyway schema ownership",
+      "PostgreSQL Testcontainers integration",
+      "Spring Boot database bootstrap",
+      "Hibernate validate migration pattern"
+    ],
+    "technologies": [
+      "Java 21",
+      "Spring Boot 3.5.5",
+      "Spring Data JPA",
+      "PostgreSQL 17",
+      "Flyway",
+      "Hibernate",
+      "Maven Wrapper",
+      "Docker Compose",
+      "JUnit 5",
+      "Testcontainers"
+    ],
+    "prerequisites": [
+      "Java 21",
+      "Docker runtime for PostgreSQL and integration tests",
+      "A Spring Boot application using Maven",
+      "Externally supplied datasource configuration"
+    ],
+    "constitutionConstraints": [
+      "Dependencies and build tooling must be reproducible from the Maven wrapper and project descriptor.",
+      "Database credentials and other secrets must be supplied externally and never committed.",
+      "Automated integration validation must use isolated infrastructure without shared persistent state."
+    ],
+    "architectureConstraints": [
+      "Flyway is the sole production schema owner; Hibernate must use ddl-auto=validate rather than create or update.",
+      "Production and test startup must execute the same versioned migrations.",
+      "Integration tests must run against real PostgreSQL rather than substituting an in-memory database.",
+      "The application must disable Open Session in View to avoid leaking persistence concerns across request boundaries.",
+      "Runtime database settings must remain externalized."
+    ],
+    "contracts": [
+      {
+        "name": "Schema Ownership Contract",
+        "kind": "storage",
+        "description": "Versioned Flyway migrations create and evolve the PostgreSQL schema while Hibernate only validates entity-to-schema compatibility."
+      },
+      {
+        "name": "PostgreSQL Startup Contract",
+        "kind": "runtime",
+        "description": "The service starts only with externally supplied PostgreSQL connection settings and applies pending migrations before accepting normal operation."
+      },
+      {
+        "name": "Real-Database Integration Contract",
+        "kind": "runtime",
+        "description": "The Maven verification lifecycle starts an isolated PostgreSQL Testcontainer, boots the full Spring context, and verifies successful Flyway migration."
+      },
+      {
+        "name": "Reproducible Build Contract",
+        "kind": "module",
+        "description": "The checked-in Maven Wrapper and locked project configuration provide the canonical clean build and verification workflow."
+      }
+    ],
+    "reusableAssets": [
+      {
+        "path": "pom.xml",
+        "kind": "config",
+        "purpose": "Defines the Spring Boot, PostgreSQL, Flyway, Testcontainers, Maven Failsafe, and reproducible build dependencies and lifecycle."
+      },
+      {
+        "path": "mvnw",
+        "kind": "config",
+        "purpose": "Provides the canonical Unix Maven Wrapper entry point."
+      },
+      {
+        "path": "mvnw.cmd",
+        "kind": "config",
+        "purpose": "Provides the canonical Windows Maven Wrapper entry point."
+      },
+      {
+        "path": ".mvn/wrapper/maven-wrapper.properties",
+        "kind": "config",
+        "purpose": "Pins Maven Wrapper distribution configuration."
+      },
+      {
+        "path": "src/main/resources/application.yml",
+        "kind": "config",
+        "purpose": "Configures external datasource settings, Flyway enablement, Hibernate schema validation, UTC JDBC handling, and disabled Open Session in View."
+      },
+      {
+        "path": "src/main/resources/db/migration/V1__initial_schema.sql",
+        "kind": "migration",
+        "purpose": "Demonstrates a versioned PostgreSQL migration with identities, constraints, foreign keys, indexes, and timestamp-aware columns; adapt the domain schema when reusing."
+      },
+      {
+        "path": "src/test/java/br/com/estoque/EstoqueApiApplicationIT.java",
+        "kind": "test",
+        "purpose": "Provides the validated full-context PostgreSQL Testcontainers and Flyway migration verification pattern."
+      },
+      {
+        "path": "compose.yml",
+        "kind": "container",
+        "purpose": "Provides local PostgreSQL runtime infrastructure driven by external environment settings."
+      },
+      {
+        "path": "README.md",
+        "kind": "documentation",
+        "purpose": "Documents prerequisites and canonical build, test, database startup, and application startup commands using placeholders."
+      }
+    ],
+    "implementationGuide": [
+      "Create a Spring Boot Maven project with the web, validation, JPA, PostgreSQL, Flyway, and test dependencies.",
+      "Keep datasource values external and configure Flyway to run during application startup.",
+      "Set Hibernate ddl-auto to validate and disable Open Session in View.",
+      "Place every schema change in a forward versioned migration and avoid runtime schema generation.",
+      "Provide a Docker Compose PostgreSQL service whose credentials are supplied by the local environment.",
+      "Use a JUnit Testcontainers integration test with dynamic datasource properties to start the full application context against PostgreSQL.",
+      "Assert the expected Flyway version and successful schema-history entry during the Maven verify lifecycle.",
+      "Document clean build, test, local database, and startup commands without embedding credentials."
+    ],
+    "validation": {
+      "sourceRequirementId": "9c140dbd-328c-48c9-864f-b1de9abfeeb2",
+      "sourceProjectId": null,
+      "sourceStoryId": "3be11fb9-aa14-4b51-8064-6c984f51c030",
+      "sourceCommit": "c7b98887d188e644cb779fef55ef35f72e0c06f1",
+      "qaLayers": [
+        "unit",
+        "integration",
+        "security"
+      ],
+      "regressionProtected": true,
+      "validatedAt": "2026-08-25T14:04:40.709Z"
+    },
+    "usageCount": 1,
+    "lastUsedAt": "2026-08-25T22:23:09.735Z",
+    "createdAt": "2026-08-25T14:04:40.709Z",
+    "updatedAt": "2026-08-25T22:23:09.735Z"
+  },
+  {
     "id": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
     "key": "static-client-only-web-runtime",
     "name": "Static Client-Only Web Application Foundation",
@@ -488,368 +629,6 @@
     "updatedAt": "2026-08-24T20:02:19.945Z"
   },
   {
-    "id": "a18d7438-565a-4696-8eff-42e99790018a",
-    "key": "canonical-finite-number-result-formatting",
-    "name": "Canonical Finite Number Result Formatting",
-    "status": "validated",
-    "category": "data-formatting",
-    "description": "Pure JavaScript module that converts finite numeric results into a deterministic, editable canonical string: integers omit decimals, non-integers are rounded to at most 10 decimal places, trailing zeros are removed, the decimal separator is a point, and signed or precision-rounded zero is normalized to `0`.",
-    "aliases": [
-      "result formatter",
-      "canonical number formatter",
-      "numeric result formatting",
-      "decimal precision formatter",
-      "display and reuse number formatting",
-      "trailing-zero removal",
-      "finite number serialization"
-    ],
-    "technologies": [
-      "JavaScript ES modules",
-      "Native JavaScript Number and String APIs",
-      "Node.js test runner",
-      "npm"
-    ],
-    "prerequisites": [
-      "A JavaScript ES module runtime",
-      "Finite JavaScript number values supplied by the caller",
-      "Node.js 20 or later and npm for executing the validated tests"
-    ],
-    "constitutionConstraints": [
-      "Functional changes must include or update relevant automated tests, and those tests must pass before delivery.",
-      "Real credentials, tokens, passwords, private keys, and other secrets must never be committed."
-    ],
-    "architectureConstraints": [
-      "The formatter must remain a pure module without DOM, controller, network, persistence, or mathematical-operation dependencies.",
-      "The public function accepts only finite values whose JavaScript type is `number`; invalid types, NaN, and infinities are rejected explicitly.",
-      "Canonical output uses a point as the decimal separator and is suitable for both display and reuse as editable numeric input.",
-      "Integer output has no decimal part; non-integer output has at most 10 decimal places with rounding and trailing-zero removal.",
-      "Negative zero and values whose magnitude rounds below the supported precision are represented as `0`.",
-      "Changes to maximum precision, decimal separator, invalid-input behavior, or zero normalization require compatibility analysis.",
-      "Tests must remain deterministic, local, and independent of external services or shared state."
-    ],
-    "contracts": [
-      {
-        "name": "Canonical Result Formatting Contract",
-        "kind": "module",
-        "description": "`formatResult(value)` accepts a finite JavaScript number and returns a canonical decimal string with at most 10 fractional digits, rounding when necessary, removing unnecessary trailing zeros, and omitting the decimal part for integers."
-      },
-      {
-        "name": "Invalid Numeric Input Contract",
-        "kind": "module",
-        "description": "Values that are not JavaScript numbers or are NaN, positive infinity, or negative infinity cause an explicit TypeError rather than producing misleading output."
-      },
-      {
-        "name": "Display and Editable-Reuse Contract",
-        "kind": "runtime",
-        "description": "The returned point-decimal string is stable for presentation and can be placed back into an editable numeric field without a separate representation conversion."
-      },
-      {
-        "name": "Pure Formatting Boundary Contract",
-        "kind": "security",
-        "description": "The module uses only native numeric and string operations and has no access to the DOM, application controller, calculation rules, network, browser persistence, credentials, or external services."
-      }
-    ],
-    "reusableAssets": [
-      {
-        "path": "src/formatting/resultFormatter.js",
-        "kind": "source",
-        "purpose": "Implements the independently importable `formatResult` pure function and its canonical precision and zero-normalization policy."
-      },
-      {
-        "path": "tests/result-formatter.test.js",
-        "kind": "test",
-        "purpose": "Validates integers, canonical decimals, negatives, one-third rounding, ten-place precision, rounding carry, trailing-zero removal, signed zero, sub-precision values, and explicit rejection of invalid inputs."
-      },
-      {
-        "path": "README.md",
-        "kind": "documentation",
-        "purpose": "Documents the formatter within the module organization and the commands used to test and build the application."
-      },
-      {
-        "path": "package.json",
-        "kind": "config",
-        "purpose": "Provides the documented npm test command used to execute the validated formatter tests as part of the complete suite."
-      }
-    ],
-    "implementationGuide": [
-      "Copy the formatter module and its focused test file into an ES-module JavaScript project.",
-      "Keep the maximum decimal-place policy centralized in the formatter rather than duplicating rounding in callers.",
-      "Validate both type and finiteness before formatting so unsupported inputs fail explicitly.",
-      "Handle exact zero, signed zero, integers, bounded fixed-decimal conversion, trailing-zero removal, and rounded negative zero in that order.",
-      "Use the returned canonical string consistently wherever the same value must be displayed and later reused as numeric input.",
-      "Adapt the precision constant only when the consuming product defines a different compatibility contract, then update boundary and rounding-carry tests.",
-      "Run the focused Node.js tests and the complete project suite, build, and architectural-boundary checks after adaptation."
-    ],
-    "validation": {
-      "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
-      "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
-      "sourceStoryId": "32be5e29-4e15-4d4f-9c28-83f0e55c036f",
-      "sourceCommit": "f6fca1f98d08626b0bd6b1bf830678082b845d5a",
-      "qaLayers": [
-        "unit",
-        "build",
-        "security"
-      ],
-      "regressionProtected": true,
-      "validatedAt": "2026-08-24T18:33:43.425Z"
-    },
-    "usageCount": 2,
-    "lastUsedAt": "2026-08-24T19:58:41.532Z",
-    "createdAt": "2026-08-24T18:33:43.425Z",
-    "updatedAt": "2026-08-24T20:02:19.945Z"
-  },
-  {
-    "id": "ab07be29-c5ce-416e-aa19-465119bd4f70",
-    "key": "spring-boot-postgresql-flyway-foundation",
-    "name": "Spring Boot PostgreSQL Flyway Foundation",
-    "status": "validated",
-    "category": "backend-foundation",
-    "description": "Runnable Spring Boot service foundation with PostgreSQL persistence, Flyway-owned schema migrations, Hibernate schema validation, reproducible Maven builds, Docker Compose local runtime, and Testcontainers integration validation.",
-    "aliases": [
-      "Spring PostgreSQL foundation",
-      "Flyway schema ownership",
-      "PostgreSQL Testcontainers integration",
-      "Spring Boot database bootstrap",
-      "Hibernate validate migration pattern"
-    ],
-    "technologies": [
-      "Java 21",
-      "Spring Boot 3.5.5",
-      "Spring Data JPA",
-      "PostgreSQL 17",
-      "Flyway",
-      "Hibernate",
-      "Maven Wrapper",
-      "Docker Compose",
-      "JUnit 5",
-      "Testcontainers"
-    ],
-    "prerequisites": [
-      "Java 21",
-      "Docker runtime for PostgreSQL and integration tests",
-      "A Spring Boot application using Maven",
-      "Externally supplied datasource configuration"
-    ],
-    "constitutionConstraints": [
-      "Dependencies and build tooling must be reproducible from the Maven wrapper and project descriptor.",
-      "Database credentials and other secrets must be supplied externally and never committed.",
-      "Automated integration validation must use isolated infrastructure without shared persistent state."
-    ],
-    "architectureConstraints": [
-      "Flyway is the sole production schema owner; Hibernate must use ddl-auto=validate rather than create or update.",
-      "Production and test startup must execute the same versioned migrations.",
-      "Integration tests must run against real PostgreSQL rather than substituting an in-memory database.",
-      "The application must disable Open Session in View to avoid leaking persistence concerns across request boundaries.",
-      "Runtime database settings must remain externalized."
-    ],
-    "contracts": [
-      {
-        "name": "Schema Ownership Contract",
-        "kind": "storage",
-        "description": "Versioned Flyway migrations create and evolve the PostgreSQL schema while Hibernate only validates entity-to-schema compatibility."
-      },
-      {
-        "name": "PostgreSQL Startup Contract",
-        "kind": "runtime",
-        "description": "The service starts only with externally supplied PostgreSQL connection settings and applies pending migrations before accepting normal operation."
-      },
-      {
-        "name": "Real-Database Integration Contract",
-        "kind": "runtime",
-        "description": "The Maven verification lifecycle starts an isolated PostgreSQL Testcontainer, boots the full Spring context, and verifies successful Flyway migration."
-      },
-      {
-        "name": "Reproducible Build Contract",
-        "kind": "module",
-        "description": "The checked-in Maven Wrapper and locked project configuration provide the canonical clean build and verification workflow."
-      }
-    ],
-    "reusableAssets": [
-      {
-        "path": "pom.xml",
-        "kind": "config",
-        "purpose": "Defines the Spring Boot, PostgreSQL, Flyway, Testcontainers, Maven Failsafe, and reproducible build dependencies and lifecycle."
-      },
-      {
-        "path": "mvnw",
-        "kind": "config",
-        "purpose": "Provides the canonical Unix Maven Wrapper entry point."
-      },
-      {
-        "path": "mvnw.cmd",
-        "kind": "config",
-        "purpose": "Provides the canonical Windows Maven Wrapper entry point."
-      },
-      {
-        "path": ".mvn/wrapper/maven-wrapper.properties",
-        "kind": "config",
-        "purpose": "Pins Maven Wrapper distribution configuration."
-      },
-      {
-        "path": "src/main/resources/application.yml",
-        "kind": "config",
-        "purpose": "Configures external datasource settings, Flyway enablement, Hibernate schema validation, UTC JDBC handling, and disabled Open Session in View."
-      },
-      {
-        "path": "src/main/resources/db/migration/V1__initial_schema.sql",
-        "kind": "migration",
-        "purpose": "Demonstrates a versioned PostgreSQL migration with identities, constraints, foreign keys, indexes, and timestamp-aware columns; adapt the domain schema when reusing."
-      },
-      {
-        "path": "src/test/java/br/com/estoque/EstoqueApiApplicationIT.java",
-        "kind": "test",
-        "purpose": "Provides the validated full-context PostgreSQL Testcontainers and Flyway migration verification pattern."
-      },
-      {
-        "path": "compose.yml",
-        "kind": "container",
-        "purpose": "Provides local PostgreSQL runtime infrastructure driven by external environment settings."
-      },
-      {
-        "path": "README.md",
-        "kind": "documentation",
-        "purpose": "Documents prerequisites and canonical build, test, database startup, and application startup commands using placeholders."
-      }
-    ],
-    "implementationGuide": [
-      "Create a Spring Boot Maven project with the web, validation, JPA, PostgreSQL, Flyway, and test dependencies.",
-      "Keep datasource values external and configure Flyway to run during application startup.",
-      "Set Hibernate ddl-auto to validate and disable Open Session in View.",
-      "Place every schema change in a forward versioned migration and avoid runtime schema generation.",
-      "Provide a Docker Compose PostgreSQL service whose credentials are supplied by the local environment.",
-      "Use a JUnit Testcontainers integration test with dynamic datasource properties to start the full application context against PostgreSQL.",
-      "Assert the expected Flyway version and successful schema-history entry during the Maven verify lifecycle.",
-      "Document clean build, test, local database, and startup commands without embedding credentials."
-    ],
-    "validation": {
-      "sourceRequirementId": "9c140dbd-328c-48c9-864f-b1de9abfeeb2",
-      "sourceProjectId": null,
-      "sourceStoryId": "3be11fb9-aa14-4b51-8064-6c984f51c030",
-      "sourceCommit": "c7b98887d188e644cb779fef55ef35f72e0c06f1",
-      "qaLayers": [
-        "unit",
-        "integration",
-        "security"
-      ],
-      "regressionProtected": true,
-      "validatedAt": "2026-08-25T14:04:40.709Z"
-    },
-    "usageCount": 1,
-    "lastUsedAt": "2026-08-25T22:23:09.735Z",
-    "createdAt": "2026-08-25T14:04:40.709Z",
-    "updatedAt": "2026-08-25T22:23:09.735Z"
-  },
-  {
-    "id": "0dec9489-ed1d-4ba3-a7cb-22fac6bd0bd9",
-    "key": "secret-safe-typed-authentication-configuration",
-    "name": "Secret-Safe Typed Authentication Configuration",
-    "status": "validated",
-    "category": "security-configuration",
-    "description": "Typed and validated Spring Boot configuration boundary for externally supplied signing material, access and refresh token lifetimes, and bootstrap-user credentials, including cross-field lifetime validation and tests that prevent secret disclosure in startup errors.",
-    "aliases": [
-      "typed JWT configuration",
-      "externalized authentication secrets",
-      "token TTL validation",
-      "secret-safe configuration binding",
-      "Spring ConfigurationProperties security"
-    ],
-    "technologies": [
-      "Java 21",
-      "Spring Boot ConfigurationProperties",
-      "Jakarta Bean Validation",
-      "Spring Boot Binder",
-      "JUnit 5",
-      "AssertJ"
-    ],
-    "prerequisites": [
-      "A Spring Boot application with configuration-properties scanning enabled",
-      "Jakarta Validation support",
-      "An external secret/configuration injection mechanism"
-    ],
-    "constitutionConstraints": [
-      "Signing keys, passwords, credentials, and tokens must never be committed or given production defaults.",
-      "Validation failures and logs must not expose secret values.",
-      "Security-sensitive configuration must fail closed when absent or invalid."
-    ],
-    "architectureConstraints": [
-      "Authentication configuration must be represented by an immutable typed boundary instead of ad hoc environment access throughout the application.",
-      "Signing key, initial-user credentials, and token lifetimes must be externally supplied.",
-      "Access and refresh lifetimes must be positive, and refresh lifetime must be strictly greater than access lifetime.",
-      "Validation error messages must describe the violated invariant without interpolating secret values.",
-      "Tests may use clearly identified non-production placeholders only."
-    ],
-    "contracts": [
-      {
-        "name": "Authentication Configuration Binding Contract",
-        "kind": "module",
-        "description": "The app.authentication configuration prefix binds signing material, token lifetimes, and initial-user credentials into one validated immutable configuration object."
-      },
-      {
-        "name": "Token Lifetime Invariant Contract",
-        "kind": "security",
-        "description": "Startup rejects non-positive token lifetimes and rejects a refresh-token lifetime less than or equal to the access-token lifetime."
-      },
-      {
-        "name": "External Secret Contract",
-        "kind": "security",
-        "description": "Signing material and bootstrap credentials have no source-controlled defaults and must be supplied by the runtime environment."
-      },
-      {
-        "name": "Secret-Safe Failure Contract",
-        "kind": "security",
-        "description": "Configuration binding failures identify invalid constraints without including signing keys, passwords, or other supplied secret values."
-      }
-    ],
-    "reusableAssets": [
-      {
-        "path": "src/main/java/br/com/estoque/runtime/config/AuthenticationProperties.java",
-        "kind": "source",
-        "purpose": "Implements immutable nested authentication configuration and positive/cross-field token lifetime validation."
-      },
-      {
-        "path": "src/main/resources/application.yml",
-        "kind": "config",
-        "purpose": "Maps authentication secrets, token TTLs, bootstrap credentials, and datasource credentials exclusively from external environment variables."
-      },
-      {
-        "path": "src/test/java/br/com/estoque/runtime/config/AuthenticationPropertiesTest.java",
-        "kind": "test",
-        "purpose": "Demonstrates direct Binder validation of a cross-field TTL violation and asserts that the supplied signing secret is absent from all error messages."
-      },
-      {
-        "path": "README.md",
-        "kind": "documentation",
-        "purpose": "Documents required external settings with placeholders and explains the token lifetime invariant."
-      }
-    ],
-    "implementationGuide": [
-      "Group related security configuration under one dedicated prefix and bind it to an immutable ConfigurationProperties type.",
-      "Apply not-null and not-blank validation to required values and nested validation to configuration groups.",
-      "Express cross-field rules at the owning aggregate level, including positive durations and refresh lifetime greater than access lifetime.",
-      "Reference environment variables without fallback secret values in application configuration.",
-      "Keep validation messages invariant-focused and never concatenate rejected values.",
-      "Test binding directly with a local validation handler, intentionally violate each invariant, and inspect both wrapper and root-cause messages for secret leakage.",
-      "Document required variables using placeholders and ensure repository scanning excludes no production configuration paths."
-    ],
-    "validation": {
-      "sourceRequirementId": "9c140dbd-328c-48c9-864f-b1de9abfeeb2",
-      "sourceProjectId": null,
-      "sourceStoryId": "3be11fb9-aa14-4b51-8064-6c984f51c030",
-      "sourceCommit": "c7b98887d188e644cb779fef55ef35f72e0c06f1",
-      "qaLayers": [
-        "unit",
-        "integration",
-        "security"
-      ],
-      "regressionProtected": true,
-      "validatedAt": "2026-08-25T14:04:40.711Z"
-    },
-    "usageCount": 0,
-    "lastUsedAt": null,
-    "createdAt": "2026-08-25T14:04:40.711Z",
-    "updatedAt": "2026-08-25T14:04:40.711Z"
-  },
-  {
     "id": "e263539f-80c3-400c-abe5-870f7e32b8f8",
     "key": "archunit-api-persistence-boundary",
     "name": "ArchUnit API-to-Persistence Boundary Enforcement",
@@ -962,5 +741,363 @@
     "lastUsedAt": "2026-08-25T22:23:09.735Z",
     "createdAt": "2026-08-25T14:04:40.711Z",
     "updatedAt": "2026-08-25T22:23:09.735Z"
+  },
+  {
+    "id": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "name": "Backward-Compatible Required Field Materialization",
+    "status": "validated",
+    "category": "data-compatibility",
+    "description": "Expand a TypeScript domain model with a required closed-value field while continuing to accept legacy commands and stored records that omit it. A single pure domain normalizer supplies the default, and the repository materializes only fully valid domain objects at read boundaries.",
+    "aliases": [
+      "legacy record normalization",
+      "expand-first domain evolution",
+      "read-time default materialization",
+      "optional storage to required domain field"
+    ],
+    "technologies": [
+      "TypeScript",
+      "Vitest",
+      "in-memory repository pattern"
+    ],
+    "prerequisites": [
+      "A domain model with a canonical closed-value type and deterministic default.",
+      "A repository boundary capable of distinguishing stored representations from materialized domain objects.",
+      "A compatibility window in which legacy inputs or records may omit the new field."
+    ],
+    "constitutionConstraints": [
+      "Functional changes must include or update relevant automated tests and those tests must pass before completion.",
+      "No credentials, tokens, private keys, passwords, or other real secrets may be committed."
+    ],
+    "architectureConstraints": [
+      "Keep the canonical type and defaulting rule in the dependency-free domain layer.",
+      "Represent legacy optionality only in input or stored-record types; materialized domain objects must contain the effective required value.",
+      "Apply normalization at creation and repository read boundaries so application consumers receive one invariant representation.",
+      "Preserve unrelated fields during partial logical updates.",
+      "Treat in-memory storage as process-lifetime persistence; do not imply restart durability or database migration.",
+      "Validate untrusted transport values at the runtime adapter boundary; TypeScript types alone are insufficient."
+    ],
+    "contracts": [
+      {
+        "name": "Canonical Closed-Value Contract",
+        "kind": "module",
+        "description": "The effective domain field is one of a fixed set of values; absence maps to one canonical default and is not a separate domain state."
+      },
+      {
+        "name": "Legacy Input Compatibility Contract",
+        "kind": "module",
+        "description": "Creation input may omit the new field during the compatibility window, while newly created domain objects always store its effective value."
+      },
+      {
+        "name": "Repository Materialization Contract",
+        "kind": "storage",
+        "description": "Stored legacy records may omit the field, but repository read methods always return fully materialized domain objects with the canonical default applied."
+      },
+      {
+        "name": "Partial Update Preservation Contract",
+        "kind": "module",
+        "description": "Operations changing one attribute preserve identifiers and all other effective domain fields, including values normalized from legacy records."
+      }
+    ],
+    "reusableAssets": [
+      {
+        "path": "backend/domain/todo.ts",
+        "kind": "source",
+        "purpose": "Shows the canonical readonly value set, derived union type, required domain field, and pure default normalizer."
+      },
+      {
+        "path": "backend/infrastructure/outgoing.ts",
+        "kind": "source",
+        "purpose": "Shows separation between a legacy-tolerant stored type and the required domain type, with normalization on repository reads."
+      },
+      {
+        "path": "backend/application/create-todo.ts",
+        "kind": "source",
+        "purpose": "Shows expand-first command compatibility and normalization before persistence."
+      },
+      {
+        "path": "backend/application/mark-todo-status.ts",
+        "kind": "source",
+        "purpose": "Shows a focused update that preserves the materialized object's remaining fields."
+      },
+      {
+        "path": "backend/domain/todo.test.ts",
+        "kind": "test",
+        "purpose": "Verifies every canonical value and the omitted-field default."
+      },
+      {
+        "path": "backend/infrastructure/outgoing.test.ts",
+        "kind": "test",
+        "purpose": "Verifies value preservation and materialization of legacy stored records."
+      },
+      {
+        "path": "backend/application/create-todo.test.ts",
+        "kind": "test",
+        "purpose": "Verifies explicit values and backward-compatible creation defaults."
+      },
+      {
+        "path": "backend/application/get-todo.test.ts",
+        "kind": "test",
+        "purpose": "Verifies normalized single-record reads."
+      },
+      {
+        "path": "backend/application/get-all-todos.test.ts",
+        "kind": "test",
+        "purpose": "Verifies normalized collection reads."
+      },
+      {
+        "path": "backend/application/mark-todo-status.test.ts",
+        "kind": "test",
+        "purpose": "Verifies unrelated updates preserve explicit and normalized values."
+      }
+    ],
+    "implementationGuide": [
+      "Define the allowed values as a readonly tuple and derive the union type from it to keep runtime fixtures and compile-time types aligned.",
+      "Add one pure normalizer that accepts the canonical type or absence and returns the required effective type.",
+      "Make the field required on the domain entity but optional on compatibility-facing command and stored-record representations.",
+      "Normalize before saving new entities and whenever repository reads materialize stored records.",
+      "Return copies or newly materialized objects so normalization does not accidentally mutate legacy storage during reads.",
+      "Implement focused updates from the materialized existing entity so unrelated fields survive unchanged.",
+      "Test every canonical value, omitted legacy commands, omitted stored fields, individual and collection reads, and preservation through updates.",
+      "Run the complete affected typecheck and automated test suite; the validated implementation passed backend TypeScript checking and 50 Vitest tests across 9 files."
+    ],
+    "validation": {
+      "sourceRequirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+      "sourceProjectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+      "sourceStoryId": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+      "sourceCommit": "28e0de8b1632c004587533c189f3bca6eac354ee",
+      "qaLayers": [
+        "typecheck",
+        "unit",
+        "security"
+      ],
+      "regressionProtected": true,
+      "validatedAt": "2026-08-30T22:34:48.833Z"
+    },
+    "usageCount": 0,
+    "lastUsedAt": null,
+    "createdAt": "2026-08-30T22:34:48.833Z",
+    "updatedAt": "2026-08-30T22:34:48.833Z"
+  },
+  {
+    "id": "a18d7438-565a-4696-8eff-42e99790018a",
+    "key": "canonical-finite-number-result-formatting",
+    "name": "Canonical Finite Number Result Formatting",
+    "status": "validated",
+    "category": "data-formatting",
+    "description": "Pure JavaScript module that converts finite numeric results into a deterministic, editable canonical string: integers omit decimals, non-integers are rounded to at most 10 decimal places, trailing zeros are removed, the decimal separator is a point, and signed or precision-rounded zero is normalized to `0`.",
+    "aliases": [
+      "result formatter",
+      "canonical number formatter",
+      "numeric result formatting",
+      "decimal precision formatter",
+      "display and reuse number formatting",
+      "trailing-zero removal",
+      "finite number serialization"
+    ],
+    "technologies": [
+      "JavaScript ES modules",
+      "Native JavaScript Number and String APIs",
+      "Node.js test runner",
+      "npm"
+    ],
+    "prerequisites": [
+      "A JavaScript ES module runtime",
+      "Finite JavaScript number values supplied by the caller",
+      "Node.js 20 or later and npm for executing the validated tests"
+    ],
+    "constitutionConstraints": [
+      "Functional changes must include or update relevant automated tests, and those tests must pass before delivery.",
+      "Real credentials, tokens, passwords, private keys, and other secrets must never be committed."
+    ],
+    "architectureConstraints": [
+      "The formatter must remain a pure module without DOM, controller, network, persistence, or mathematical-operation dependencies.",
+      "The public function accepts only finite values whose JavaScript type is `number`; invalid types, NaN, and infinities are rejected explicitly.",
+      "Canonical output uses a point as the decimal separator and is suitable for both display and reuse as editable numeric input.",
+      "Integer output has no decimal part; non-integer output has at most 10 decimal places with rounding and trailing-zero removal.",
+      "Negative zero and values whose magnitude rounds below the supported precision are represented as `0`.",
+      "Changes to maximum precision, decimal separator, invalid-input behavior, or zero normalization require compatibility analysis.",
+      "Tests must remain deterministic, local, and independent of external services or shared state."
+    ],
+    "contracts": [
+      {
+        "name": "Canonical Result Formatting Contract",
+        "kind": "module",
+        "description": "`formatResult(value)` accepts a finite JavaScript number and returns a canonical decimal string with at most 10 fractional digits, rounding when necessary, removing unnecessary trailing zeros, and omitting the decimal part for integers."
+      },
+      {
+        "name": "Invalid Numeric Input Contract",
+        "kind": "module",
+        "description": "Values that are not JavaScript numbers or are NaN, positive infinity, or negative infinity cause an explicit TypeError rather than producing misleading output."
+      },
+      {
+        "name": "Display and Editable-Reuse Contract",
+        "kind": "runtime",
+        "description": "The returned point-decimal string is stable for presentation and can be placed back into an editable numeric field without a separate representation conversion."
+      },
+      {
+        "name": "Pure Formatting Boundary Contract",
+        "kind": "security",
+        "description": "The module uses only native numeric and string operations and has no access to the DOM, application controller, calculation rules, network, browser persistence, credentials, or external services."
+      }
+    ],
+    "reusableAssets": [
+      {
+        "path": "src/formatting/resultFormatter.js",
+        "kind": "source",
+        "purpose": "Implements the independently importable `formatResult` pure function and its canonical precision and zero-normalization policy."
+      },
+      {
+        "path": "tests/result-formatter.test.js",
+        "kind": "test",
+        "purpose": "Validates integers, canonical decimals, negatives, one-third rounding, ten-place precision, rounding carry, trailing-zero removal, signed zero, sub-precision values, and explicit rejection of invalid inputs."
+      },
+      {
+        "path": "README.md",
+        "kind": "documentation",
+        "purpose": "Documents the formatter within the module organization and the commands used to test and build the application."
+      },
+      {
+        "path": "package.json",
+        "kind": "config",
+        "purpose": "Provides the documented npm test command used to execute the validated formatter tests as part of the complete suite."
+      }
+    ],
+    "implementationGuide": [
+      "Copy the formatter module and its focused test file into an ES-module JavaScript project.",
+      "Keep the maximum decimal-place policy centralized in the formatter rather than duplicating rounding in callers.",
+      "Validate both type and finiteness before formatting so unsupported inputs fail explicitly.",
+      "Handle exact zero, signed zero, integers, bounded fixed-decimal conversion, trailing-zero removal, and rounded negative zero in that order.",
+      "Use the returned canonical string consistently wherever the same value must be displayed and later reused as numeric input.",
+      "Adapt the precision constant only when the consuming product defines a different compatibility contract, then update boundary and rounding-carry tests.",
+      "Run the focused Node.js tests and the complete project suite, build, and architectural-boundary checks after adaptation."
+    ],
+    "validation": {
+      "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
+      "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
+      "sourceStoryId": "32be5e29-4e15-4d4f-9c28-83f0e55c036f",
+      "sourceCommit": "f6fca1f98d08626b0bd6b1bf830678082b845d5a",
+      "qaLayers": [
+        "unit",
+        "build",
+        "security"
+      ],
+      "regressionProtected": true,
+      "validatedAt": "2026-08-24T18:33:43.425Z"
+    },
+    "usageCount": 2,
+    "lastUsedAt": "2026-08-24T19:58:41.532Z",
+    "createdAt": "2026-08-24T18:33:43.425Z",
+    "updatedAt": "2026-08-24T20:02:19.945Z"
+  },
+  {
+    "id": "0dec9489-ed1d-4ba3-a7cb-22fac6bd0bd9",
+    "key": "secret-safe-typed-authentication-configuration",
+    "name": "Secret-Safe Typed Authentication Configuration",
+    "status": "validated",
+    "category": "security-configuration",
+    "description": "Typed and validated Spring Boot configuration boundary for externally supplied signing material, access and refresh token lifetimes, and bootstrap-user credentials, including cross-field lifetime validation and tests that prevent secret disclosure in startup errors.",
+    "aliases": [
+      "typed JWT configuration",
+      "externalized authentication secrets",
+      "token TTL validation",
+      "secret-safe configuration binding",
+      "Spring ConfigurationProperties security"
+    ],
+    "technologies": [
+      "Java 21",
+      "Spring Boot ConfigurationProperties",
+      "Jakarta Bean Validation",
+      "Spring Boot Binder",
+      "JUnit 5",
+      "AssertJ"
+    ],
+    "prerequisites": [
+      "A Spring Boot application with configuration-properties scanning enabled",
+      "Jakarta Validation support",
+      "An external secret/configuration injection mechanism"
+    ],
+    "constitutionConstraints": [
+      "Signing keys, passwords, credentials, and tokens must never be committed or given production defaults.",
+      "Validation failures and logs must not expose secret values.",
+      "Security-sensitive configuration must fail closed when absent or invalid."
+    ],
+    "architectureConstraints": [
+      "Authentication configuration must be represented by an immutable typed boundary instead of ad hoc environment access throughout the application.",
+      "Signing key, initial-user credentials, and token lifetimes must be externally supplied.",
+      "Access and refresh lifetimes must be positive, and refresh lifetime must be strictly greater than access lifetime.",
+      "Validation error messages must describe the violated invariant without interpolating secret values.",
+      "Tests may use clearly identified non-production placeholders only."
+    ],
+    "contracts": [
+      {
+        "name": "Authentication Configuration Binding Contract",
+        "kind": "module",
+        "description": "The app.authentication configuration prefix binds signing material, token lifetimes, and initial-user credentials into one validated immutable configuration object."
+      },
+      {
+        "name": "Token Lifetime Invariant Contract",
+        "kind": "security",
+        "description": "Startup rejects non-positive token lifetimes and rejects a refresh-token lifetime less than or equal to the access-token lifetime."
+      },
+      {
+        "name": "External Secret Contract",
+        "kind": "security",
+        "description": "Signing material and bootstrap credentials have no source-controlled defaults and must be supplied by the runtime environment."
+      },
+      {
+        "name": "Secret-Safe Failure Contract",
+        "kind": "security",
+        "description": "Configuration binding failures identify invalid constraints without including signing keys, passwords, or other supplied secret values."
+      }
+    ],
+    "reusableAssets": [
+      {
+        "path": "src/main/java/br/com/estoque/runtime/config/AuthenticationProperties.java",
+        "kind": "source",
+        "purpose": "Implements immutable nested authentication configuration and positive/cross-field token lifetime validation."
+      },
+      {
+        "path": "src/main/resources/application.yml",
+        "kind": "config",
+        "purpose": "Maps authentication secrets, token TTLs, bootstrap credentials, and datasource credentials exclusively from external environment variables."
+      },
+      {
+        "path": "src/test/java/br/com/estoque/runtime/config/AuthenticationPropertiesTest.java",
+        "kind": "test",
+        "purpose": "Demonstrates direct Binder validation of a cross-field TTL violation and asserts that the supplied signing secret is absent from all error messages."
+      },
+      {
+        "path": "README.md",
+        "kind": "documentation",
+        "purpose": "Documents required external settings with placeholders and explains the token lifetime invariant."
+      }
+    ],
+    "implementationGuide": [
+      "Group related security configuration under one dedicated prefix and bind it to an immutable ConfigurationProperties type.",
+      "Apply not-null and not-blank validation to required values and nested validation to configuration groups.",
+      "Express cross-field rules at the owning aggregate level, including positive durations and refresh lifetime greater than access lifetime.",
+      "Reference environment variables without fallback secret values in application configuration.",
+      "Keep validation messages invariant-focused and never concatenate rejected values.",
+      "Test binding directly with a local validation handler, intentionally violate each invariant, and inspect both wrapper and root-cause messages for secret leakage.",
+      "Document required variables using placeholders and ensure repository scanning excludes no production configuration paths."
+    ],
+    "validation": {
+      "sourceRequirementId": "9c140dbd-328c-48c9-864f-b1de9abfeeb2",
+      "sourceProjectId": null,
+      "sourceStoryId": "3be11fb9-aa14-4b51-8064-6c984f51c030",
+      "sourceCommit": "c7b98887d188e644cb779fef55ef35f72e0c06f1",
+      "qaLayers": [
+        "unit",
+        "integration",
+        "security"
+      ],
+      "regressionProtected": true,
+      "validatedAt": "2026-08-25T14:04:40.711Z"
+    },
+    "usageCount": 0,
+    "lastUsedAt": null,
+    "createdAt": "2026-08-25T14:04:40.711Z",
+    "updatedAt": "2026-08-25T14:04:40.711Z"
   }
 ]
