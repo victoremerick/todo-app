@@ -3,9 +3,11 @@ import { http, HttpResponse } from "msw";
 import { faker } from "@faker-js/faker";
 import { Priority, TodoTO } from "../lib/api";
 
-let todos: Array<TodoTO> = [];
+type StoredTodo = Omit<TodoTO, "priority"> & { priority?: Priority };
 
-export function resetTodos(initialTodos: Array<TodoTO> = []) {
+let todos: Array<StoredTodo> = [];
+
+export function resetTodos(initialTodos: Array<StoredTodo> = []) {
     todos = initialTodos.map((todo) => ({ ...todo }));
 }
 

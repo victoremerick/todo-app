@@ -869,5 +869,386 @@
       "commit": "3bc30f319b576072e3e7139252ee3ede5a7c2e12"
     },
     "commit": "3bc30f319b576072e3e7139252ee3ede5a7c2e12"
+  },
+  {
+    "id": "4d5aa218-79dc-4836-b167-001de771f2bc",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
+    "seq": 4,
+    "title": "Exibir e filtrar tarefas por prioridade",
+    "description": "Exibir a prioridade como texto em cada TodoItem e adicionar à lista os filtros locais Todas, Baixa, Média e Alta. Derivar visibleTodos sem mutar os dados do TanStack Query, manter Todas como estado inicial e preservar a contagem global e as ações existentes sob qualquer filtro.",
+    "status": "done",
+    "dependsOn": [
+      "a87a801e-acf1-4c3a-b17d-8b4aa7004ced"
+    ],
+    "acceptanceCriteria": [
+      "Cada tarefa mostra Baixa, Média ou Alta em texto legível, sem depender exclusivamente de cor.",
+      "O controle de filtro oferece Todas, Baixa, Média e Alta; Todas inicia ativa e seu estado ativo é indicado visual e programaticamente.",
+      "Cada filtro mostra somente tarefas com a prioridade efetiva correspondente; tarefas legadas aparecem em Média.",
+      "A filtragem não muta a coleção consultada nem cria, conclui ou exclui tarefas.",
+      "A contagem do rodapé mantém a semântica global sobre a coleção completa, independentemente do filtro ativo.",
+      "Concluir preserva a prioridade e excluir remove a tarefa mesmo com filtro ativo.",
+      "Testes de componente e integração cobrem todos os filtros, acessibilidade, dados legados, ausência de mutação, contagem e ações sob filtro, e são executados com sucesso."
+    ],
+    "priority": 4,
+    "iteration": 1,
+    "canRunInParallel": false,
+    "executionGroup": "frontend-list",
+    "createdBy": "planner",
+    "createdAt": "2026-08-30T13:51:54.008Z",
+    "updatedAt": "2026-08-31T03:27:25.431Z",
+    "error": null,
+    "qaAttempts": 1,
+    "reusedCapabilityIds": [
+      "69c4ffa4-a1e4-4f00-8266-bcfe377e2841"
+    ],
+    "latestQaPlan": {
+      "profile": {
+        "kind": "frontend",
+        "language": "TypeScript",
+        "frameworks": [
+          "React",
+          "TanStack Query",
+          "Vitest",
+          "Testing Library",
+          "MSW",
+          "Vite"
+        ],
+        "packageManager": "npm"
+      },
+      "checks": [
+        {
+          "id": "frontend-typecheck",
+          "layer": "typecheck",
+          "required": true,
+          "command": "npx tsc -p frontend/tsconfig.json --noEmit",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "source": "existing",
+          "reason": "Validates priority-filter state, effective TodoTO contracts, component integration, and immutable fixtures across the changed TypeScript graph.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "priority-filter-component-flow",
+          "layer": "integration",
+          "required": true,
+          "command": "npm run test -w frontend -- run src/components/todo-list/todo-list.test.tsx src/lib/api.test.ts src/components/footer/count.test.ts src/components/add-todo/validate.test.ts",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "source": "existing",
+          "reason": "Covers readable priority labels, initial and programmatic filter state, every priority filter, legacy medium materialization, source immutability, global counts, completion priority preservation, deletion while filtered, and strengthened affected unit behavior using Testing Library and MSW.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "changed-frontend-lint",
+          "layer": "lint",
+          "required": true,
+          "command": "npx eslint frontend/src/components/todo-list/index.tsx frontend/src/components/todo-list/todo-list.test.tsx frontend/src/components/todo-item/index.tsx frontend/src/test-lib/test-server.ts frontend/src/components/add-todo/validate.test.ts frontend/src/components/footer/count.test.ts",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "source": "generated",
+          "reason": "Applies the repository's ESLint configuration to every changed TypeScript and TSX product or test file while avoiding unrelated repository findings.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "frontend-production-build",
+          "layer": "build",
+          "required": true,
+          "command": "npm run build -w frontend",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "source": "existing",
+          "reason": "Confirms that the changed React components, CSS modules, TypeScript graph, and Vite production bundle compile successfully.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "changed-files-secret-scan",
+          "layer": "security",
+          "required": true,
+          "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg \"^\\\\+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg \"${secret_pattern}\"; then exit 1; fi",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 30000,
+          "source": "generated",
+          "reason": "Enforces the mandatory no-secrets-in-git rule across added tracked lines and untracked product files without external services or credentials.",
+          "runtimeRequired": false
+        }
+      ],
+      "provisioning": [],
+      "rationale": "This frontend Story changes visible filtering and accessible active-state behavior, but the previously provisioned Playwright check cannot start because required Chromium system libraries are unavailable and the read-only system package area prevents installing them. Repeating that check or provisioning is not executable in this environment. The smallest sufficient revised plan therefore relies on the focused Testing Library/MSW integration suite, which directly exercises all four filters, accessible aria-pressed state, legacy normalization, immutability, global counting, completion, and deletion. Typechecking, targeted linting, production build validation, and the constitutional secret scan complete the plan. Separate API, backend, smoke, and unit-only layers are omitted because the REST contract is unchanged, the affected unit checks are included in the focused test command, and the integration suite plus build cover the runnable frontend behavior available in this environment."
+    },
+    "latestQaResults": [
+      {
+        "id": "frontend-typecheck",
+        "layer": "typecheck",
+        "status": "passed",
+        "command": "npx tsc -p frontend/tsconfig.json --noEmit",
+        "summary": "Frontend TypeScript validation passed without diagnostics.",
+        "evidence": [
+          "Exit code 0."
+        ]
+      },
+      {
+        "id": "priority-filter-component-flow",
+        "layer": "integration",
+        "status": "passed",
+        "command": "npm run test -w frontend -- run src/components/todo-list/todo-list.test.tsx src/lib/api.test.ts src/components/footer/count.test.ts src/components/add-todo/validate.test.ts",
+        "summary": "Priority display, filtering, accessibility, legacy normalization, immutability, global counts, completion, deletion, and affected validation behavior passed.",
+        "evidence": [
+          "Exit code 0.",
+          "4 test files passed.",
+          "16 tests passed."
+        ]
+      },
+      {
+        "id": "changed-frontend-lint",
+        "layer": "lint",
+        "status": "passed",
+        "command": "npx eslint frontend/src/components/todo-list/index.tsx frontend/src/components/todo-list/todo-list.test.tsx frontend/src/components/todo-item/index.tsx frontend/src/test-lib/test-server.ts frontend/src/components/add-todo/validate.test.ts frontend/src/components/footer/count.test.ts",
+        "summary": "All selected changed frontend files passed ESLint.",
+        "evidence": [
+          "Exit code 0.",
+          "No findings were printed."
+        ]
+      },
+      {
+        "id": "frontend-production-build",
+        "layer": "build",
+        "status": "passed",
+        "command": "npm run build -w frontend",
+        "summary": "The Vite production bundle compiled successfully.",
+        "evidence": [
+          "Exit code 0.",
+          "99 modules transformed.",
+          "Generated QA build artifacts were cleaned up afterward."
+        ]
+      },
+      {
+        "id": "changed-files-secret-scan",
+        "layer": "security",
+        "status": "passed",
+        "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg \"^\\\\+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg \"${secret_pattern}\"; then exit 1; fi",
+        "summary": "No recognized secret patterns were found in added tracked lines or untracked product files.",
+        "evidence": [
+          "Exit code 0.",
+          "No matches were printed.",
+          "The mandatory no-secrets-in-git rule passed."
+        ]
+      }
+    ],
+    "qaFailures": 1,
+    "latestRegressionPlan": {
+      "strategy": "Run two stable, non-interactive Vitest commands: the complete backend suite protects the canonical priority domain, in-memory persistence, REST compatibility, and full HTTP lifecycle delivered by Stories 1 and 2; one focused frontend command protects Story 3’s client normalization and priority-selection creation flow. This deduplicates overlapping backend checks and excludes static gates that do not independently prove historical behavior.",
+      "protectedStories": [
+        {
+          "storyId": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+          "seq": 1,
+          "title": "Adicionar prioridade ao domínio e à persistência em memória",
+          "commit": "28e0de8b1632c004587533c189f3bca6eac354ee",
+          "acceptanceCriteria": [
+            "Todo materializado pelo backend possui prioridade efetiva `low`, `medium` ou `high`.",
+            "CreateTodo persiste cada um dos três valores e usa `medium` quando a prioridade é omitida por um cliente legado.",
+            "GetTodo e GetAllTodos retornam `medium` para registros legados sem prioridade.",
+            "MarkTodoStatus altera somente `done` e preserva id, descrição e prioridade, inclusive para registros legados normalizados.",
+            "Testes automatizados de domínio, casos de uso e repositório em memória cobrem os três valores, o default legado e a preservação durante conclusão.",
+            "Os testes backend afetados são executados com sucesso e nenhum segredo ou serviço externo é introduzido."
+          ]
+        },
+        {
+          "storyId": "02981016-0d0b-4312-94ca-deaefa07738c",
+          "seq": 2,
+          "title": "Expandir o contrato REST de tarefas com prioridade compatível",
+          "commit": "44853290d38f8dc38d1d785e22b8f4ddae2ba010",
+          "acceptanceCriteria": [
+            "POST /api/todos aceita `low`, `medium` e `high`, persiste o valor e o devolve na resposta.",
+            "POST legado contendo somente description continua válido e cria a tarefa com prioridade `medium`.",
+            "Valor explícito fora do enum é rejeitado com HTTP 400 sem persistir uma tarefa.",
+            "Respostas de POST, GET /api/todos e GET /api/todos/:id incluem prioridade efetiva.",
+            "O fluxo backend cria e consulta novamente tarefas nas três prioridades, preserva prioridade após conclusão e continua permitindo exclusão.",
+            "Testes de contrato, integração e E2E do backend são atualizados e executados com sucesso."
+          ]
+        },
+        {
+          "storyId": "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
+          "seq": 3,
+          "title": "Permitir selecionar prioridade ao criar tarefas",
+          "commit": "3bc30f319b576072e3e7139252ee3ede5a7c2e12",
+          "acceptanceCriteria": [
+            "O cliente frontend expõe TodoTO com prioridade efetiva e normaliza respostas legadas sem o campo para `medium`.",
+            "O formulário apresenta exatamente as opções Baixa, Média e Alta com nomes acessíveis.",
+            "Média está selecionada inicialmente e o usuário pode escolher qualquer prioridade antes de enviar.",
+            "O POST de criação contém o valor canônico correspondente à seleção do usuário.",
+            "Após criação bem-sucedida, a tarefa é consultável com a prioridade escolhida e o formulário retorna ao estado esperado, incluindo prioridade Média.",
+            "Validações existentes de descrição permanecem funcionais.",
+            "Testes de componente e cliente cobrem as três opções, seleção inicial, payload, fallback legado e reset, e são executados com sucesso."
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "id": "backend-priority-regression",
+          "layer": "integration",
+          "required": true,
+          "command": "npm run test -w backend -- run",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "sourceStoryIds": [
+            "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+            "02981016-0d0b-4312-94ca-deaefa07738c"
+          ],
+          "reason": "The previously successful complete backend suite is one stable command covering canonical priorities, legacy medium normalization, persistence and reads, status preservation, REST enum validation and serialization, invalid-input non-persistence, and completion/deletion through the real Fastify flow."
+        },
+        {
+          "id": "frontend-priority-creation-regression",
+          "layer": "integration",
+          "required": true,
+          "command": "npm run test -w frontend -- run src/lib/api.test.ts src/components/add-todo/add-todo.test.tsx",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "sourceStoryIds": [
+            "a87a801e-acf1-4c3a-b17d-8b4aa7004ced"
+          ],
+          "reason": "Combines Story 3’s previously successful client and component suites to protect legacy-response normalization, rejection of invalid explicit priorities, the accessible three-option selector, initial Medium state, canonical POST payloads, refetch, reset, failed-submit preservation, and description validation."
+        }
+      ],
+      "omittedStoryIds": [],
+      "rationale": "All three prior DONE Stories deliver meaningful domain or user behavior and are protected. The backend’s complete deterministic suite subsumes separate domain, repository, REST-contract, and backend E2E commands, while the two focused frontend files form one command for the creation workflow and compatibility boundary. Typecheck, lint, build, and secret scanning are omitted from this historical regression suite because they do not independently prove these delivered behaviors; the current Story’s QA plan already supplies its required static, build, and constitutional security gates."
+    },
+    "latestRegressionResults": [
+      {
+        "id": "backend-priority-regression",
+        "layer": "integration",
+        "status": "passed",
+        "command": "npm run test -w backend -- run",
+        "sourceStoryIds": [
+          "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+          "02981016-0d0b-4312-94ca-deaefa07738c"
+        ],
+        "summary": "Complete backend priority regression suite passed.",
+        "evidence": [
+          "Command exited with code 0.",
+          "9 test files passed.",
+          "51 tests passed.",
+          "Domain, application, persistence, REST integration, and backend E2E tests all passed."
+        ]
+      },
+      {
+        "id": "frontend-priority-creation-regression",
+        "layer": "integration",
+        "status": "passed",
+        "command": "npm run test -w frontend -- run src/lib/api.test.ts src/components/add-todo/add-todo.test.tsx",
+        "sourceStoryIds": [
+          "a87a801e-acf1-4c3a-b17d-8b4aa7004ced"
+        ],
+        "summary": "Focused frontend client and priority-creation component regression suites passed.",
+        "evidence": [
+          "Command exited with code 0.",
+          "2 test files passed.",
+          "11 tests passed.",
+          "src/lib/api.test.ts passed 4 tests.",
+          "src/components/add-todo/add-todo.test.tsx passed 7 tests."
+        ]
+      }
+    ],
+    "latestDoD": {
+      "version": 1,
+      "satisfied": true,
+      "evaluatedAt": "2026-08-31T03:27:25.430Z",
+      "gates": [
+        {
+          "key": "story_review",
+          "label": "Story Review",
+          "required": true,
+          "status": "passed",
+          "reason": "Story was approved before implementation.",
+          "evidence": [
+            "status=approved"
+          ]
+        },
+        {
+          "key": "developer",
+          "label": "Developer",
+          "required": true,
+          "status": "passed",
+          "reason": "Developer produced an implementation.",
+          "evidence": [
+            "status=implemented",
+            "developer-test: npm ci — passed",
+            "developer-test: npx tsc -p frontend/tsconfig.json --noEmit — passed",
+            "developer-test: npm run test -w frontend -- run src/components/todo-list/todo-list.test.tsx src/lib/api.test.ts — passed (10 tests)",
+            "developer-test: npx eslint frontend/src/components/todo-list/index.tsx frontend/src/components/todo-list/todo-list.test.tsx frontend/src/components/todo-item/index.tsx frontend/src/test-lib/test-server.ts frontend/src/components/add-todo/validate.test.ts frontend/src/components/footer/count.test.ts — passed",
+            "developer-test: npm run build -w frontend — passed",
+            "developer-test: npm run check -w frontend — passed with one existing React Refresh warning",
+            "developer-test: npm run test -w frontend -- run — passed (7 files, 25 tests)",
+            "developer-test: Changed/untracked product-file secret scan — passed",
+            "developer-test: git diff --check -- . ':(exclude).factory/**' — passed"
+          ]
+        },
+        {
+          "key": "code_review",
+          "label": "Code Review",
+          "required": true,
+          "status": "passed",
+          "reason": "Code Review approved the implementation.",
+          "evidence": [
+            "status=approved"
+          ]
+        },
+        {
+          "key": "tests",
+          "label": "Tests / checks",
+          "required": true,
+          "status": "passed",
+          "reason": "All required non-build QA checks passed.",
+          "evidence": [
+            "typecheck:frontend-typecheck=passed",
+            "integration:priority-filter-component-flow=passed",
+            "lint:changed-frontend-lint=passed",
+            "security:changed-files-secret-scan=passed"
+          ]
+        },
+        {
+          "key": "build",
+          "label": "Build",
+          "required": true,
+          "status": "passed",
+          "reason": "All required build checks passed.",
+          "evidence": [
+            "frontend-production-build=passed"
+          ]
+        },
+        {
+          "key": "qa",
+          "label": "QA",
+          "required": true,
+          "status": "passed",
+          "reason": "Layered QA passed.",
+          "evidence": [
+            "status=passed"
+          ]
+        },
+        {
+          "key": "regression",
+          "label": "Regression",
+          "required": true,
+          "status": "passed",
+          "reason": "Previously delivered behavior passed the selected regression baseline after integration.",
+          "evidence": [
+            "protectedStories=#1,#2,#3"
+          ]
+        },
+        {
+          "key": "commit",
+          "label": "Commit",
+          "required": true,
+          "status": "passed",
+          "reason": "Git commit exists and is the current delivered HEAD.",
+          "evidence": [
+            "7e80423554bc84fb4f4708aa7c303f4c8de1b576"
+          ]
+        }
+      ],
+      "commit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576"
+    },
+    "commit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576"
   }
 ]

@@ -1,85 +1,5 @@
 [
   {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "frontend/src/lib/api.ts",
-      "kind": "source",
-      "purpose": "Demonstrates runtime materialization of legacy single-resource and collection responses, preservation of canonical values, and rejection of malformed explicit values."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/lib/api.ts"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "frontend/src/components/add-todo/use-add-todo.ts",
-      "kind": "source",
-      "purpose": "Applies response normalization at the mutation boundary before data reaches TanStack Query consumers and invalidates the collection after success."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/use-add-todo.ts"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "frontend/src/components/add-todo/index.tsx",
-      "kind": "source",
-      "purpose": "Demonstrates an accessible native closed-value selector whose canonical default is reset only after successful mutation."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/index.tsx"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "frontend/src/components/add-todo/add-todo.test.tsx",
-      "kind": "test",
-      "purpose": "Provides MSW-backed component coverage for accessible options, default selection, all canonical payloads, success reset, failure preservation, validation, and query refresh."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/add-todo.test.tsx"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "frontend/src/test-lib/test-server.ts",
-      "kind": "test",
-      "purpose": "Supplies the reusable MSW HTTP boundary used by component integration tests."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/test-lib/test-server.ts"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "backend/domain/todo.ts",
-      "kind": "source",
-      "purpose": "Defines the canonical value set, derived union, required domain field, and default normalizer."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/domain/todo.ts"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "backend/infrastructure/incoming.ts",
-      "kind": "source",
-      "purpose": "Demonstrates server-side enum validation, legacy omission support, and effective response serialization."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.ts"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "backend/infrastructure/outgoing.ts",
-      "kind": "source",
-      "purpose": "Separates legacy-tolerant storage from required materialized domain objects."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.ts"
-  },
-  {
     "capabilityId": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
     "key": "static-client-only-web-runtime",
     "asset": {
@@ -308,6 +228,46 @@
       "purpose": "Shows guarded browser bootstrap of the controller against a stable application root."
     },
     "localPath": ".factory/capability-sources/volatile-last-success-form-controller/src/main.js"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/lib/api.ts",
+      "kind": "source",
+      "purpose": "Materializes legacy single-resource and collection responses into the effective frontend representation."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/lib/api.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/components/todo-list/index.tsx",
+      "kind": "source",
+      "purpose": "Demonstrates typed local filter state, immutable collection projection, accessible pressed-state controls, and global aggregate preservation."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-list/index.tsx"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/components/todo-item/index.tsx",
+      "kind": "source",
+      "purpose": "Maps canonical values to readable labels while retaining identity-based completion and deletion actions."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-item/index.tsx"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/test-lib/test-server.ts",
+      "kind": "test",
+      "purpose": "Provides the reusable MSW-backed HTTP boundary for collection and mutation integration tests."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/test-lib/test-server.ts"
   },
   {
     "capabilityId": "a18d7438-565a-4696-8eff-42e99790018a",
