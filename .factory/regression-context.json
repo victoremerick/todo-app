@@ -20,47 +20,45 @@
     "teamId": null,
     "createdByUserId": "7b76d331b2ef027d38b95a08a7c40fc5",
     "createdAt": "2026-08-30T13:40:10.690Z",
-    "updatedAt": "2026-08-30T22:31:04.698Z",
+    "updatedAt": "2026-08-31T01:10:05.158Z",
     "budgetUsage": {
-      "codexExecutions": 27,
+      "codexExecutions": 45,
       "estimatedCostUsd": 0,
       "pricingComplete": false,
       "exceeded": false,
       "reasons": [],
-      "checkedAt": "2026-08-30T22:31:04.698Z"
+      "checkedAt": "2026-08-31T01:10:05.158Z"
     },
     "error": null
   },
   "currentStory": {
-    "id": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+    "id": "02981016-0d0b-4312-94ca-deaefa07738c",
     "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
     "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
-    "seq": 1,
-    "title": "Adicionar prioridade ao domínio e à persistência em memória",
-    "description": "Introduzir o contrato canônico Priority (`low`, `medium`, `high`) no domínio e estender os casos de uso e o InMemoryTodoRepository. Centralizar a normalização de prioridade ausente para `medium`, persistir a prioridade selecionada e preservar esse valor ao alterar o estado de conclusão, sem adicionar banco de dados ou nova dependência.",
+    "seq": 2,
+    "title": "Expandir o contrato REST de tarefas com prioridade compatível",
+    "description": "Atualizar schemas e handlers Fastify para aceitar prioridade opcional no POST durante a janela de compatibilidade, validar valores explícitos por enum e incluir a prioridade efetiva em todas as respostas Todo. Esta Story materializa a migração aditiva do contrato HTTP definida no Architect brief.",
     "status": "ready",
-    "dependsOn": [],
-    "acceptanceCriteria": [
-      "Todo materializado pelo backend possui prioridade efetiva `low`, `medium` ou `high`.",
-      "CreateTodo persiste cada um dos três valores e usa `medium` quando a prioridade é omitida por um cliente legado.",
-      "GetTodo e GetAllTodos retornam `medium` para registros legados sem prioridade.",
-      "MarkTodoStatus altera somente `done` e preserva id, descrição e prioridade, inclusive para registros legados normalizados.",
-      "Testes automatizados de domínio, casos de uso e repositório em memória cobrem os três valores, o default legado e a preservação durante conclusão.",
-      "Os testes backend afetados são executados com sucesso e nenhum segredo ou serviço externo é introduzido."
+    "dependsOn": [
+      "d465fd2b-6dea-4a49-a723-58e6b6b4cebe"
     ],
-    "priority": 1,
+    "acceptanceCriteria": [
+      "POST /api/todos aceita `low`, `medium` e `high`, persiste o valor e o devolve na resposta.",
+      "POST legado contendo somente description continua válido e cria a tarefa com prioridade `medium`.",
+      "Valor explícito fora do enum é rejeitado com HTTP 400 sem persistir uma tarefa.",
+      "Respostas de POST, GET /api/todos e GET /api/todos/:id incluem prioridade efetiva.",
+      "O fluxo backend cria e consulta novamente tarefas nas três prioridades, preserva prioridade após conclusão e continua permitindo exclusão.",
+      "Testes de contrato, integração e E2E do backend são atualizados e executados com sucesso."
+    ],
+    "priority": 2,
     "iteration": 1,
     "canRunInParallel": false,
-    "executionGroup": "backend-domain",
+    "executionGroup": "backend-api",
     "createdBy": "planner",
     "createdAt": "2026-08-30T13:51:54.008Z",
-    "updatedAt": "2026-08-30T22:24:00.042Z",
-    "qaAttempts": 0,
-    "codeReviewRejections": 0,
-    "qaFailures": 0,
-    "regressionFailures": 0,
-    "storyReviewRejections": 0,
+    "updatedAt": "2026-08-31T01:01:41.091Z",
     "error": null,
+    "qaAttempts": 0,
     "reusedCapabilityIds": [],
     "latestQaPlan": {
       "profile": {
@@ -81,18 +79,29 @@
           "workingDirectory": "/workspace",
           "timeoutMs": 120000,
           "source": "existing",
-          "reason": "Validates the changed Priority, Todo, TodoTO, repository, use-case, and Fastify adapter types using the existing backend TypeScript gate.",
+          "reason": "Validates the changed Fastify JSON schemas, inferred request types, canonical Priority enum reuse, and handler-to-use-case contract with the existing backend TypeScript gate.",
           "runtimeRequired": false
         },
         {
-          "id": "backend-tests",
-          "layer": "unit",
+          "id": "todo-rest-contract",
+          "layer": "api",
           "required": true,
-          "command": "npm run test -w backend -- run",
+          "command": "npm run test -w backend -- run infrastructure/incoming.test.ts",
           "workingDirectory": "/workspace",
           "timeoutMs": 120000,
           "source": "existing",
-          "reason": "Runs the complete non-interactive backend Vitest suite, covering canonical priorities, legacy medium defaults, repository materialization, application reads, status preservation, and existing Fastify behavior. A separate API check is unnecessary because this Story intentionally leaves the HTTP contract unchanged.",
+          "reason": "Runs the HTTP contract/integration suite against a real local Fastify listener. It verifies all three explicit priorities, legacy omission, rejection of an invalid enum before the use case is called, and effective priority serialization from POST and both GET routes.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "backend-todo-flow-e2e",
+          "layer": "e2e",
+          "required": true,
+          "command": "npm run test -w backend -- run main/main.e2e.test.ts",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "source": "existing",
+          "reason": "Exercises the complete backend stack over HTTP with real use cases and the in-memory repository: invalid input does not persist, all priorities and the legacy medium default survive subsequent reads and completion, and deletion remains functional.",
           "runtimeRequired": false
         },
         {
@@ -103,12 +112,12 @@
           "workingDirectory": "/workspace",
           "timeoutMs": 30000,
           "source": "generated",
-          "reason": "Enforces the mandatory no-secrets-in-git constitution rule over added product lines without credentials, dependencies, or external services.",
+          "reason": "Enforces the mandatory no-secrets-in-git constitution rule over added product lines without credentials, external services, or new dependencies.",
           "runtimeRequired": false
         }
       ],
       "provisioning": [],
-      "rationale": "This is a backend-only TypeScript domain, application, and in-memory persistence change. The smallest sufficient plan is the existing backend typecheck and complete deterministic Vitest suite, plus a local changed-line secret scan required by the Constitution. The backend has no build script. Browser E2E, frontend checks, and smoke testing are unrelated to this Story. Separate API validation is omitted because the reviewed implementation deliberately preserves the current REST representation for a later Story. No catalog capability fits this scope or warrants additional tooling."
+      "rationale": "This Story changes only the TypeScript Fastify REST boundary and its backend HTTP flow. The smallest sufficient plan is the existing backend typecheck, the focused REST contract/integration suite, the focused full-stack backend E2E suite explicitly required by the acceptance criteria, and the mandatory local secret scan. The tests start isolated Fastify listeners themselves and require no external runtime. A separate unit layer would duplicate domain and application behavior already delivered by the prerequisite Story; the E2E flow covers their relevant integration here. There is no backend build or lint script, browser UI is out of scope, and a separate smoke check would duplicate the two real-listener HTTP suites. No temporary provisioning or catalog capability is needed."
     },
     "latestQaResults": [
       {
@@ -116,23 +125,40 @@
         "layer": "typecheck",
         "status": "passed",
         "command": "npm run check -w backend",
-        "summary": "Backend TypeScript validation passed without diagnostics.",
+        "summary": "Backend TypeScript validation completed without diagnostics.",
         "evidence": [
           "Exit code 0.",
-          "The `tsc` check covered the changed domain, application, repository, and Fastify adapter types."
+          "Fastify schemas infer the optional request priority from the canonical domain enum.",
+          "The handler-to-use-case and effective Todo response contracts compile successfully."
         ]
       },
       {
-        "id": "backend-tests",
-        "layer": "unit",
+        "id": "todo-rest-contract",
+        "layer": "api",
         "status": "passed",
-        "command": "npm run test -w backend -- run",
-        "summary": "The complete backend Vitest suite passed and exercises the Story's acceptance criteria.",
+        "command": "npm run test -w backend -- run infrastructure/incoming.test.ts",
+        "summary": "The focused REST contract suite passed against a real local Fastify listener.",
         "evidence": [
           "Exit code 0.",
-          "9 test files passed; 50 tests passed.",
-          "Coverage includes all three canonical priorities, omitted-priority defaulting to medium, legacy record materialization, application reads, and priority preservation during status changes.",
-          "Existing Fastify adapter and main end-to-end backend tests also passed."
+          "1 test file passed; 13 tests passed.",
+          "POST accepts low, medium, and high and forwards each value.",
+          "Legacy omission remains valid and returns effective medium priority.",
+          "Unknown priority returns HTTP 400 before createTodo is invoked.",
+          "POST, collection GET, and individual GET serialize effective priority."
+        ]
+      },
+      {
+        "id": "backend-todo-flow-e2e",
+        "layer": "e2e",
+        "status": "passed",
+        "command": "npm run test -w backend -- run main/main.e2e.test.ts",
+        "summary": "The complete backend HTTP flow passed with real use cases and in-memory persistence.",
+        "evidence": [
+          "Exit code 0.",
+          "1 test file passed; 1 comprehensive E2E test passed.",
+          "Invalid priority produced HTTP 400 and did not persist a task.",
+          "All three explicit priorities and the legacy medium default survived POST and subsequent GET requests.",
+          "Priority remained unchanged after completion, and all tasks could still be deleted."
         ]
       },
       {
@@ -144,22 +170,67 @@
         "evidence": [
           "Exit code 0.",
           "The scan produced no matches.",
-          "Manual inspection of the untracked domain test also found no secrets."
+          "No new product dependencies or external services were introduced."
         ]
       }
     ],
     "latestRegressionPlan": {
-      "strategy": "No regression checks are selected because the authoritative regression context contains no previous DONE Stories. Validation of the current Story belongs to its QA plan, not the historical regression suite.",
-      "protectedStories": [],
-      "checks": [],
+      "strategy": "Run one focused, non-interactive Vitest regression check covering the prior Story’s domain, application, and in-memory persistence behavior. Exclude typecheck, security scanning, REST contract, and E2E checks because they are either non-behavioral regression evidence or already belong to the current Story’s QA plan.",
+      "protectedStories": [
+        {
+          "storyId": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+          "seq": 1,
+          "title": "Adicionar prioridade ao domínio e à persistência em memória",
+          "commit": "28e0de8b1632c004587533c189f3bca6eac354ee",
+          "acceptanceCriteria": [
+            "Todo materializado pelo backend possui prioridade efetiva `low`, `medium` ou `high`.",
+            "CreateTodo persiste cada um dos três valores e usa `medium` quando a prioridade é omitida por um cliente legado.",
+            "GetTodo e GetAllTodos retornam `medium` para registros legados sem prioridade.",
+            "MarkTodoStatus altera somente `done` e preserva id, descrição e prioridade, inclusive para registros legados normalizados.",
+            "Testes automatizados de domínio, casos de uso e repositório em memória cobrem os três valores, o default legado e a preservação durante conclusão.",
+            "Os testes backend afetados são executados com sucesso e nenhum segredo ou serviço externo é introduzido."
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "id": "priority-domain-persistence-regression",
+          "layer": "unit",
+          "required": true,
+          "command": "npm run test -w backend -- run domain/todo.test.ts application/create-todo.test.ts application/get-todo.test.ts application/get-all-todos.test.ts application/mark-todo-status.test.ts infrastructure/outgoing.test.ts",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "sourceStoryIds": [
+            "d465fd2b-6dea-4a49-a723-58e6b6b4cebe"
+          ],
+          "reason": "Protects the canonical priority values, omitted-priority default, persistence of all priorities, normalization when reading legacy stored records, application query mapping, and preservation of identity, description, and priority during status changes. This focused subset avoids rerunning the prior Story’s entire backend suite and avoids duplicating the current Story’s REST and E2E checks."
+        }
+      ],
       "omittedStoryIds": [],
-      "rationale": "No historical regression baseline exists: completedStories is empty. Therefore, there is no previously delivered Story behavior to protect or omit, and rerunning the current Story's QA checks would not constitute historical regression coverage."
+      "rationale": "There is one prior DONE Story and it has meaningful domain behavior, so it is fully protected. A single focused unit command is sufficient because these tests directly exercise every historical compatibility property that the current REST changes could regress, including the important stored-record legacy path that the current HTTP E2E flow does not independently construct. The prior typecheck is omitted because compilation alone is not behavioral regression evidence. Its changed-line secret scan is not repeated here because it does not protect historical product behavior and the current QA plan already enforces the binding no-secrets rule. Current REST contract and backend E2E checks remain part of the current Story’s QA plan and need not be duplicated as historical regression checks."
     },
-    "latestRegressionResults": [],
+    "latestRegressionResults": [
+      {
+        "id": "priority-domain-persistence-regression",
+        "layer": "unit",
+        "status": "passed",
+        "command": "npm run test -w backend -- run domain/todo.test.ts application/create-todo.test.ts application/get-todo.test.ts application/get-all-todos.test.ts application/mark-todo-status.test.ts infrastructure/outgoing.test.ts",
+        "sourceStoryIds": [
+          "d465fd2b-6dea-4a49-a723-58e6b6b4cebe"
+        ],
+        "summary": "Priority domain, application, legacy normalization, status preservation, and in-memory persistence regression tests passed.",
+        "evidence": [
+          "Command exited with code 0.",
+          "Vitest reported 6 passed test files out of 6.",
+          "Vitest reported 35 passed tests out of 35.",
+          "Completed in 6.13 seconds; no dependency provisioning was required."
+        ]
+      }
+    ],
     "latestDoD": {
       "version": 1,
       "satisfied": false,
-      "evaluatedAt": "2026-08-30T22:19:33.661Z",
+      "evaluatedAt": "2026-08-30T22:44:14.078Z",
       "gates": [
         {
           "key": "story_review",
@@ -179,12 +250,12 @@
           "reason": "Developer produced an implementation.",
           "evidence": [
             "status=implemented",
-            "developer-test: npm ci",
+            "developer-test: npm ci (passed)",
             "developer-test: npm run check -w backend (passed)",
-            "developer-test: npm run test -w backend -- run (passed: 9 files, 50 tests)",
-            "developer-test: npx prettier --check backend/domain backend/application backend/infrastructure (passed)",
+            "developer-test: npm run test -w backend -- run (passed: 9 files, 51 tests)",
+            "developer-test: npx prettier --check backend/infrastructure/incoming.ts backend/infrastructure/incoming.test.ts backend/main/main.e2e.test.ts (passed)",
             "developer-test: git diff --check (passed)",
-            "developer-test: Changed-file secret scan excluding .factory (passed)"
+            "developer-test: Changed-line secret scan excluding .factory (passed)"
           ]
         },
         {
@@ -205,7 +276,8 @@
           "reason": "All required non-build QA checks passed.",
           "evidence": [
             "typecheck:backend-typecheck=passed",
-            "unit:backend-tests=passed",
+            "api:todo-rest-contract=passed",
+            "e2e:backend-todo-flow-e2e=passed",
             "security:changed-files-secret-scan=passed"
           ]
         },
@@ -230,11 +302,11 @@
         {
           "key": "regression",
           "label": "Regression",
-          "required": false,
-          "status": "not_applicable",
-          "reason": "No previously delivered Story exists yet, so there is no historical regression baseline.",
+          "required": true,
+          "status": "passed",
+          "reason": "Previously delivered behavior passed the selected regression baseline.",
           "evidence": [
-            "protectedStories=none"
+            "protectedStories=#1"
           ]
         },
         {
@@ -244,15 +316,15 @@
           "status": "pending",
           "reason": "Story branch is committed, but delivery merge to the main project repository is still pending.",
           "evidence": [
-            "5c0182869daacf81e5f6681037b742db03bcd105"
+            "088c30f4fcd2d704860b8039afd3e169babf568d"
           ]
         }
       ],
-      "commit": "5c0182869daacf81e5f6681037b742db03bcd105"
+      "commit": "088c30f4fcd2d704860b8039afd3e169babf568d"
     },
-    "commit": "5c0182869daacf81e5f6681037b742db03bcd105"
+    "commit": "088c30f4fcd2d704860b8039afd3e169babf568d"
   },
-  "currentDiff": "diff --git a/backend/application/create-todo.test.ts b/backend/application/create-todo.test.ts\nindex 1efac2d..d7b7544 100644\n--- a/backend/application/create-todo.test.ts\n+++ b/backend/application/create-todo.test.ts\n@@ -17,14 +17,31 @@ describe(\"Create Todo\", () => {\n \n         expect(response).toEqual({\n             status: \"OK\",\n-            result: { id: expect.any(String), description: \"go to gym\", done: false },\n+            result: {\n+                id: expect.any(String),\n+                description: \"go to gym\",\n+                done: false,\n+                priority: \"medium\",\n+            },\n         });\n \n         expect(todoRepository.getAll()).toEqual([\n-            { id: expect.any(String), description: \"go to gym\", done: false },\n+            {\n+                id: expect.any(String),\n+                description: \"go to gym\",\n+                done: false,\n+                priority: \"medium\",\n+            },\n         ]);\n     });\n \n+    test.each([\"low\", \"medium\", \"high\"] as const)(\"persists %s priority\", (priority) => {\n+        const response = createTodo({ description: \"go to gym\", priority });\n+\n+        expect(response).toMatchObject({ status: \"OK\", result: { priority } });\n+        expect(todoRepository.getAll()).toEqual([expect.objectContaining({ priority })]);\n+    });\n+\n     test.each([\"\", \"  \", \"\\t\"])(\n         \"cannot create a todo with empty description ('%s')\",\n         (description) => {\ndiff --git a/backend/application/create-todo.ts b/backend/application/create-todo.ts\nindex a59c6b5..5084b01 100644\n--- a/backend/application/create-todo.ts\n+++ b/backend/application/create-todo.ts\n@@ -1,8 +1,8 @@\n import { randomUUID } from \"crypto\";\n-import { TodoRepository } from \"../domain/todo.js\";\n+import { normalizePriority, Priority, TodoRepository } from \"../domain/todo.js\";\n import { UseCase, TodoTO, Maybe, ErrorCode, ok, error } from \"./types.js\";\n \n-export type CreateTodo = UseCase<{ description: string }, Maybe<TodoTO>>;\n+export type CreateTodo = UseCase<{ description: string; priority?: Priority }, Maybe<TodoTO>>;\n \n export function initCreateTodo(todoRepository: TodoRepository): CreateTodo {\n     return (command) => {\n@@ -17,13 +17,19 @@ export function initCreateTodo(todoRepository: TodoRepository): CreateTodo {\n             );\n         }\n \n-        const newTodo = { id: randomUUID(), description, done: false };\n+        const newTodo = {\n+            id: randomUUID(),\n+            description,\n+            done: false,\n+            priority: normalizePriority(command.priority),\n+        };\n         todoRepository.save(newTodo);\n \n         return ok({\n             id: newTodo.id,\n             description: newTodo.description,\n             done: newTodo.done,\n+            priority: newTodo.priority,\n         });\n     };\n }\ndiff --git a/backend/application/get-all-todos.test.ts b/backend/application/get-all-todos.test.ts\nindex 6fd3212..57570c0 100644\n--- a/backend/application/get-all-todos.test.ts\n+++ b/backend/application/get-all-todos.test.ts\n@@ -16,11 +16,19 @@ describe(\"Get all todos\", () => {\n     });\n \n     test(\"returns saved todos\", () => {\n-        const todo1 = { id: \"1\", description: \"First\", done: false };\n-        const todo2 = { id: \"2\", description: \"Second\", done: true };\n+        const todo1 = { id: \"1\", description: \"First\", done: false, priority: \"low\" as const };\n+        const todo2 = { id: \"2\", description: \"Second\", done: true, priority: \"high\" as const };\n         todoRepository.save(todo1);\n         todoRepository.save(todo2);\n \n         expect(getAllTodos()).toEqual([todo1, todo2]);\n     });\n+\n+    test(\"returns medium for a legacy todo without priority\", () => {\n+        const legacyTodo = { id: \"legacy\", description: \"First\", done: false };\n+        todoRepository = new InMemoryTodoRepository([legacyTodo]);\n+        getAllTodos = initGetAllTodos(todoRepository);\n+\n+        expect(getAllTodos()).toEqual([{ ...legacyTodo, priority: \"medium\" }]);\n+    });\n });\ndiff --git a/backend/application/get-all-todos.ts b/backend/application/get-all-todos.ts\nindex a9dbcee..593feeb 100644\n--- a/backend/application/get-all-todos.ts\n+++ b/backend/application/get-all-todos.ts\n@@ -4,5 +4,7 @@ import { TodoTO } from \"./types.js\";\n export type GetAllTodos = () => Array<TodoTO>;\n export function initGetAllTodos(todoRepository: TodoRepository): GetAllTodos {\n     return () =>\n-        todoRepository.getAll().map(({ id, description, done }) => ({ id, description, done }));\n+        todoRepository\n+            .getAll()\n+            .map(({ id, description, done, priority }) => ({ id, description, done, priority }));\n }\ndiff --git a/backend/application/get-todo.test.ts b/backend/application/get-todo.test.ts\nindex f68b2a5..52a4f05 100644\n--- a/backend/application/get-todo.test.ts\n+++ b/backend/application/get-todo.test.ts\n@@ -14,9 +14,9 @@ describe(\"Get Todo\", () => {\n     });\n \n     test(\"returns saved todo with given id\", () => {\n-        const todo = { id: \"1\", description: \"First\", done: false };\n+        const todo = { id: \"1\", description: \"First\", done: false, priority: \"low\" as const };\n         todoRepository.save(todo);\n-        todoRepository.save({ id: \"2\", description: \"Second\", done: false });\n+        todoRepository.save({ id: \"2\", description: \"Second\", done: false, priority: \"high\" });\n \n         expect(getTodo({ id: todo.id })).toEqual({ status: \"OK\", result: todo });\n     });\n@@ -28,4 +28,15 @@ describe(\"Get Todo\", () => {\n             errorMessage: \"Could not find todo\",\n         });\n     });\n+\n+    test(\"returns medium for a legacy todo without priority\", () => {\n+        const legacyTodo = { id: \"legacy\", description: \"First\", done: false };\n+        todoRepository = new InMemoryTodoRepository([legacyTodo]);\n+        getTodo = initGetTodo(todoRepository);\n+\n+        expect(getTodo({ id: legacyTodo.id })).toEqual({\n+            status: \"OK\",\n+            result: { ...legacyTodo, priority: \"medium\" },\n+        });\n+    });\n });\ndiff --git a/backend/application/get-todo.ts b/backend/application/get-todo.ts\nindex de2e021..4273213 100644\n--- a/backend/application/get-todo.ts\n+++ b/backend/application/get-todo.ts\n@@ -12,7 +12,7 @@ export function initGetTodo(todoRepository: TodoRepository): GetTodo {\n                 errorMessage: \"Could not find todo\",\n             };\n         }\n-        const { id, description, done } = todo;\n-        return { status: \"OK\", result: { id, description, done } };\n+        const { id, description, done, priority } = todo;\n+        return { status: \"OK\", result: { id, description, done, priority } };\n     };\n }\ndiff --git a/backend/application/mark-todo-status.test.ts b/backend/application/mark-todo-status.test.ts\nindex 44e2eb9..3e0c4dd 100644\n--- a/backend/application/mark-todo-status.test.ts\n+++ b/backend/application/mark-todo-status.test.ts\n@@ -13,19 +13,48 @@ describe(\"Mark Todo Status\", () => {\n     });\n \n     test(\"can mark todo as done\", () => {\n-        todoRepository.save({ id: \"1\", description: \"do something\", done: false });\n+        todoRepository.save({\n+            id: \"1\",\n+            description: \"do something\",\n+            done: false,\n+            priority: \"high\",\n+        });\n         const result = markTodoStatus({ id: \"1\", done: true });\n-        expect(todoRepository.findById(\"1\")).toMatchObject({ done: true });\n+        expect(todoRepository.findById(\"1\")).toEqual({\n+            id: \"1\",\n+            description: \"do something\",\n+            done: true,\n+            priority: \"high\",\n+        });\n         expect(result).toMatchObject({ status: \"OK\" });\n     });\n \n     test(\"can mark todo as todo\", () => {\n-        todoRepository.save({ id: \"1\", description: \"do something\", done: true });\n+        todoRepository.save({\n+            id: \"1\",\n+            description: \"do something\",\n+            done: true,\n+            priority: \"low\",\n+        });\n         const result = markTodoStatus({ id: \"1\", done: false });\n         expect(todoRepository.findById(\"1\")).toMatchObject({ done: false });\n         expect(result).toMatchObject({ status: \"OK\" });\n     });\n \n+    test(\"preserves a normalized legacy todo when changing its status\", () => {\n+        const legacyTodo = { id: \"legacy\", description: \"old todo\", done: false };\n+        todoRepository = new InMemoryTodoRepository([legacyTodo]);\n+        markTodoStatus = initMarkTodoStatus(todoRepository);\n+\n+        markTodoStatus({ id: legacyTodo.id, done: true });\n+\n+        expect(todoRepository.findById(legacyTodo.id)).toEqual({\n+            ...legacyTodo,\n+            done: true,\n+            priority: \"medium\",\n+        });\n+    });\n+\n     test(\"gives error when todo not found\", () => {\n         const result = markTodoStatus({ id: \"1\", done: false });\n         expect(result).toEqual({\ndiff --git a/backend/application/remove-todo.test.ts b/backend/application/remove-todo.test.ts\nindex d306735..38da2a3 100644\n--- a/backend/application/remove-todo.test.ts\n+++ b/backend/application/remove-todo.test.ts\n@@ -12,9 +12,19 @@ describe(\"Remove Todo\", () => {\n     });\n \n     test(\"can remove a todo\", () => {\n-        const todo1 = { id: \"1\", description: \"something something\", done: true };\n+        const todo1 = {\n+            id: \"1\",\n+            description: \"something something\",\n+            done: true,\n+            priority: \"medium\" as const,\n+        };\n         todoRepository.save(todo1);\n-        const todo2 = { id: \"2\", description: \"something else\", done: false };\n+        const todo2 = {\n+            id: \"2\",\n+            description: \"something else\",\n+            done: false,\n+            priority: \"medium\" as const,\n+        };\n         todoRepository.save(todo2);\n \n         removeTodo({ id: todo1.id });\ndiff --git a/backend/application/types.ts b/backend/application/types.ts\nindex 6d61792..bb011ec 100644\n--- a/backend/application/types.ts\n+++ b/backend/application/types.ts\n@@ -1,5 +1,7 @@\n+import { Priority } from \"../domain/todo.js\";\n+\n export type UseCase<C, R> = (command: C) => R;\n-export type TodoTO = { id: string; description: string; done: boolean };\n+export type TodoTO = { id: string; description: string; done: boolean; priority: Priority };\n \n export enum ErrorCode {\n     TodoNotFound = \"todo_not_found\",\ndiff --git a/backend/domain/todo.ts b/backend/domain/todo.ts\nindex a41c045..b866a6f 100644\n--- a/backend/domain/todo.ts\n+++ b/backend/domain/todo.ts\n@@ -5,8 +5,16 @@ export type TodoRepository = {\n     remove(id: string): void;\n };\n \n+export const priorities = [\"low\", \"medium\", \"high\"] as const;\n+export type Priority = (typeof priorities)[number];\n+\n+export function normalizePriority(priority?: Priority): Priority {\n+    return priority ?? \"medium\";\n+}\n+\n export type Todo = {\n     id: string;\n     description: string;\n     done: boolean;\n+    priority: Priority;\n };\ndiff --git a/backend/infrastructure/incoming.test.ts b/backend/infrastructure/incoming.test.ts\nindex 7869834..88b3b06 100644\n--- a/backend/infrastructure/incoming.test.ts\n+++ b/backend/infrastructure/incoming.test.ts\n@@ -49,7 +49,7 @@ describe(\"REST api\", () => {\n \n         await expect(call).resolves.toMatchObject({\n             status: 200,\n-            data: todos,\n+            data: todos.map(({ priority: _priority, ...todo }) => todo),\n         });\n     });\n \n@@ -64,7 +64,7 @@ describe(\"REST api\", () => {\n \n         await expect(call).resolves.toMatchObject({\n             status: 200,\n-            data: todo,\n+            data: { id: todo.id, description: todo.description, done: todo.done },\n         });\n         expect(useCases.getTodo).toHaveBeenCalledWith({ id: todo.id });\n     });\n@@ -100,7 +100,11 @@ describe(\"REST api\", () => {\n \n         await expect(call).resolves.toMatchObject({\n             status: 200,\n-            data: expectedTodo,\n+            data: {\n+                id: expectedTodo.id,\n+                description: expectedTodo.description,\n+                done: expectedTodo.done,\n+            },\n         });\n         expect(useCases.createTodo).toHaveBeenCalledWith({\n             description: expectedTodo.description,\n@@ -176,11 +180,19 @@ describe(\"REST api\", () => {\n     });\n });\n \n-function aTodo(overrides: Partial<{ id: string; description: string; done: boolean }> = {}) {\n+function aTodo(\n+    overrides: Partial<{\n+        id: string;\n+        description: string;\n+        done: boolean;\n+        priority: \"low\" | \"medium\" | \"high\";\n+    }> = {},\n+) {\n     return {\n         id: randomUUID(),\n         description: randomUUID(),\n         done: false,\n+        priority: \"medium\" as const,\n         ...overrides,\n     };\n }\ndiff --git a/backend/infrastructure/outgoing.test.ts b/backend/infrastructure/outgoing.test.ts\nindex a594905..fcc7963 100644\n--- a/backend/infrastructure/outgoing.test.ts\n+++ b/backend/infrastructure/outgoing.test.ts\n@@ -1,5 +1,5 @@\n import { randomUUID } from \"crypto\";\n-import { Todo, TodoRepository } from \"../domain/todo.js\";\n+import { priorities, Todo, TodoRepository } from \"../domain/todo.js\";\n import { InMemoryTodoRepository } from \"./outgoing.js\";\n \n function aTodo(overrides: Partial<Todo> = {}): Todo {\n@@ -7,6 +7,7 @@ function aTodo(overrides: Partial<Todo> = {}): Todo {\n         id: randomUUID(),\n         description: \"go to gym\",\n         done: false,\n+        priority: \"medium\",\n         ...overrides,\n     };\n }\n@@ -17,6 +18,14 @@ describe(\"InMemoryTodoRepository\", () => {\n         repository = new InMemoryTodoRepository();\n     });\n \n+    it.each(priorities)(\"preserves %s priority\", (priority) => {\n+        const todo = aTodo({ priority });\n+        repository.save(todo);\n+\n+        expect(repository.getAll()).toEqual([todo]);\n+        expect(repository.findById(todo.id)).toEqual(todo);\n+    });\n+\n     it(\"should initially return an empty list of todos\", () => {\n         const result = repository.getAll();\n         expect(result).toEqual([]);\n@@ -41,6 +50,17 @@ describe(\"InMemoryTodoRepository\", () => {\n         expect(result).toBeNull();\n     });\n \n+    it(\"materializes legacy todos with medium priority\", () => {\n+        const legacyTodo = { id: \"legacy\", description: \"Old todo\", done: false };\n+        repository = new InMemoryTodoRepository([legacyTodo]);\n+\n+        expect(repository.getAll()).toEqual([{ ...legacyTodo, priority: \"medium\" }]);\n+        expect(repository.findById(legacyTodo.id)).toEqual({\n+            ...legacyTodo,\n+            priority: \"medium\",\n+        });\n+    });\n+\n     it(\"should update an existing todo if id exists\", () => {\n         const todo = aTodo();\n         repository.save(todo);\ndiff --git a/backend/infrastructure/outgoing.ts b/backend/infrastructure/outgoing.ts\nindex bee4f29..2785d62 100644\n--- a/backend/infrastructure/outgoing.ts\n+++ b/backend/infrastructure/outgoing.ts\n@@ -1,14 +1,25 @@\n-import { Todo, TodoRepository } from \"../domain/todo.js\";\n+import { normalizePriority, Priority, Todo, TodoRepository } from \"../domain/todo.js\";\n+\n+type StoredTodo = Omit<Todo, \"priority\"> & { priority?: Priority };\n \n export class InMemoryTodoRepository implements TodoRepository {\n-    private todos: Array<Todo> = [];\n+    private todos: Array<StoredTodo>;\n+\n+    constructor(initialTodos: Array<StoredTodo> = []) {\n+        this.todos = [...initialTodos];\n+    }\n+\n+    private materialize(todo: StoredTodo): Todo {\n+        return { ...todo, priority: normalizePriority(todo.priority) };\n+    }\n \n     getAll(): Array<Todo> {\n-        return [...this.todos];\n+        return this.todos.map((todo) => this.materialize(todo));\n     }\n \n     findById(id: string): Todo | null {\n-        return this.todos.find((todo) => todo.id === id) ?? null;\n+        const todo = this.todos.find((candidate) => candidate.id === id);\n+        return todo ? this.materialize(todo) : null;\n     }\n \n     save(todo: Todo): void {",
+  "currentDiff": "diff --git a/backend/infrastructure/incoming.test.ts b/backend/infrastructure/incoming.test.ts\nindex 88b3b06..bb608a8 100644\n--- a/backend/infrastructure/incoming.test.ts\n+++ b/backend/infrastructure/incoming.test.ts\n@@ -49,7 +49,7 @@ describe(\"REST api\", () => {\n \n         await expect(call).resolves.toMatchObject({\n             status: 200,\n-            data: todos.map(({ priority: _priority, ...todo }) => todo),\n+            data: todos,\n         });\n     });\n \n@@ -64,7 +64,7 @@ describe(\"REST api\", () => {\n \n         await expect(call).resolves.toMatchObject({\n             status: 200,\n-            data: { id: todo.id, description: todo.description, done: todo.done },\n+            data: todo,\n         });\n         expect(useCases.getTodo).toHaveBeenCalledWith({ id: todo.id });\n     });\n@@ -87,28 +87,53 @@ describe(\"REST api\", () => {\n         });\n     });\n \n-    test(\"POST /api/todos calls createTodo \", async () => {\n-        const expectedTodo = aTodo({ description: \"Get groceries\" });\n-        useCases.createTodo.mockReturnValue({\n-            status: \"OK\",\n-            result: expectedTodo,\n-        });\n+    test.each([\"low\", \"medium\", \"high\"] as const)(\n+        \"POST /api/todos accepts and returns %s priority\",\n+        async (priority) => {\n+            const expectedTodo = aTodo({ description: \"Get groceries\", priority });\n+            useCases.createTodo.mockReturnValue({\n+                status: \"OK\",\n+                result: expectedTodo,\n+            });\n \n-        const call = client.post(\"/api/todos\", {\n+            const call = client.post(\"/api/todos\", {\n+                description: expectedTodo.description,\n+                priority,\n+            });\n+\n+            await expect(call).resolves.toMatchObject({\n+                status: 200,\n+                data: expectedTodo,\n+            });\n+            expect(useCases.createTodo).toHaveBeenCalledWith({\n+                description: expectedTodo.description,\n+                priority,\n+            });\n+        },\n+    );\n+\n+    test(\"POST /api/todos accepts a legacy request without priority\", async () => {\n+        const expectedTodo = aTodo({ description: \"Legacy client\" });\n+        useCases.createTodo.mockReturnValue({ status: \"OK\", result: expectedTodo });\n+        const call = client.post(\"/api/todos\", { description: expectedTodo.description });\n+\n+        await expect(call).resolves.toMatchObject({ status: 200, data: expectedTodo });\n+        expect(useCases.createTodo).toHaveBeenCalledWith({\n             description: expectedTodo.description,\n+            priority: undefined,\n         });\n+    });\n+\n+    test(\"POST /api/todos rejects an unknown priority before creating a todo\", async () => {\n+        const call = client\n+            .post(\"/api/todos\", { description: \"Invalid\", priority: \"urgent\" })\n+            .catch((e) => e.response);\n \n         await expect(call).resolves.toMatchObject({\n-            status: 200,\n-            data: {\n-                id: expectedTodo.id,\n-                description: expectedTodo.description,\n-                done: expectedTodo.done,\n-            },\n-        });\n-        expect(useCases.createTodo).toHaveBeenCalledWith({\n-            description: expectedTodo.description,\n+            status: 400,\n+            data: { code: \"FST_ERR_VALIDATION\" },\n         });\n+        expect(useCases.createTodo).not.toHaveBeenCalled();\n     });\n \n     test(\"POST /api/todos returns 400 if createTodo fails\", async () => {\ndiff --git a/backend/infrastructure/incoming.ts b/backend/infrastructure/incoming.ts\nindex 77ef6a8..9eddb04 100644\n--- a/backend/infrastructure/incoming.ts\n+++ b/backend/infrastructure/incoming.ts\n@@ -7,6 +7,7 @@ import Fastify, {\n } from \"fastify\";\n import { JsonSchemaToTsProvider } from \"@fastify/type-provider-json-schema-to-ts\";\n import { ErrorCode } from \"../application/types.js\";\n+import { priorities } from \"../domain/todo.js\";\n \n type FastifyJsonSchema = FastifyInstance<\n     RawServerDefault,\n@@ -18,11 +19,12 @@ type FastifyJsonSchema = FastifyInstance<\n \n const todoTOType = {\n     type: \"object\",\n-    required: [\"id\", \"description\", \"done\"],\n+    required: [\"id\", \"description\", \"done\", \"priority\"],\n     properties: {\n         id: { type: \"string\" },\n         description: { type: \"string\" },\n         done: { type: \"boolean\" },\n+        priority: { type: \"string\", enum: priorities },\n     },\n } as const;\n const errorType = {\n@@ -83,6 +85,7 @@ export async function routes(app: FastifyJsonSchema) {\n                 required: [\"description\"],\n                 properties: {\n                     description: { type: \"string\" },\n+                    priority: { type: \"string\", enum: priorities },\n                 },\n             },\n             response: {\n@@ -91,8 +94,8 @@ export async function routes(app: FastifyJsonSchema) {\n             },\n         },\n         handler(request, reply) {\n-            const { description } = request.body;\n-            const result = app.useCases.createTodo({ description });\n+            const { description, priority } = request.body;\n+            const result = app.useCases.createTodo({ description, priority });\n \n             if (result.status === \"OK\") {\n                 reply.send(result.result);\ndiff --git a/backend/main/main.e2e.test.ts b/backend/main/main.e2e.test.ts\nindex a3a2461..afdba7b 100644\n--- a/backend/main/main.e2e.test.ts\n+++ b/backend/main/main.e2e.test.ts\n@@ -1,81 +1,63 @@\n import axios, { AxiosInstance } from \"axios\";\n-import { dependencyInjection } from \"./dependency-injection.js\";\n+import { Priority } from \"../domain/todo.js\";\n import { routes } from \"../infrastructure/incoming.js\";\n+import { dependencyInjection } from \"./dependency-injection.js\";\n import fastify, { FastifyInstance } from \"fastify\";\n \n-describe(\"E2E happy flow\", () => {\n-    const todoDescription = \"Get some groceries\";\n+describe(\"Todo API E2E flow\", () => {\n     let app: FastifyInstance;\n     let client: AxiosInstance;\n \n     beforeAll(async () => {\n         app = fastify();\n         await app.register(dependencyInjection, { routes }).listen();\n-\n-        client = axios.create({\n-            baseURL: `http://localhost:${app.addresses()[0].port}/`,\n-        });\n-    });\n-\n-    afterAll(async () => {\n-        await app.close();\n-    });\n-\n-    it(\"1 - start with no todos\", async () => {\n-        await expect(getAllTodos()).resolves.toEqual([]);\n-    });\n-\n-    it(\"2 - add a new todo\", async () => {\n-        const result = await createTodo({ description: todoDescription });\n-\n-        expect(result).toEqual({\n-            id: expect.any(String),\n-            description: todoDescription,\n-            done: false,\n-        });\n+        client = axios.create({ baseURL: `http://localhost:${app.addresses()[0].port}/` });\n     });\n \n-    it(\"3 - mark todo as done\", async () => {\n-        const [{ id }] = await getAllTodos();\n-\n-        await markAsDone({ id });\n-\n-        await expect(getTodo({ id })).resolves.toEqual({\n-            id,\n-            done: true,\n-            description: todoDescription,\n-        });\n-    });\n-\n-    it(\"4 - remove todo\", async () => {\n-        const [{ id }] = await getAllTodos();\n-\n-        await removeTodo({ id });\n-\n-        await expect(getAllTodos()).resolves.toEqual([]);\n+    afterAll(async () => app.close());\n+\n+    it(\"validates, persists, completes, reads, and deletes todos with priorities\", async () => {\n+        expect(await getAllTodos()).toEqual([]);\n+\n+        const invalid = await client\n+            .post(\"/api/todos\", { description: \"Invalid\", priority: \"urgent\" })\n+            .catch((error) => error.response);\n+        expect(invalid.status).toBe(400);\n+        expect(await getAllTodos()).toEqual([]);\n+\n+        const inputs: Array<{ description: string; priority?: Priority }> = [\n+            { description: \"Low task\", priority: \"low\" },\n+            { description: \"Medium task\", priority: \"medium\" },\n+            { description: \"High task\", priority: \"high\" },\n+            { description: \"Legacy task\" },\n+        ];\n+\n+        const created = [];\n+        for (const input of inputs) {\n+            const todo = await createTodo(input);\n+            expect(todo).toMatchObject({\n+                description: input.description,\n+                done: false,\n+                priority: input.priority ?? \"medium\",\n+            });\n+            created.push(todo);\n+        }\n+\n+        expect(await getAllTodos()).toEqual(created);\n+\n+        for (const todo of created) {\n+            await client.put(`/api/todos/${todo.id}/status`, { done: true });\n+            expect((await client.get(`/api/todos/${todo.id}`)).data).toEqual({\n+                ...todo,\n+                done: true,\n+            });\n+        }\n+\n+        for (const todo of created) await client.delete(`/api/todos/${todo.id}`);\n+        expect(await getAllTodos()).toEqual([]);\n     });\n \n-    const getAllTodos = () =>\n-        client\n-            .get(\"/api/todos\")\n-            .then((response) => response.data)\n-            .catch((e) => e.response);\n-\n-    const createTodo = ({ description }: { description: string }) =>\n-        client\n-            .post(\"/api/todos\", { description })\n-            .then((response) => response.data)\n-            .catch((e) => e.response);\n-\n-    const markAsDone = ({ id }: { id: string }) =>\n-        client.put(`/api/todos/${id}/status`, { done: true }).catch((e) => e.response);\n-\n-    const getTodo = ({ id }: { id: string }) =>\n-        client\n-            .get(`/api/todos/${id}`)\n-            .then((response) => response.data)\n-            .catch((e) => e.response);\n-\n-    const removeTodo = ({ id }: { id: string }) =>\n-        client.delete(`/api/todos/${id}`).catch((e) => e.response);\n+    const getAllTodos = () => client.get(\"/api/todos\").then((response) => response.data);\n+    const createTodo = (todo: { description: string; priority?: Priority }) =>\n+        client.post(\"/api/todos\", todo).then((response) => response.data);\n });",
   "currentQaPlan": {
     "profile": {
       "kind": "api",
@@ -272,18 +344,29 @@
         "workingDirectory": "/workspace",
         "timeoutMs": 120000,
         "source": "existing",
-        "reason": "Validates the changed Priority, Todo, TodoTO, repository, use-case, and Fastify adapter types using the existing backend TypeScript gate.",
+        "reason": "Validates the changed Fastify schemas, inferred request types, canonical Priority enum reuse, and handler-to-use-case contract with the existing TypeScript gate.",
         "runtimeRequired": false
       },
       {
-        "id": "backend-tests",
-        "layer": "unit",
+        "id": "todo-rest-contract",
+        "layer": "api",
         "required": true,
-        "command": "npm run test -w backend -- run",
+        "command": "npm run test -w backend -- run infrastructure/incoming.test.ts",
         "workingDirectory": "/workspace",
         "timeoutMs": 120000,
         "source": "existing",
-        "reason": "Runs the complete non-interactive backend Vitest suite, covering all canonical priorities, the legacy medium default, repository materialization, application reads, and priority preservation during status changes. The suite also protects existing Fastify and backend end-to-end behavior; a separate API check is unnecessary because this Story intentionally leaves the HTTP representation unchanged.",
+        "reason": "Exercises the REST contract through a local Fastify listener: all three priorities, legacy omission, invalid-enum rejection before use-case invocation, and effective priority serialization from POST and GET routes.",
+        "runtimeRequired": false
+      },
+      {
+        "id": "backend-todo-flow-e2e",
+        "layer": "e2e",
+        "required": true,
+        "command": "npm run test -w backend -- run main/main.e2e.test.ts",
+        "workingDirectory": "/workspace",
+        "timeoutMs": 120000,
+        "source": "existing",
+        "reason": "Validates the complete backend HTTP flow with real use cases and in-memory persistence, including non-persistence of invalid input, subsequent reads, completion preservation, and deletion.",
         "runtimeRequired": false
       },
       {
@@ -294,14 +377,210 @@
         "workingDirectory": "/workspace",
         "timeoutMs": 30000,
         "source": "generated",
-        "reason": "Enforces the mandatory no-secrets-in-git rule over added product lines without requiring credentials, external services, or new dependencies.",
+        "reason": "Enforces the mandatory no-secrets-in-git constitution rule over added product lines without credentials, external services, or additional dependencies.",
         "runtimeRequired": false
       }
     ],
     "provisioning": [],
-    "rationale": "This is a backend-only TypeScript change confined to the domain, application cases, DTOs, and volatile in-memory repository. The smallest sufficient plan is the existing backend typecheck and complete deterministic Vitest suite, plus a local changed-line secret scan required by the Constitution. There is no backend build script. Browser E2E, frontend checks, runtime smoke testing, and separate HTTP validation are outside this Story because the Fastify representation deliberately remains unchanged for a later API Story. No catalog capability fits this scope or warrants additional tooling."
+    "rationale": "The Story changes only the TypeScript Fastify REST boundary and backend HTTP behavior. The smallest sufficient plan uses the existing backend typecheck, focused REST contract suite, focused backend E2E suite explicitly required by the acceptance criteria, and mandatory changed-line secret scan. The test suites create isolated local Fastify listeners themselves. A separate unit layer would duplicate prerequisite domain and application coverage; no build or lint script exists for the backend, browser UI is out of scope, and a smoke check would duplicate the real-listener HTTP suites. No temporary provisioning or catalog capability is needed."
   },
-  "completedStories": [],
+  "completedStories": [
+    {
+      "id": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+      "seq": 1,
+      "title": "Adicionar prioridade ao domínio e à persistência em memória",
+      "description": "Introduzir o contrato canônico Priority (`low`, `medium`, `high`) no domínio e estender os casos de uso e o InMemoryTodoRepository. Centralizar a normalização de prioridade ausente para `medium`, persistir a prioridade selecionada e preservar esse valor ao alterar o estado de conclusão, sem adicionar banco de dados ou nova dependência.",
+      "commit": "28e0de8b1632c004587533c189f3bca6eac354ee",
+      "acceptanceCriteria": [
+        "Todo materializado pelo backend possui prioridade efetiva `low`, `medium` ou `high`.",
+        "CreateTodo persiste cada um dos três valores e usa `medium` quando a prioridade é omitida por um cliente legado.",
+        "GetTodo e GetAllTodos retornam `medium` para registros legados sem prioridade.",
+        "MarkTodoStatus altera somente `done` e preserva id, descrição e prioridade, inclusive para registros legados normalizados.",
+        "Testes automatizados de domínio, casos de uso e repositório em memória cobrem os três valores, o default legado e a preservação durante conclusão.",
+        "Os testes backend afetados são executados com sucesso e nenhum segredo ou serviço externo é introduzido."
+      ],
+      "qaPlan": {
+        "profile": {
+          "kind": "api",
+          "language": "TypeScript",
+          "frameworks": [
+            "Fastify",
+            "Vitest"
+          ],
+          "packageManager": "npm"
+        },
+        "checks": [
+          {
+            "id": "backend-typecheck",
+            "layer": "typecheck",
+            "required": true,
+            "command": "npm run check -w backend",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 120000,
+            "source": "existing",
+            "reason": "Validates the changed Priority, Todo, TodoTO, repository, use-case, and Fastify adapter types using the existing backend TypeScript gate.",
+            "runtimeRequired": false
+          },
+          {
+            "id": "backend-tests",
+            "layer": "unit",
+            "required": true,
+            "command": "npm run test -w backend -- run",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 120000,
+            "source": "existing",
+            "reason": "Runs the complete non-interactive backend Vitest suite, covering all canonical priorities, the legacy medium default, repository materialization, application reads, and priority preservation during status changes. The suite also protects existing Fastify and backend end-to-end behavior; a separate API check is unnecessary because this Story intentionally leaves the HTTP representation unchanged.",
+            "runtimeRequired": false
+          },
+          {
+            "id": "changed-files-secret-scan",
+            "layer": "security",
+            "required": true,
+            "command": "if git diff --unified=0 -- . ':(exclude).factory/**' | rg '^\\+.*(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"'])'; then exit 1; fi",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 30000,
+            "source": "generated",
+            "reason": "Enforces the mandatory no-secrets-in-git rule over added product lines without requiring credentials, external services, or new dependencies.",
+            "runtimeRequired": false
+          }
+        ],
+        "provisioning": [],
+        "rationale": "This is a backend-only TypeScript change confined to the domain, application cases, DTOs, and volatile in-memory repository. The smallest sufficient plan is the existing backend typecheck and complete deterministic Vitest suite, plus a local changed-line secret scan required by the Constitution. There is no backend build script. Browser E2E, frontend checks, runtime smoke testing, and separate HTTP validation are outside this Story because the Fastify representation deliberately remains unchanged for a later API Story. No catalog capability fits this scope or warrants additional tooling."
+      },
+      "qaResults": [
+        {
+          "id": "backend-typecheck",
+          "layer": "typecheck",
+          "status": "passed",
+          "command": "npm run check -w backend",
+          "summary": "Backend TypeScript validation completed without diagnostics.",
+          "evidence": [
+            "Exit code 0.",
+            "The changed domain, DTO, use-case, repository, and Fastify adapter types compiled successfully."
+          ]
+        },
+        {
+          "id": "backend-tests",
+          "layer": "unit",
+          "status": "passed",
+          "command": "npm run test -w backend -- run",
+          "summary": "The complete backend Vitest suite passed and covers the Story behavior.",
+          "evidence": [
+            "Exit code 0.",
+            "9 test files passed; 50 tests passed.",
+            "Coverage includes low, medium, and high priorities; omitted-priority defaulting; legacy materialization; application reads; persistence; and priority preservation during status changes.",
+            "Existing incoming Fastify adapter and backend end-to-end tests also passed."
+          ]
+        },
+        {
+          "id": "changed-files-secret-scan",
+          "layer": "security",
+          "status": "passed",
+          "command": "if git diff --unified=0 -- . ':(exclude).factory/**' | rg '^\\+.*(BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"'])'; then exit 1; fi",
+          "summary": "No recognized secret patterns were found in added product lines.",
+          "evidence": [
+            "Exit code 0.",
+            "The planned scan produced no matches.",
+            "The untracked domain test and AGENTS.md were additionally scanned with no matches."
+          ]
+        }
+      ],
+      "dod": {
+        "version": 1,
+        "satisfied": true,
+        "evaluatedAt": "2026-08-30T22:33:07.769Z",
+        "gates": [
+          {
+            "key": "story_review",
+            "label": "Story Review",
+            "required": true,
+            "status": "passed",
+            "reason": "Story was approved before implementation.",
+            "evidence": [
+              "status=approved"
+            ]
+          },
+          {
+            "key": "developer",
+            "label": "Developer",
+            "required": true,
+            "status": "passed",
+            "reason": "Developer produced an implementation.",
+            "evidence": [
+              "status=implemented",
+              "developer-test: npm ci",
+              "developer-test: npm run check -w backend (passed)",
+              "developer-test: npm run test -w backend -- run (passed: 9 files, 50 tests)",
+              "developer-test: npx prettier --check backend/domain backend/application backend/infrastructure (passed)",
+              "developer-test: git diff --check (passed)",
+              "developer-test: Changed-line secret scan excluding .factory (passed)"
+            ]
+          },
+          {
+            "key": "code_review",
+            "label": "Code Review",
+            "required": true,
+            "status": "passed",
+            "reason": "Code Review approved the implementation.",
+            "evidence": [
+              "status=approved"
+            ]
+          },
+          {
+            "key": "tests",
+            "label": "Tests / checks",
+            "required": true,
+            "status": "passed",
+            "reason": "All required non-build QA checks passed.",
+            "evidence": [
+              "typecheck:backend-typecheck=passed",
+              "unit:backend-tests=passed",
+              "security:changed-files-secret-scan=passed"
+            ]
+          },
+          {
+            "key": "build",
+            "label": "Build",
+            "required": false,
+            "status": "not_applicable",
+            "reason": "QA Strategy did not require a build for this Story.",
+            "evidence": []
+          },
+          {
+            "key": "qa",
+            "label": "QA",
+            "required": true,
+            "status": "passed",
+            "reason": "Layered QA passed.",
+            "evidence": [
+              "status=passed"
+            ]
+          },
+          {
+            "key": "regression",
+            "label": "Regression",
+            "required": false,
+            "status": "not_applicable",
+            "reason": "No historical regression baseline exists.",
+            "evidence": [
+              "protectedStories=none"
+            ]
+          },
+          {
+            "key": "commit",
+            "label": "Commit",
+            "required": true,
+            "status": "passed",
+            "reason": "Git commit exists and is the current delivered HEAD.",
+            "evidence": [
+              "28e0de8b1632c004587533c189f3bca6eac354ee"
+            ]
+          }
+        ],
+        "commit": "28e0de8b1632c004587533c189f3bca6eac354ee"
+      }
+    }
+  ],
   "constitution": {
     "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
     "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
@@ -745,16 +1024,108 @@
       ]
     }
   ],
-  "architectureDecisions": [],
+  "architectureDecisions": [
+    {
+      "id": "d1522772-ac71-4c22-a660-e6101ca54721",
+      "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+      "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+      "number": 1,
+      "title": "Adotar contrato canônico de prioridade com compatibilidade para registros legados",
+      "status": "accepted",
+      "context": "O domínio Todo passou a exigir uma prioridade efetiva, mas clientes e registros em memória anteriores podem omitir esse campo. A implementação precisa manter compatibilidade sem introduzir um quarto estado de prioridade ou uma migração de dados.",
+      "decision": "Representar Priority pelos valores fechados `low`, `medium` e `high`. Todo materializado pelo backend deve sempre possuir um desses valores. Prioridade ausente em comandos ou registros legados é normalizada para `medium` pela regra canônica do domínio; o InMemoryTodoRepository aplica essa normalização na leitura. Alterações no estado de conclusão preservam a prioridade efetiva.",
+      "rationale": "A decisão estabelece um contrato estável entre domínio, casos de uso e porta de persistência, mantém clientes e registros legados funcionais e evita regras divergentes de default. Ela foi entregue no commit 28e0de8b1632c004587533c189f3bca6eac354ee e está coberta por testes automatizados.",
+      "consequences": [
+        "Novos valores ou renomeações de prioridade exigem análise explícita de compatibilidade.",
+        "Consumidores internos podem assumir que Todo materializado sempre possui prioridade efetiva.",
+        "A ausência de prioridade continua sendo aceita durante a janela de compatibilidade e significa `medium`; ela não constitui um valor adicional.",
+        "Não há backfill ou migração de banco, pois o armazenamento permanece volátil e em memória.",
+        "Atualizações de `done` devem preservar id, descrição e prioridade."
+      ],
+      "scope": [
+        "backend/domain",
+        "backend/application",
+        "backend/infrastructure/InMemoryTodoRepository",
+        "compatibilidade de dados legados"
+      ],
+      "tags": [
+        "todo",
+        "priority",
+        "domain-contract",
+        "backward-compatibility",
+        "in-memory-storage"
+      ],
+      "source": {
+        "agent": "developer",
+        "storyId": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+        "evolutionId": null,
+        "decisionId": null,
+        "commit": "28e0de8b1632c004587533c189f3bca6eac354ee"
+      },
+      "supersedes": null,
+      "supersededBy": null,
+      "createdAt": "2026-08-30T22:33:57.165Z",
+      "updatedAt": "2026-08-30T22:33:57.165Z"
+    }
+  ],
   "repository": {
-    "status": "M backend/application/create-todo.test.ts\n M backend/application/create-todo.ts\n M backend/application/get-all-todos.test.ts\n M backend/application/get-all-todos.ts\n M backend/application/get-todo.test.ts\n M backend/application/get-todo.ts\n M backend/application/mark-todo-status.test.ts\n M backend/application/remove-todo.test.ts\n M backend/application/types.ts\n M backend/domain/todo.ts\n M backend/infrastructure/incoming.test.ts\n M backend/infrastructure/outgoing.test.ts\n M backend/infrastructure/outgoing.ts\n?? .factory/\n?? AGENTS.md\n?? backend/domain/todo.test.ts",
-    "log": "595a63e Vite (#2)\na24f879 fixed a few typos in the readme\nff9a1d0 Fixes + extra bonus\n9920c80 Make sure all calls have a JSON response\n86d49c7 Squash to hide solutions in history\nf50b0a4 Initial commit",
+    "status": "M .factory/adrs.json\n M .factory/capabilities.json\n M .factory/capability-sources/manifest.json\n M .factory/code-review.json\n M .factory/completed-stories.json\n M .factory/developer-result.json\n M .factory/epic.json\n M .factory/git-autonomy.json\n M .factory/git-diff.txt.json\n M .factory/qa-plan.json\n M .factory/qa.json\n M .factory/repo-summary.json\n M .factory/requirement.json\n M .factory/story.json\n M backend/infrastructure/incoming.test.ts\n M backend/infrastructure/incoming.ts\n M backend/main/main.e2e.test.ts\n?? .factory/capability-sources/backward-compatible-required-field-materialization/",
+    "log": "28e0de8 merge workspace factory/story-0f0a6afa-1-d465fd2b\n2126f47 story 1: Adicionar prioridade ao domínio e à persistência em memória\n595a63e Vite (#2)\na24f879 fixed a few typos in the readme\nff9a1d0 Fixes + extra bonus\n9920c80 Make sure all calls have a JSON response\n86d49c7 Squash to hide solutions in history\nf50b0a4 Initial commit",
     "files": [
       ".devcontainer/devcontainer.json",
       ".editorconfig",
+      ".factory/adrs.json",
+      ".factory/architecture-briefs.json",
+      ".factory/attachments.json",
+      ".factory/capabilities.json",
+      ".factory/capability-sources/canonical-finite-number-result-formatting/README.md",
+      ".factory/capability-sources/canonical-finite-number-result-formatting/package.json",
+      ".factory/capability-sources/canonical-finite-number-result-formatting/src/formatting/resultFormatter.js",
+      ".factory/capability-sources/canonical-finite-number-result-formatting/tests/result-formatter.test.js",
+      ".factory/capability-sources/layered-static-web-release-validation/README.md",
+      ".factory/capability-sources/layered-static-web-release-validation/docs/RELEASE_VALIDATION.md",
+      ".factory/capability-sources/layered-static-web-release-validation/package-lock.json",
+      ".factory/capability-sources/layered-static-web-release-validation/package.json",
+      ".factory/capability-sources/layered-static-web-release-validation/playwright.config.js",
+      ".factory/capability-sources/layered-static-web-release-validation/scripts/security-scan.mjs",
+      ".factory/capability-sources/layered-static-web-release-validation/scripts/static-smoke.mjs",
+      ".factory/capability-sources/layered-static-web-release-validation/tests/browser/calculator-layout.spec.js",
+      ".factory/capability-sources/manifest.json",
+      ".factory/capability-sources/static-client-only-web-runtime/README.md",
+      ".factory/capability-sources/static-client-only-web-runtime/index.html",
+      ".factory/capability-sources/static-client-only-web-runtime/package-lock.json",
+      ".factory/capability-sources/static-client-only-web-runtime/package.json",
+      ".factory/capability-sources/static-client-only-web-runtime/playwright.config.js",
+      ".factory/capability-sources/static-client-only-web-runtime/src/view/styles.css",
+      ".factory/capability-sources/static-client-only-web-runtime/tests/browser/calculator-layout.spec.js",
+      ".factory/capability-sources/static-client-only-web-runtime/tests/calculator-controller.test.js",
+      ".factory/capability-sources/static-client-only-web-runtime/tests/calculator-view.test.js",
+      ".factory/capability-sources/volatile-last-success-form-controller/index.html",
+      ".factory/capability-sources/volatile-last-success-form-controller/src/controller/calculatorController.js",
+      ".factory/capability-sources/volatile-last-success-form-controller/src/domain/calculatorDomain.js",
+      ".factory/capability-sources/volatile-last-success-form-controller/src/formatting/resultFormatter.js",
+      ".factory/capability-sources/volatile-last-success-form-controller/src/main.js",
+      ".factory/capability-sources/volatile-last-success-form-controller/tests/calculator-controller.test.js",
+      ".factory/code-review.json",
+      ".factory/completed-stories.json",
+      ".factory/constitution.json",
+      ".factory/decisions.json",
+      ".factory/developer-result.json",
+      ".factory/epic.json",
+      ".factory/git-autonomy.json",
+      ".factory/git-diff.txt.json",
+      ".factory/qa-plan.json",
+      ".factory/qa.json",
+      ".factory/regression-context.json",
+      ".factory/regression-plan.json",
+      ".factory/regression.json",
+      ".factory/repo-summary.json",
+      ".factory/requirement.json",
+      ".factory/story.json",
       ".gitignore",
       ".nvmrc",
       ".vscode/launch.json",
+      "AGENTS.md",
       "LICENSE",
       "README.md",
       "backend/application/create-todo.test.ts",
@@ -769,6 +1140,7 @@
       "backend/application/remove-todo.test.ts",
       "backend/application/remove-todo.ts",
       "backend/application/types.ts",
+      "backend/domain/todo.test.ts",
       "backend/domain/todo.ts",
       "backend/infrastructure/incoming.test.ts",
       "backend/infrastructure/incoming.ts",

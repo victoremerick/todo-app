@@ -230,6 +230,96 @@
     "localPath": ".factory/capability-sources/volatile-last-success-form-controller/src/main.js"
   },
   {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/domain/todo.ts",
+      "kind": "source",
+      "purpose": "Shows the canonical readonly value set, derived union type, required domain field, and pure default normalizer."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/domain/todo.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/infrastructure/outgoing.ts",
+      "kind": "source",
+      "purpose": "Shows separation between a legacy-tolerant stored type and the required domain type, with normalization on repository reads."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/application/create-todo.ts",
+      "kind": "source",
+      "purpose": "Shows expand-first command compatibility and normalization before persistence."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/create-todo.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/application/mark-todo-status.ts",
+      "kind": "source",
+      "purpose": "Shows a focused update that preserves the materialized object's remaining fields."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/mark-todo-status.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/infrastructure/outgoing.test.ts",
+      "kind": "test",
+      "purpose": "Verifies value preservation and materialization of legacy stored records."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.test.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/application/create-todo.test.ts",
+      "kind": "test",
+      "purpose": "Verifies explicit values and backward-compatible creation defaults."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/create-todo.test.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/application/get-todo.test.ts",
+      "kind": "test",
+      "purpose": "Verifies normalized single-record reads."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/get-todo.test.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/application/get-all-todos.test.ts",
+      "kind": "test",
+      "purpose": "Verifies normalized collection reads."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/get-all-todos.test.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/application/mark-todo-status.test.ts",
+      "kind": "test",
+      "purpose": "Verifies unrelated updates preserve explicit and normalized values."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/mark-todo-status.test.ts"
+  },
+  {
     "capabilityId": "a18d7438-565a-4696-8eff-42e99790018a",
     "key": "canonical-finite-number-result-formatting",
     "asset": {

@@ -1,33 +1,31 @@
 {
-  "id": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+  "id": "02981016-0d0b-4312-94ca-deaefa07738c",
   "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
   "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
-  "seq": 1,
-  "title": "Adicionar prioridade ao domínio e à persistência em memória",
-  "description": "Introduzir o contrato canônico Priority (`low`, `medium`, `high`) no domínio e estender os casos de uso e o InMemoryTodoRepository. Centralizar a normalização de prioridade ausente para `medium`, persistir a prioridade selecionada e preservar esse valor ao alterar o estado de conclusão, sem adicionar banco de dados ou nova dependência.",
+  "seq": 2,
+  "title": "Expandir o contrato REST de tarefas com prioridade compatível",
+  "description": "Atualizar schemas e handlers Fastify para aceitar prioridade opcional no POST durante a janela de compatibilidade, validar valores explícitos por enum e incluir a prioridade efetiva em todas as respostas Todo. Esta Story materializa a migração aditiva do contrato HTTP definida no Architect brief.",
   "status": "ready",
-  "dependsOn": [],
-  "acceptanceCriteria": [
-    "Todo materializado pelo backend possui prioridade efetiva `low`, `medium` ou `high`.",
-    "CreateTodo persiste cada um dos três valores e usa `medium` quando a prioridade é omitida por um cliente legado.",
-    "GetTodo e GetAllTodos retornam `medium` para registros legados sem prioridade.",
-    "MarkTodoStatus altera somente `done` e preserva id, descrição e prioridade, inclusive para registros legados normalizados.",
-    "Testes automatizados de domínio, casos de uso e repositório em memória cobrem os três valores, o default legado e a preservação durante conclusão.",
-    "Os testes backend afetados são executados com sucesso e nenhum segredo ou serviço externo é introduzido."
+  "dependsOn": [
+    "d465fd2b-6dea-4a49-a723-58e6b6b4cebe"
   ],
-  "priority": 1,
+  "acceptanceCriteria": [
+    "POST /api/todos aceita `low`, `medium` e `high`, persiste o valor e o devolve na resposta.",
+    "POST legado contendo somente description continua válido e cria a tarefa com prioridade `medium`.",
+    "Valor explícito fora do enum é rejeitado com HTTP 400 sem persistir uma tarefa.",
+    "Respostas de POST, GET /api/todos e GET /api/todos/:id incluem prioridade efetiva.",
+    "O fluxo backend cria e consulta novamente tarefas nas três prioridades, preserva prioridade após conclusão e continua permitindo exclusão.",
+    "Testes de contrato, integração e E2E do backend são atualizados e executados com sucesso."
+  ],
+  "priority": 2,
   "iteration": 1,
   "canRunInParallel": false,
-  "executionGroup": "backend-domain",
+  "executionGroup": "backend-api",
   "createdBy": "planner",
   "createdAt": "2026-08-30T13:51:54.008Z",
-  "updatedAt": "2026-08-30T22:24:00.042Z",
-  "qaAttempts": 0,
-  "codeReviewRejections": 0,
-  "qaFailures": 0,
-  "regressionFailures": 0,
-  "storyReviewRejections": 0,
+  "updatedAt": "2026-08-31T01:01:41.091Z",
   "error": null,
+  "qaAttempts": 0,
   "reusedCapabilityIds": [],
   "latestQaPlan": {
     "profile": {
@@ -48,18 +46,29 @@
         "workingDirectory": "/workspace",
         "timeoutMs": 120000,
         "source": "existing",
-        "reason": "Validates the changed Priority, Todo, TodoTO, repository, use-case, and Fastify adapter types using the existing backend TypeScript gate.",
+        "reason": "Validates the changed Fastify JSON schemas, inferred request types, canonical Priority enum reuse, and handler-to-use-case contract with the existing backend TypeScript gate.",
         "runtimeRequired": false
       },
       {
-        "id": "backend-tests",
-        "layer": "unit",
+        "id": "todo-rest-contract",
+        "layer": "api",
         "required": true,
-        "command": "npm run test -w backend -- run",
+        "command": "npm run test -w backend -- run infrastructure/incoming.test.ts",
         "workingDirectory": "/workspace",
         "timeoutMs": 120000,
         "source": "existing",
-        "reason": "Runs the complete non-interactive backend Vitest suite, covering canonical priorities, legacy medium defaults, repository materialization, application reads, status preservation, and existing Fastify behavior. A separate API check is unnecessary because this Story intentionally leaves the HTTP contract unchanged.",
+        "reason": "Runs the HTTP contract/integration suite against a real local Fastify listener. It verifies all three explicit priorities, legacy omission, rejection of an invalid enum before the use case is called, and effective priority serialization from POST and both GET routes.",
+        "runtimeRequired": false
+      },
+      {
+        "id": "backend-todo-flow-e2e",
+        "layer": "e2e",
+        "required": true,
+        "command": "npm run test -w backend -- run main/main.e2e.test.ts",
+        "workingDirectory": "/workspace",
+        "timeoutMs": 120000,
+        "source": "existing",
+        "reason": "Exercises the complete backend stack over HTTP with real use cases and the in-memory repository: invalid input does not persist, all priorities and the legacy medium default survive subsequent reads and completion, and deletion remains functional.",
         "runtimeRequired": false
       },
       {
@@ -70,12 +79,12 @@
         "workingDirectory": "/workspace",
         "timeoutMs": 30000,
         "source": "generated",
-        "reason": "Enforces the mandatory no-secrets-in-git constitution rule over added product lines without credentials, dependencies, or external services.",
+        "reason": "Enforces the mandatory no-secrets-in-git constitution rule over added product lines without credentials, external services, or new dependencies.",
         "runtimeRequired": false
       }
     ],
     "provisioning": [],
-    "rationale": "This is a backend-only TypeScript domain, application, and in-memory persistence change. The smallest sufficient plan is the existing backend typecheck and complete deterministic Vitest suite, plus a local changed-line secret scan required by the Constitution. The backend has no build script. Browser E2E, frontend checks, and smoke testing are unrelated to this Story. Separate API validation is omitted because the reviewed implementation deliberately preserves the current REST representation for a later Story. No catalog capability fits this scope or warrants additional tooling."
+    "rationale": "This Story changes only the TypeScript Fastify REST boundary and its backend HTTP flow. The smallest sufficient plan is the existing backend typecheck, the focused REST contract/integration suite, the focused full-stack backend E2E suite explicitly required by the acceptance criteria, and the mandatory local secret scan. The tests start isolated Fastify listeners themselves and require no external runtime. A separate unit layer would duplicate domain and application behavior already delivered by the prerequisite Story; the E2E flow covers their relevant integration here. There is no backend build or lint script, browser UI is out of scope, and a separate smoke check would duplicate the two real-listener HTTP suites. No temporary provisioning or catalog capability is needed."
   },
   "latestQaResults": [
     {
@@ -83,23 +92,40 @@
       "layer": "typecheck",
       "status": "passed",
       "command": "npm run check -w backend",
-      "summary": "Backend TypeScript validation passed without diagnostics.",
+      "summary": "Backend TypeScript validation completed without diagnostics.",
       "evidence": [
         "Exit code 0.",
-        "The `tsc` check covered the changed domain, application, repository, and Fastify adapter types."
+        "Fastify schemas infer the optional request priority from the canonical domain enum.",
+        "The handler-to-use-case and effective Todo response contracts compile successfully."
       ]
     },
     {
-      "id": "backend-tests",
-      "layer": "unit",
+      "id": "todo-rest-contract",
+      "layer": "api",
       "status": "passed",
-      "command": "npm run test -w backend -- run",
-      "summary": "The complete backend Vitest suite passed and exercises the Story's acceptance criteria.",
+      "command": "npm run test -w backend -- run infrastructure/incoming.test.ts",
+      "summary": "The focused REST contract suite passed against a real local Fastify listener.",
       "evidence": [
         "Exit code 0.",
-        "9 test files passed; 50 tests passed.",
-        "Coverage includes all three canonical priorities, omitted-priority defaulting to medium, legacy record materialization, application reads, and priority preservation during status changes.",
-        "Existing Fastify adapter and main end-to-end backend tests also passed."
+        "1 test file passed; 13 tests passed.",
+        "POST accepts low, medium, and high and forwards each value.",
+        "Legacy omission remains valid and returns effective medium priority.",
+        "Unknown priority returns HTTP 400 before createTodo is invoked.",
+        "POST, collection GET, and individual GET serialize effective priority."
+      ]
+    },
+    {
+      "id": "backend-todo-flow-e2e",
+      "layer": "e2e",
+      "status": "passed",
+      "command": "npm run test -w backend -- run main/main.e2e.test.ts",
+      "summary": "The complete backend HTTP flow passed with real use cases and in-memory persistence.",
+      "evidence": [
+        "Exit code 0.",
+        "1 test file passed; 1 comprehensive E2E test passed.",
+        "Invalid priority produced HTTP 400 and did not persist a task.",
+        "All three explicit priorities and the legacy medium default survived POST and subsequent GET requests.",
+        "Priority remained unchanged after completion, and all tasks could still be deleted."
       ]
     },
     {
@@ -111,22 +137,67 @@
       "evidence": [
         "Exit code 0.",
         "The scan produced no matches.",
-        "Manual inspection of the untracked domain test also found no secrets."
+        "No new product dependencies or external services were introduced."
       ]
     }
   ],
   "latestRegressionPlan": {
-    "strategy": "No regression checks are selected because the authoritative regression context contains no previous DONE Stories. Validation of the current Story belongs to its QA plan, not the historical regression suite.",
-    "protectedStories": [],
-    "checks": [],
+    "strategy": "Run one focused, non-interactive Vitest regression check covering the prior Story’s domain, application, and in-memory persistence behavior. Exclude typecheck, security scanning, REST contract, and E2E checks because they are either non-behavioral regression evidence or already belong to the current Story’s QA plan.",
+    "protectedStories": [
+      {
+        "storyId": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+        "seq": 1,
+        "title": "Adicionar prioridade ao domínio e à persistência em memória",
+        "commit": "28e0de8b1632c004587533c189f3bca6eac354ee",
+        "acceptanceCriteria": [
+          "Todo materializado pelo backend possui prioridade efetiva `low`, `medium` ou `high`.",
+          "CreateTodo persiste cada um dos três valores e usa `medium` quando a prioridade é omitida por um cliente legado.",
+          "GetTodo e GetAllTodos retornam `medium` para registros legados sem prioridade.",
+          "MarkTodoStatus altera somente `done` e preserva id, descrição e prioridade, inclusive para registros legados normalizados.",
+          "Testes automatizados de domínio, casos de uso e repositório em memória cobrem os três valores, o default legado e a preservação durante conclusão.",
+          "Os testes backend afetados são executados com sucesso e nenhum segredo ou serviço externo é introduzido."
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "id": "priority-domain-persistence-regression",
+        "layer": "unit",
+        "required": true,
+        "command": "npm run test -w backend -- run domain/todo.test.ts application/create-todo.test.ts application/get-todo.test.ts application/get-all-todos.test.ts application/mark-todo-status.test.ts infrastructure/outgoing.test.ts",
+        "workingDirectory": "/workspace",
+        "timeoutMs": 120000,
+        "sourceStoryIds": [
+          "d465fd2b-6dea-4a49-a723-58e6b6b4cebe"
+        ],
+        "reason": "Protects the canonical priority values, omitted-priority default, persistence of all priorities, normalization when reading legacy stored records, application query mapping, and preservation of identity, description, and priority during status changes. This focused subset avoids rerunning the prior Story’s entire backend suite and avoids duplicating the current Story’s REST and E2E checks."
+      }
+    ],
     "omittedStoryIds": [],
-    "rationale": "No historical regression baseline exists: completedStories is empty. Therefore, there is no previously delivered Story behavior to protect or omit, and rerunning the current Story's QA checks would not constitute historical regression coverage."
+    "rationale": "There is one prior DONE Story and it has meaningful domain behavior, so it is fully protected. A single focused unit command is sufficient because these tests directly exercise every historical compatibility property that the current REST changes could regress, including the important stored-record legacy path that the current HTTP E2E flow does not independently construct. The prior typecheck is omitted because compilation alone is not behavioral regression evidence. Its changed-line secret scan is not repeated here because it does not protect historical product behavior and the current QA plan already enforces the binding no-secrets rule. Current REST contract and backend E2E checks remain part of the current Story’s QA plan and need not be duplicated as historical regression checks."
   },
-  "latestRegressionResults": [],
+  "latestRegressionResults": [
+    {
+      "id": "priority-domain-persistence-regression",
+      "layer": "unit",
+      "status": "passed",
+      "command": "npm run test -w backend -- run domain/todo.test.ts application/create-todo.test.ts application/get-todo.test.ts application/get-all-todos.test.ts application/mark-todo-status.test.ts infrastructure/outgoing.test.ts",
+      "sourceStoryIds": [
+        "d465fd2b-6dea-4a49-a723-58e6b6b4cebe"
+      ],
+      "summary": "Priority domain, application, legacy normalization, status preservation, and in-memory persistence regression tests passed.",
+      "evidence": [
+        "Command exited with code 0.",
+        "Vitest reported 6 passed test files out of 6.",
+        "Vitest reported 35 passed tests out of 35.",
+        "Completed in 6.13 seconds; no dependency provisioning was required."
+      ]
+    }
+  ],
   "latestDoD": {
     "version": 1,
     "satisfied": false,
-    "evaluatedAt": "2026-08-30T22:19:33.661Z",
+    "evaluatedAt": "2026-08-30T22:44:14.078Z",
     "gates": [
       {
         "key": "story_review",
@@ -146,12 +217,12 @@
         "reason": "Developer produced an implementation.",
         "evidence": [
           "status=implemented",
-          "developer-test: npm ci",
+          "developer-test: npm ci (passed)",
           "developer-test: npm run check -w backend (passed)",
-          "developer-test: npm run test -w backend -- run (passed: 9 files, 50 tests)",
-          "developer-test: npx prettier --check backend/domain backend/application backend/infrastructure (passed)",
+          "developer-test: npm run test -w backend -- run (passed: 9 files, 51 tests)",
+          "developer-test: npx prettier --check backend/infrastructure/incoming.ts backend/infrastructure/incoming.test.ts backend/main/main.e2e.test.ts (passed)",
           "developer-test: git diff --check (passed)",
-          "developer-test: Changed-file secret scan excluding .factory (passed)"
+          "developer-test: Changed-line secret scan excluding .factory (passed)"
         ]
       },
       {
@@ -172,7 +243,8 @@
         "reason": "All required non-build QA checks passed.",
         "evidence": [
           "typecheck:backend-typecheck=passed",
-          "unit:backend-tests=passed",
+          "api:todo-rest-contract=passed",
+          "e2e:backend-todo-flow-e2e=passed",
           "security:changed-files-secret-scan=passed"
         ]
       },
@@ -197,11 +269,11 @@
       {
         "key": "regression",
         "label": "Regression",
-        "required": false,
-        "status": "not_applicable",
-        "reason": "No previously delivered Story exists yet, so there is no historical regression baseline.",
+        "required": true,
+        "status": "passed",
+        "reason": "Previously delivered behavior passed the selected regression baseline.",
         "evidence": [
-          "protectedStories=none"
+          "protectedStories=#1"
         ]
       },
       {
@@ -211,11 +283,11 @@
         "status": "pending",
         "reason": "Story branch is committed, but delivery merge to the main project repository is still pending.",
         "evidence": [
-          "5c0182869daacf81e5f6681037b742db03bcd105"
+          "088c30f4fcd2d704860b8039afd3e169babf568d"
         ]
       }
     ],
-    "commit": "5c0182869daacf81e5f6681037b742db03bcd105"
+    "commit": "088c30f4fcd2d704860b8039afd3e169babf568d"
   },
-  "commit": "5c0182869daacf81e5f6681037b742db03bcd105"
+  "commit": "088c30f4fcd2d704860b8039afd3e169babf568d"
 }

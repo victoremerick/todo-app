@@ -49,7 +49,7 @@ describe("REST api", () => {
 
         await expect(call).resolves.toMatchObject({
             status: 200,
-            data: todos.map(({ priority: _priority, ...todo }) => todo),
+            data: todos,
         });
     });
 
@@ -64,7 +64,7 @@ describe("REST api", () => {
 
         await expect(call).resolves.toMatchObject({
             status: 200,
-            data: { id: todo.id, description: todo.description, done: todo.done },
+            data: todo,
         });
         expect(useCases.getTodo).toHaveBeenCalledWith({ id: todo.id });
     });
@@ -87,28 +87,53 @@ describe("REST api", () => {
         });
     });
 
-    test("POST /api/todos calls createTodo ", async () => {
-        const expectedTodo = aTodo({ description: "Get groceries" });
-        useCases.createTodo.mockReturnValue({
-            status: "OK",
-            result: expectedTodo,
-        });
+    test.each(["low", "medium", "high"] as const)(
+        "POST /api/todos accepts and returns %s priority",
+        async (priority) => {
+            const expectedTodo = aTodo({ description: "Get groceries", priority });
+            useCases.createTodo.mockReturnValue({
+                status: "OK",
+                result: expectedTodo,
+            });
 
-        const call = client.post("/api/todos", {
-            description: expectedTodo.description,
-        });
-
-        await expect(call).resolves.toMatchObject({
-            status: 200,
-            data: {
-                id: expectedTodo.id,
+            const call = client.post("/api/todos", {
                 description: expectedTodo.description,
-                done: expectedTodo.done,
-            },
-        });
+                priority,
+            });
+
+            await expect(call).resolves.toMatchObject({
+                status: 200,
+                data: expectedTodo,
+            });
+            expect(useCases.createTodo).toHaveBeenCalledWith({
+                description: expectedTodo.description,
+                priority,
+            });
+        },
+    );
+
+    test("POST /api/todos accepts a legacy request without priority", async () => {
+        const expectedTodo = aTodo({ description: "Legacy client" });
+        useCases.createTodo.mockReturnValue({ status: "OK", result: expectedTodo });
+        const call = client.post("/api/todos", { description: expectedTodo.description });
+
+        await expect(call).resolves.toMatchObject({ status: 200, data: expectedTodo });
         expect(useCases.createTodo).toHaveBeenCalledWith({
             description: expectedTodo.description,
+            priority: undefined,
         });
+    });
+
+    test("POST /api/todos rejects an unknown priority before creating a todo", async () => {
+        const call = client
+            .post("/api/todos", { description: "Invalid", priority: "urgent" })
+            .catch((e) => e.response);
+
+        await expect(call).resolves.toMatchObject({
+            status: 400,
+            data: { code: "FST_ERR_VALIDATION" },
+        });
+        expect(useCases.createTodo).not.toHaveBeenCalled();
     });
 
     test("POST /api/todos returns 400 if createTodo fails", async () => {
