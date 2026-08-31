@@ -1,185 +1,5 @@
 [
   {
-    "id": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "name": "Backward-Compatible Required Field Materialization",
-    "status": "validated",
-    "category": "data-compatibility",
-    "description": "Expand a TypeScript domain, REST API, and frontend HTTP client with a required closed-value field while accepting legacy requests, stored records, and successful responses that omit it. Canonical boundary normalizers supply the default, reject malformed explicit values, and expose one effective representation to application and UI consumers.",
-    "aliases": [
-      "legacy record normalization",
-      "expand-first domain evolution",
-      "read-time default materialization",
-      "optional storage to required domain field",
-      "backward-compatible REST field addition",
-      "Fastify additive API evolution",
-      "legacy request defaulting",
-      "legacy response normalization",
-      "frontend compatibility boundary",
-      "defensive API response materialization"
-    ],
-    "technologies": [
-      "TypeScript",
-      "Vitest",
-      "in-memory repository pattern",
-      "Fastify",
-      "@fastify/type-provider-json-schema-to-ts",
-      "JSON Schema",
-      "React",
-      "TanStack Query",
-      "Testing Library",
-      "MSW"
-    ],
-    "prerequisites": [
-      "A domain model with a canonical closed-value type and deterministic default.",
-      "A repository boundary capable of distinguishing stored representations from materialized domain objects.",
-      "A compatibility window in which legacy inputs or records may omit the new field.",
-      "A compatibility window in which legacy creation requests or stored records may omit the new field.",
-      "A Fastify REST adapter using JSON Schema for runtime request validation and response serialization.",
-      "A canonical closed-value type with a deterministic default.",
-      "A compatibility window in which legacy requests, stored records, or successful responses may omit the new field.",
-      "Runtime validation at server and client trust boundaries.",
-      "A mutation/query layer capable of normalizing responses before exposing them to UI consumers."
-    ],
-    "constitutionConstraints": [
-      "Functional changes must include or update relevant automated tests and those tests must pass before completion.",
-      "No credentials, tokens, private keys, passwords, or other real secrets may be committed.",
-      "Functional changes must include or update relevant automated tests, and those tests must pass before completion.",
-      "Contract and compatibility behavior must be covered through real HTTP listener tests as well as focused domain and persistence tests.",
-      "Compatibility behavior must have focused boundary tests and integration coverage."
-    ],
-    "architectureConstraints": [
-      "Keep the canonical type and defaulting rule in the dependency-free domain layer.",
-      "Represent legacy optionality only in input or stored-record types; materialized domain objects must contain the effective required value.",
-      "Apply normalization at creation and repository read boundaries so application consumers receive one invariant representation.",
-      "Preserve unrelated fields during partial logical updates.",
-      "Treat in-memory storage as process-lifetime persistence; do not imply restart durability or database migration.",
-      "Validate untrusted transport values at the runtime adapter boundary; TypeScript types alone are insufficient.",
-      "Keep the canonical value set, derived type, and defaulting rule in the dependency-free domain layer.",
-      "Represent legacy optionality only in compatibility-facing request, command, or stored-record types; materialized domain objects and REST responses must contain the effective required value.",
-      "Reuse the canonical runtime value set in transport schemas so runtime validation and compile-time types remain aligned.",
-      "Reject invalid explicit transport values before invoking application use cases or mutating persistence.",
-      "Apply normalization at creation and repository read boundaries so application and transport consumers receive one invariant representation.",
-      "Declare the effective field as required in every resource response schema to prevent accidental omission during serialization.",
-      "Preserve unrelated fields during focused updates.",
-      "Keep the canonical values and default semantically aligned across domain, transport, and frontend contracts.",
-      "Allow omission only at compatibility-facing boundaries; materialized domain objects, REST responses, and frontend transfer objects must contain the effective field.",
-      "Default only true absence; reject explicit null and unknown values.",
-      "Normalize successful HTTP responses before they enter TanStack Query caches or UI consumers.",
-      "Validate untrusted values at runtime rather than relying only on TypeScript assertions.",
-      "Preserve user input after failed mutations and reset compatibility-backed defaults only after success."
-    ],
-    "contracts": [
-      {
-        "name": "Canonical Closed-Value Contract",
-        "kind": "module",
-        "description": "The effective field belongs to a fixed value set; true absence maps to one documented default and is not a separate application state."
-      },
-      {
-        "name": "Legacy Input Compatibility Contract",
-        "kind": "api",
-        "description": "Legacy creation requests may omit the field, while explicit values must belong to the canonical set."
-      },
-      {
-        "name": "Effective Resource Representation Contract",
-        "kind": "api",
-        "description": "Server resource responses and normalized frontend transfer objects always expose the effective field."
-      },
-      {
-        "name": "Client Response Materialization Contract",
-        "kind": "api",
-        "description": "The frontend converts a successful legacy response with an absent field to the canonical default, preserves valid explicit values, and rejects null, unknown, or structurally malformed responses."
-      },
-      {
-        "name": "Mutation Form State Contract",
-        "kind": "module",
-        "description": "The form sends the selected canonical value, resets it to the default only after successful creation, and preserves it after failure."
-      },
-      {
-        "name": "Repository Materialization Contract",
-        "kind": "storage",
-        "description": "Legacy stored records may omit the field, but repository reads return fully materialized domain objects."
-      }
-    ],
-    "reusableAssets": [
-      {
-        "path": "frontend/src/lib/api.ts",
-        "kind": "source",
-        "purpose": "Demonstrates runtime materialization of legacy single-resource and collection responses, preservation of canonical values, and rejection of malformed explicit values."
-      },
-      {
-        "path": "frontend/src/lib/api.test.ts",
-        "kind": "test",
-        "purpose": "Verifies absent-field defaulting, preservation of every canonical value, and rejection of unknown or null explicit values."
-      },
-      {
-        "path": "frontend/src/components/add-todo/use-add-todo.ts",
-        "kind": "source",
-        "purpose": "Applies response normalization at the mutation boundary before data reaches TanStack Query consumers and invalidates the collection after success."
-      },
-      {
-        "path": "frontend/src/components/add-todo/index.tsx",
-        "kind": "source",
-        "purpose": "Demonstrates an accessible native closed-value selector whose canonical default is reset only after successful mutation."
-      },
-      {
-        "path": "frontend/src/components/add-todo/add-todo.test.tsx",
-        "kind": "test",
-        "purpose": "Provides MSW-backed component coverage for accessible options, default selection, all canonical payloads, success reset, failure preservation, validation, and query refresh."
-      },
-      {
-        "path": "frontend/src/test-lib/test-server.ts",
-        "kind": "test",
-        "purpose": "Supplies the reusable MSW HTTP boundary used by component integration tests."
-      },
-      {
-        "path": "backend/domain/todo.ts",
-        "kind": "source",
-        "purpose": "Defines the canonical value set, derived union, required domain field, and default normalizer."
-      },
-      {
-        "path": "backend/infrastructure/incoming.ts",
-        "kind": "source",
-        "purpose": "Demonstrates server-side enum validation, legacy omission support, and effective response serialization."
-      },
-      {
-        "path": "backend/infrastructure/outgoing.ts",
-        "kind": "source",
-        "purpose": "Separates legacy-tolerant storage from required materialized domain objects."
-      }
-    ],
-    "implementationGuide": [
-      "Define the closed value set and canonical default explicitly; keep server and client representations aligned.",
-      "Make the field optional only in legacy-facing request, stored-record, and raw-response shapes; expose it as required after normalization.",
-      "At each trust boundary, distinguish absence from explicit invalid values: default undefined, but reject null and unknown values.",
-      "Pass successful fetch results through single-resource or collection normalizers before returning them from query and mutation functions.",
-      "Use a controlled native select initialized to the canonical default and send its canonical value in the creation command.",
-      "Reset form values only in the mutation success callback; preserve them when validation or HTTP submission fails.",
-      "Invalidate the relevant query after creation so the materialized resource is consultable through the normal read path.",
-      "Test all canonical values, legacy omission, explicit invalid values, accessible option labels, outgoing payloads, success reset, failure preservation, and refreshed-query visibility with Vitest, Testing Library, and MSW."
-    ],
-    "validation": {
-      "sourceRequirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
-      "sourceProjectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
-      "sourceStoryId": "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
-      "sourceCommit": "3bc30f319b576072e3e7139252ee3ede5a7c2e12",
-      "qaLayers": [
-        "typecheck",
-        "unit",
-        "integration",
-        "lint",
-        "build",
-        "security"
-      ],
-      "regressionProtected": true,
-      "validatedAt": "2026-08-31T02:19:50.656Z"
-    },
-    "usageCount": 0,
-    "lastUsedAt": null,
-    "createdAt": "2026-08-30T22:34:48.833Z",
-    "updatedAt": "2026-08-31T02:19:50.656Z"
-  },
-  {
     "id": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
     "key": "static-client-only-web-runtime",
     "name": "Static Client-Only Web Application Foundation",
@@ -668,6 +488,294 @@
     "updatedAt": "2026-08-24T20:02:19.945Z"
   },
   {
+    "id": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "name": "Backward-Compatible Required Field Materialization",
+    "status": "validated",
+    "category": "data-compatibility",
+    "description": "Expand a TypeScript domain, REST API, frontend HTTP client, and React collection UI with a required closed-value field while accepting legacy inputs and records that omit it. Boundary normalizers materialize a canonical default, enabling immutable client-side filtering, readable labels, global aggregates, and existing item actions to operate on one effective representation.",
+    "aliases": [
+      "legacy record normalization",
+      "expand-first domain evolution",
+      "read-time default materialization",
+      "optional storage to required domain field",
+      "backward-compatible REST field addition",
+      "Fastify additive API evolution",
+      "legacy request defaulting",
+      "legacy response normalization",
+      "frontend compatibility boundary",
+      "defensive API response materialization",
+      "immutable categorical filtering",
+      "legacy-safe collection filtering"
+    ],
+    "technologies": [
+      "TypeScript",
+      "Vitest",
+      "in-memory repository pattern",
+      "Fastify",
+      "@fastify/type-provider-json-schema-to-ts",
+      "JSON Schema",
+      "React",
+      "TanStack Query",
+      "Testing Library",
+      "MSW",
+      "Vite"
+    ],
+    "prerequisites": [
+      "A domain model with a canonical closed-value type and deterministic default.",
+      "A repository boundary capable of distinguishing stored representations from materialized domain objects.",
+      "A compatibility window in which legacy inputs or records may omit the new field.",
+      "A compatibility window in which legacy creation requests or stored records may omit the new field.",
+      "A Fastify REST adapter using JSON Schema for runtime request validation and response serialization.",
+      "A canonical closed-value type with a deterministic default.",
+      "A compatibility window in which legacy requests, stored records, or successful responses may omit the new field.",
+      "Runtime validation at server and client trust boundaries.",
+      "A mutation/query layer capable of normalizing responses before exposing them to UI consumers.",
+      "Compatibility-facing boundaries where legacy inputs, records, or responses may omit the field.",
+      "A query layer that normalizes responses before exposing them to UI consumers."
+    ],
+    "constitutionConstraints": [
+      "Functional changes must include or update relevant automated tests and those tests must pass before completion.",
+      "No credentials, tokens, private keys, passwords, or other real secrets may be committed.",
+      "Functional changes must include or update relevant automated tests, and those tests must pass before completion.",
+      "Contract and compatibility behavior must be covered through real HTTP listener tests as well as focused domain and persistence tests.",
+      "Compatibility behavior must have focused boundary tests and integration coverage.",
+      "Functional changes must include relevant automated tests and those tests must pass before completion.",
+      "Compatibility, immutability, accessibility, aggregate semantics, and item actions must have focused integration coverage."
+    ],
+    "architectureConstraints": [
+      "Keep the canonical type and defaulting rule in the dependency-free domain layer.",
+      "Represent legacy optionality only in input or stored-record types; materialized domain objects must contain the effective required value.",
+      "Apply normalization at creation and repository read boundaries so application consumers receive one invariant representation.",
+      "Preserve unrelated fields during partial logical updates.",
+      "Treat in-memory storage as process-lifetime persistence; do not imply restart durability or database migration.",
+      "Validate untrusted transport values at the runtime adapter boundary; TypeScript types alone are insufficient.",
+      "Keep the canonical value set, derived type, and defaulting rule in the dependency-free domain layer.",
+      "Represent legacy optionality only in compatibility-facing request, command, or stored-record types; materialized domain objects and REST responses must contain the effective required value.",
+      "Reuse the canonical runtime value set in transport schemas so runtime validation and compile-time types remain aligned.",
+      "Reject invalid explicit transport values before invoking application use cases or mutating persistence.",
+      "Apply normalization at creation and repository read boundaries so application and transport consumers receive one invariant representation.",
+      "Declare the effective field as required in every resource response schema to prevent accidental omission during serialization.",
+      "Preserve unrelated fields during focused updates.",
+      "Keep the canonical values and default semantically aligned across domain, transport, and frontend contracts.",
+      "Allow omission only at compatibility-facing boundaries; materialized domain objects, REST responses, and frontend transfer objects must contain the effective field.",
+      "Default only true absence; reject explicit null and unknown values.",
+      "Normalize successful HTTP responses before they enter TanStack Query caches or UI consumers.",
+      "Validate untrusted values at runtime rather than relying only on TypeScript assertions.",
+      "Preserve user input after failed mutations and reset compatibility-backed defaults only after success.",
+      "Keep the canonical value set and defaulting rule aligned across domain, transport, and frontend contracts.",
+      "Default only true absence and reject malformed explicit values at trust boundaries.",
+      "Normalize successful responses before they enter TanStack Query caches or UI consumers.",
+      "Derive filtered collections without mutating query-owned data.",
+      "Compute global aggregates from the complete normalized collection rather than the filtered view.",
+      "Keep item mutations keyed by stable identity so completion and deletion continue working under active filters.",
+      "Expose categorical values and active filter state programmatically and as readable text, without relying exclusively on color."
+    ],
+    "contracts": [
+      {
+        "name": "Canonical Closed-Value Contract",
+        "kind": "module",
+        "description": "The effective field belongs to a fixed value set; true absence maps to one documented default."
+      },
+      {
+        "name": "Effective Resource Representation Contract",
+        "kind": "api",
+        "description": "Server responses and normalized frontend transfer objects always expose the effective field."
+      },
+      {
+        "name": "Client Response Materialization Contract",
+        "kind": "api",
+        "description": "The frontend materializes absent legacy values before caching while preserving valid explicit values and rejecting malformed values."
+      },
+      {
+        "name": "Immutable Filter Projection Contract",
+        "kind": "module",
+        "description": "The visible collection is derived from normalized query data without mutating the source collection or triggering mutations."
+      },
+      {
+        "name": "Global Aggregate Contract",
+        "kind": "module",
+        "description": "Collection-wide counts retain their global semantics regardless of the active local filter."
+      },
+      {
+        "name": "Filtered Item Action Contract",
+        "kind": "module",
+        "description": "Identity-based completion and deletion remain available under any active filter, and focused updates preserve the categorical field."
+      },
+      {
+        "name": "Accessible Category Presentation Contract",
+        "kind": "module",
+        "description": "Items expose readable category labels and filter controls expose accessible names plus programmatic active state."
+      }
+    ],
+    "reusableAssets": [
+      {
+        "path": "frontend/src/lib/api.ts",
+        "kind": "source",
+        "purpose": "Materializes legacy single-resource and collection responses into the effective frontend representation."
+      },
+      {
+        "path": "frontend/src/components/todo-list/index.tsx",
+        "kind": "source",
+        "purpose": "Demonstrates typed local filter state, immutable collection projection, accessible pressed-state controls, and global aggregate preservation."
+      },
+      {
+        "path": "frontend/src/components/todo-item/index.tsx",
+        "kind": "source",
+        "purpose": "Maps canonical values to readable labels while retaining identity-based completion and deletion actions."
+      },
+      {
+        "path": "frontend/src/components/todo-list/todo-list.test.tsx",
+        "kind": "test",
+        "purpose": "Covers every filter, accessible active state, readable labels, frozen legacy input, global counts, completion-field preservation, and deletion under an active filter."
+      },
+      {
+        "path": "frontend/src/test-lib/test-server.ts",
+        "kind": "test",
+        "purpose": "Provides the reusable MSW-backed HTTP boundary for collection and mutation integration tests."
+      }
+    ],
+    "implementationGuide": [
+      "Define the canonical value set, readable label mapping, and deterministic legacy default.",
+      "Normalize collection responses before returning data to TanStack Query consumers.",
+      "Represent filter state as an all sentinel or canonical value, with all selected initially.",
+      "Derive the visible collection using a non-mutating filter operation and continue passing the complete collection to global aggregates.",
+      "Render native buttons with accessible names and aria-pressed state, and render category text independently of color.",
+      "Keep item actions bound to stable resource identifiers and ensure focused updates preserve unrelated fields.",
+      "Test all categories, legacy omission, frozen-source immutability, active-state accessibility, global counts, and completion/deletion under an active filter."
+    ],
+    "validation": {
+      "sourceRequirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+      "sourceProjectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+      "sourceStoryId": "4d5aa218-79dc-4836-b167-001de771f2bc",
+      "sourceCommit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576",
+      "qaLayers": [
+        "typecheck",
+        "integration",
+        "lint",
+        "build",
+        "security"
+      ],
+      "regressionProtected": true,
+      "validatedAt": "2026-08-31T03:29:22.151Z"
+    },
+    "usageCount": 1,
+    "lastUsedAt": "2026-08-31T03:29:22.154Z",
+    "createdAt": "2026-08-30T22:34:48.833Z",
+    "updatedAt": "2026-08-31T03:29:22.154Z"
+  },
+  {
+    "id": "a18d7438-565a-4696-8eff-42e99790018a",
+    "key": "canonical-finite-number-result-formatting",
+    "name": "Canonical Finite Number Result Formatting",
+    "status": "validated",
+    "category": "data-formatting",
+    "description": "Pure JavaScript module that converts finite numeric results into a deterministic, editable canonical string: integers omit decimals, non-integers are rounded to at most 10 decimal places, trailing zeros are removed, the decimal separator is a point, and signed or precision-rounded zero is normalized to `0`.",
+    "aliases": [
+      "result formatter",
+      "canonical number formatter",
+      "numeric result formatting",
+      "decimal precision formatter",
+      "display and reuse number formatting",
+      "trailing-zero removal",
+      "finite number serialization"
+    ],
+    "technologies": [
+      "JavaScript ES modules",
+      "Native JavaScript Number and String APIs",
+      "Node.js test runner",
+      "npm"
+    ],
+    "prerequisites": [
+      "A JavaScript ES module runtime",
+      "Finite JavaScript number values supplied by the caller",
+      "Node.js 20 or later and npm for executing the validated tests"
+    ],
+    "constitutionConstraints": [
+      "Functional changes must include or update relevant automated tests, and those tests must pass before delivery.",
+      "Real credentials, tokens, passwords, private keys, and other secrets must never be committed."
+    ],
+    "architectureConstraints": [
+      "The formatter must remain a pure module without DOM, controller, network, persistence, or mathematical-operation dependencies.",
+      "The public function accepts only finite values whose JavaScript type is `number`; invalid types, NaN, and infinities are rejected explicitly.",
+      "Canonical output uses a point as the decimal separator and is suitable for both display and reuse as editable numeric input.",
+      "Integer output has no decimal part; non-integer output has at most 10 decimal places with rounding and trailing-zero removal.",
+      "Negative zero and values whose magnitude rounds below the supported precision are represented as `0`.",
+      "Changes to maximum precision, decimal separator, invalid-input behavior, or zero normalization require compatibility analysis.",
+      "Tests must remain deterministic, local, and independent of external services or shared state."
+    ],
+    "contracts": [
+      {
+        "name": "Canonical Result Formatting Contract",
+        "kind": "module",
+        "description": "`formatResult(value)` accepts a finite JavaScript number and returns a canonical decimal string with at most 10 fractional digits, rounding when necessary, removing unnecessary trailing zeros, and omitting the decimal part for integers."
+      },
+      {
+        "name": "Invalid Numeric Input Contract",
+        "kind": "module",
+        "description": "Values that are not JavaScript numbers or are NaN, positive infinity, or negative infinity cause an explicit TypeError rather than producing misleading output."
+      },
+      {
+        "name": "Display and Editable-Reuse Contract",
+        "kind": "runtime",
+        "description": "The returned point-decimal string is stable for presentation and can be placed back into an editable numeric field without a separate representation conversion."
+      },
+      {
+        "name": "Pure Formatting Boundary Contract",
+        "kind": "security",
+        "description": "The module uses only native numeric and string operations and has no access to the DOM, application controller, calculation rules, network, browser persistence, credentials, or external services."
+      }
+    ],
+    "reusableAssets": [
+      {
+        "path": "src/formatting/resultFormatter.js",
+        "kind": "source",
+        "purpose": "Implements the independently importable `formatResult` pure function and its canonical precision and zero-normalization policy."
+      },
+      {
+        "path": "tests/result-formatter.test.js",
+        "kind": "test",
+        "purpose": "Validates integers, canonical decimals, negatives, one-third rounding, ten-place precision, rounding carry, trailing-zero removal, signed zero, sub-precision values, and explicit rejection of invalid inputs."
+      },
+      {
+        "path": "README.md",
+        "kind": "documentation",
+        "purpose": "Documents the formatter within the module organization and the commands used to test and build the application."
+      },
+      {
+        "path": "package.json",
+        "kind": "config",
+        "purpose": "Provides the documented npm test command used to execute the validated formatter tests as part of the complete suite."
+      }
+    ],
+    "implementationGuide": [
+      "Copy the formatter module and its focused test file into an ES-module JavaScript project.",
+      "Keep the maximum decimal-place policy centralized in the formatter rather than duplicating rounding in callers.",
+      "Validate both type and finiteness before formatting so unsupported inputs fail explicitly.",
+      "Handle exact zero, signed zero, integers, bounded fixed-decimal conversion, trailing-zero removal, and rounded negative zero in that order.",
+      "Use the returned canonical string consistently wherever the same value must be displayed and later reused as numeric input.",
+      "Adapt the precision constant only when the consuming product defines a different compatibility contract, then update boundary and rounding-carry tests.",
+      "Run the focused Node.js tests and the complete project suite, build, and architectural-boundary checks after adaptation."
+    ],
+    "validation": {
+      "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
+      "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
+      "sourceStoryId": "32be5e29-4e15-4d4f-9c28-83f0e55c036f",
+      "sourceCommit": "f6fca1f98d08626b0bd6b1bf830678082b845d5a",
+      "qaLayers": [
+        "unit",
+        "build",
+        "security"
+      ],
+      "regressionProtected": true,
+      "validatedAt": "2026-08-24T18:33:43.425Z"
+    },
+    "usageCount": 2,
+    "lastUsedAt": "2026-08-24T19:58:41.532Z",
+    "createdAt": "2026-08-24T18:33:43.425Z",
+    "updatedAt": "2026-08-24T20:02:19.945Z"
+  },
+  {
     "id": "ab07be29-c5ce-416e-aa19-465119bd4f70",
     "key": "spring-boot-postgresql-flyway-foundation",
     "name": "Spring Boot PostgreSQL Flyway Foundation",
@@ -809,6 +917,120 @@
     "updatedAt": "2026-08-25T22:23:09.735Z"
   },
   {
+    "id": "e263539f-80c3-400c-abe5-870f7e32b8f8",
+    "key": "archunit-api-persistence-boundary",
+    "name": "ArchUnit API-to-Persistence Boundary Enforcement",
+    "status": "validated",
+    "category": "software-architecture",
+    "description": "Executable Java architecture boundary that prevents REST/API packages from depending directly on JPA, Spring Data, or persistence-adapter packages, backed by both a production conformance test and a negative regression fixture proving violations are detected.",
+    "aliases": [
+      "ArchUnit layer boundary",
+      "controller persistence isolation",
+      "API adapter dependency rule",
+      "hexagonal architecture conformance test",
+      "negative architecture regression fixture"
+    ],
+    "technologies": [
+      "Java 21",
+      "ArchUnit 1.4.1",
+      "JUnit 5",
+      "Spring Data JPA",
+      "Jakarta Persistence",
+      "Maven"
+    ],
+    "prerequisites": [
+      "A Java codebase with stable package conventions for API and persistence concerns",
+      "JUnit 5 test execution",
+      "ArchUnit available in the test scope"
+    ],
+    "constitutionConstraints": [
+      "Architectural constraints that protect maintainability must be enforced automatically rather than relying only on documentation.",
+      "Architecture tests must remain deterministic and local."
+    ],
+    "architectureConstraints": [
+      "Classes in API packages must not depend on persistence-adapter packages, Spring Data APIs, or Jakarta Persistence APIs.",
+      "The production conformance scan must exclude test classes.",
+      "A deliberately invalid test fixture must prove that the rule fails for the prohibited dependency.",
+      "Persistence access must flow through an application or domain-facing boundary rather than directly from controllers."
+    ],
+    "contracts": [
+      {
+        "name": "API Persistence Isolation Contract",
+        "kind": "module",
+        "description": "No class residing in an API package may depend on application persistence-adapter packages, Spring Data, or Jakarta Persistence."
+      },
+      {
+        "name": "Production Architecture Scan Contract",
+        "kind": "runtime",
+        "description": "The architecture test imports production classes under the application root and fails the build when a prohibited API dependency is found."
+      },
+      {
+        "name": "Rule Effectiveness Regression Contract",
+        "kind": "module",
+        "description": "A test-only API fixture with a prohibited JPA dependency must cause the same ArchUnit rule to raise an assertion identifying the fixture and dependency."
+      }
+    ],
+    "reusableAssets": [
+      {
+        "path": "src/test/java/br/com/estoque/ArchitectureTest.java",
+        "kind": "test",
+        "purpose": "Implements the production API-to-persistence dependency rule and production-only class import."
+      },
+      {
+        "path": "src/test/java/br/com/estoque/ArchitectureRuleRegressionTest.java",
+        "kind": "test",
+        "purpose": "Verifies through a negative fixture that the architecture rule detects and reports a forbidden dependency."
+      },
+      {
+        "path": "src/test/java/br/com/estoque/architecturefixture/api/ForbiddenController.java",
+        "kind": "test",
+        "purpose": "Provides the intentionally invalid JPA-dependent API fixture used to test rule effectiveness."
+      },
+      {
+        "path": "src/main/java/br/com/estoque/api/package-info.java",
+        "kind": "source",
+        "purpose": "Establishes the API package boundary targeted by the rule."
+      },
+      {
+        "path": "docs/PROJECT_GUIDELINES.md",
+        "kind": "documentation",
+        "purpose": "Documents the modular package responsibilities and dependency direction to preserve when adapting the rule."
+      },
+      {
+        "path": "pom.xml",
+        "kind": "config",
+        "purpose": "Declares ArchUnit and JUnit test dependencies used by the executable architecture checks."
+      }
+    ],
+    "implementationGuide": [
+      "Define stable package names for inbound API code and outbound persistence adapters before writing the rule.",
+      "Create an ArchUnit rule selecting API packages and prohibiting dependencies on persistence packages, Spring Data, and Jakarta Persistence.",
+      "Import only production classes for the conformance test so intentional test fixtures do not contaminate normal validation.",
+      "Route controllers through application services or ports that hide storage technology.",
+      "Add a small test-only class under an API-shaped fixture package that directly references a prohibited persistence type.",
+      "Run the same boundary definition against the fixture and assert that it fails with both the fixture class and forbidden dependency in the diagnostic.",
+      "Execute architecture checks in the standard Maven test lifecycle so boundary violations fail normal verification.",
+      "Update package matchers and negative fixtures together when adapting package conventions."
+    ],
+    "validation": {
+      "sourceRequirementId": "9c140dbd-328c-48c9-864f-b1de9abfeeb2",
+      "sourceProjectId": null,
+      "sourceStoryId": "3be11fb9-aa14-4b51-8064-6c984f51c030",
+      "sourceCommit": "c7b98887d188e644cb779fef55ef35f72e0c06f1",
+      "qaLayers": [
+        "unit",
+        "integration",
+        "security"
+      ],
+      "regressionProtected": true,
+      "validatedAt": "2026-08-25T14:04:40.711Z"
+    },
+    "usageCount": 1,
+    "lastUsedAt": "2026-08-25T22:23:09.735Z",
+    "createdAt": "2026-08-25T14:04:40.711Z",
+    "updatedAt": "2026-08-25T22:23:09.735Z"
+  },
+  {
     "id": "0dec9489-ed1d-4ba3-a7cb-22fac6bd0bd9",
     "key": "secret-safe-typed-authentication-configuration",
     "name": "Secret-Safe Typed Authentication Configuration",
@@ -917,116 +1139,5 @@
     "lastUsedAt": null,
     "createdAt": "2026-08-25T14:04:40.711Z",
     "updatedAt": "2026-08-25T14:04:40.711Z"
-  },
-  {
-    "id": "a18d7438-565a-4696-8eff-42e99790018a",
-    "key": "canonical-finite-number-result-formatting",
-    "name": "Canonical Finite Number Result Formatting",
-    "status": "validated",
-    "category": "data-formatting",
-    "description": "Pure JavaScript module that converts finite numeric results into a deterministic, editable canonical string: integers omit decimals, non-integers are rounded to at most 10 decimal places, trailing zeros are removed, the decimal separator is a point, and signed or precision-rounded zero is normalized to `0`.",
-    "aliases": [
-      "result formatter",
-      "canonical number formatter",
-      "numeric result formatting",
-      "decimal precision formatter",
-      "display and reuse number formatting",
-      "trailing-zero removal",
-      "finite number serialization"
-    ],
-    "technologies": [
-      "JavaScript ES modules",
-      "Native JavaScript Number and String APIs",
-      "Node.js test runner",
-      "npm"
-    ],
-    "prerequisites": [
-      "A JavaScript ES module runtime",
-      "Finite JavaScript number values supplied by the caller",
-      "Node.js 20 or later and npm for executing the validated tests"
-    ],
-    "constitutionConstraints": [
-      "Functional changes must include or update relevant automated tests, and those tests must pass before delivery.",
-      "Real credentials, tokens, passwords, private keys, and other secrets must never be committed."
-    ],
-    "architectureConstraints": [
-      "The formatter must remain a pure module without DOM, controller, network, persistence, or mathematical-operation dependencies.",
-      "The public function accepts only finite values whose JavaScript type is `number`; invalid types, NaN, and infinities are rejected explicitly.",
-      "Canonical output uses a point as the decimal separator and is suitable for both display and reuse as editable numeric input.",
-      "Integer output has no decimal part; non-integer output has at most 10 decimal places with rounding and trailing-zero removal.",
-      "Negative zero and values whose magnitude rounds below the supported precision are represented as `0`.",
-      "Changes to maximum precision, decimal separator, invalid-input behavior, or zero normalization require compatibility analysis.",
-      "Tests must remain deterministic, local, and independent of external services or shared state."
-    ],
-    "contracts": [
-      {
-        "name": "Canonical Result Formatting Contract",
-        "kind": "module",
-        "description": "`formatResult(value)` accepts a finite JavaScript number and returns a canonical decimal string with at most 10 fractional digits, rounding when necessary, removing unnecessary trailing zeros, and omitting the decimal part for integers."
-      },
-      {
-        "name": "Invalid Numeric Input Contract",
-        "kind": "module",
-        "description": "Values that are not JavaScript numbers or are NaN, positive infinity, or negative infinity cause an explicit TypeError rather than producing misleading output."
-      },
-      {
-        "name": "Display and Editable-Reuse Contract",
-        "kind": "runtime",
-        "description": "The returned point-decimal string is stable for presentation and can be placed back into an editable numeric field without a separate representation conversion."
-      },
-      {
-        "name": "Pure Formatting Boundary Contract",
-        "kind": "security",
-        "description": "The module uses only native numeric and string operations and has no access to the DOM, application controller, calculation rules, network, browser persistence, credentials, or external services."
-      }
-    ],
-    "reusableAssets": [
-      {
-        "path": "src/formatting/resultFormatter.js",
-        "kind": "source",
-        "purpose": "Implements the independently importable `formatResult` pure function and its canonical precision and zero-normalization policy."
-      },
-      {
-        "path": "tests/result-formatter.test.js",
-        "kind": "test",
-        "purpose": "Validates integers, canonical decimals, negatives, one-third rounding, ten-place precision, rounding carry, trailing-zero removal, signed zero, sub-precision values, and explicit rejection of invalid inputs."
-      },
-      {
-        "path": "README.md",
-        "kind": "documentation",
-        "purpose": "Documents the formatter within the module organization and the commands used to test and build the application."
-      },
-      {
-        "path": "package.json",
-        "kind": "config",
-        "purpose": "Provides the documented npm test command used to execute the validated formatter tests as part of the complete suite."
-      }
-    ],
-    "implementationGuide": [
-      "Copy the formatter module and its focused test file into an ES-module JavaScript project.",
-      "Keep the maximum decimal-place policy centralized in the formatter rather than duplicating rounding in callers.",
-      "Validate both type and finiteness before formatting so unsupported inputs fail explicitly.",
-      "Handle exact zero, signed zero, integers, bounded fixed-decimal conversion, trailing-zero removal, and rounded negative zero in that order.",
-      "Use the returned canonical string consistently wherever the same value must be displayed and later reused as numeric input.",
-      "Adapt the precision constant only when the consuming product defines a different compatibility contract, then update boundary and rounding-carry tests.",
-      "Run the focused Node.js tests and the complete project suite, build, and architectural-boundary checks after adaptation."
-    ],
-    "validation": {
-      "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
-      "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
-      "sourceStoryId": "32be5e29-4e15-4d4f-9c28-83f0e55c036f",
-      "sourceCommit": "f6fca1f98d08626b0bd6b1bf830678082b845d5a",
-      "qaLayers": [
-        "unit",
-        "build",
-        "security"
-      ],
-      "regressionProtected": true,
-      "validatedAt": "2026-08-24T18:33:43.425Z"
-    },
-    "usageCount": 2,
-    "lastUsedAt": "2026-08-24T19:58:41.532Z",
-    "createdAt": "2026-08-24T18:33:43.425Z",
-    "updatedAt": "2026-08-24T20:02:19.945Z"
   }
 ]

@@ -130,5 +130,50 @@
     "supersededBy": null,
     "createdAt": "2026-08-31T02:18:56.662Z",
     "updatedAt": "2026-08-31T02:18:56.662Z"
+  },
+  {
+    "id": "c931d168-9089-4e59-8ef1-1740d1542184",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "number": 4,
+    "title": "Derivar filtros de prioridade localmente no frontend",
+    "status": "accepted",
+    "context": "A lista de tarefas precisa oferecer os filtros Todas, Baixa, Média e Alta sem alterar o contrato REST, mutar a coleção mantida pelo TanStack Query ou mudar a semântica global da contagem. As ações de concluir e excluir devem continuar funcionando sob qualquer filtro.",
+    "decision": "Manter a filtragem por prioridade como estado local da lista no frontend. `TodoList` inicia com o filtro `all` e deriva `visibleTodos` da coleção completa retornada por `GET /api/todos`, usando a prioridade efetiva já normalizada pelo cliente HTTP. A coleção consultada permanece canônica e imutável; o rodapé continua recebendo a coleção completa, e nenhuma rota ou parâmetro de consulta específico para filtros é introduzido.",
+    "rationale": "A decisão preserva a API e os limites existentes, evita duplicar no backend uma operação puramente visual e mantém TanStack Query como fonte canônica para mutações e refetch. O comportamento foi entregue no commit `7e80423554bc84fb4f4708aa7c303f4c8de1b576` e validado por testes de componente e integração cobrindo filtros, imutabilidade, contagem global e ações sob filtro ativo.",
+    "consequences": [
+      "Filtros de prioridade não provocam novas requisições nem exigem endpoints específicos.",
+      "A coleção retornada pelo TanStack Query não pode ser alterada para representar o filtro; listas visíveis devem ser derivadas.",
+      "A contagem global e outras regras sobre o conjunto completo devem usar a coleção canônica, não `visibleTodos`.",
+      "Criar filtragem ou paginação no servidor futuramente exigirá uma evolução arquitetural e análise de compatibilidade do contrato REST.",
+      "Concluir, excluir ou criar tarefas continua usando as mutações existentes e a invalidação/refetch da coleção canônica.",
+      "A prioridade exibida e usada pelo filtro é a representação efetiva fornecida pela fronteira HTTP do frontend, conforme o ADR ativo de normalização legada."
+    ],
+    "scope": [
+      "frontend/src/components/todo-list",
+      "frontend/TanStack Query collection boundary",
+      "priority filtering",
+      "global todo count semantics"
+    ],
+    "tags": [
+      "todo",
+      "priority",
+      "frontend",
+      "client-side-filtering",
+      "derived-state",
+      "tanstack-query",
+      "api-boundary"
+    ],
+    "source": {
+      "agent": "developer",
+      "storyId": "4d5aa218-79dc-4836-b167-001de771f2bc",
+      "evolutionId": null,
+      "decisionId": null,
+      "commit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576"
+    },
+    "supersedes": null,
+    "supersededBy": null,
+    "createdAt": "2026-08-31T03:28:22.764Z",
+    "updatedAt": "2026-08-31T03:28:22.764Z"
   }
 ]

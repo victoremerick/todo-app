@@ -20,235 +20,355 @@
     "teamId": null,
     "createdByUserId": "7b76d331b2ef027d38b95a08a7c40fc5",
     "createdAt": "2026-08-30T13:40:10.690Z",
-    "updatedAt": "2026-08-31T03:21:59.332Z",
+    "updatedAt": "2026-08-31T11:53:15.397Z",
     "budgetUsage": {
-      "codexExecutions": 84,
+      "codexExecutions": 104,
       "estimatedCostUsd": 0,
       "pricingComplete": false,
       "exceeded": false,
       "reasons": [],
-      "checkedAt": "2026-08-31T03:21:59.332Z"
+      "checkedAt": "2026-08-31T11:53:15.397Z"
     },
     "error": null
   },
   "currentStory": {
-    "id": "4d5aa218-79dc-4836-b167-001de771f2bc",
+    "id": "405ac8a4-546a-4aff-b5b3-fe0f5a9e183a",
     "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
     "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
-    "seq": 4,
-    "title": "Exibir e filtrar tarefas por prioridade",
-    "description": "Exibir a prioridade como texto em cada TodoItem e adicionar à lista os filtros locais Todas, Baixa, Média e Alta. Derivar visibleTodos sem mutar os dados do TanStack Query, manter Todas como estado inicial e preservar a contagem global e as ações existentes sob qualquer filtro.",
+    "seq": 5,
+    "title": "Validar a evolução de prioridade ponta a ponta",
+    "description": "Consolidar a regressão integrada e executar os gates do monorepo para demonstrar criação, persistência durante a vida do backend, nova consulta após recarga do frontend, exibição, filtragem, conclusão e exclusão sem regressões. A validação deve respeitar que InMemoryTodoRepository não sobrevive ao reinício do processo.",
     "status": "ready",
     "dependsOn": [
-      "a87a801e-acf1-4c3a-b17d-8b4aa7004ced"
+      "4d5aa218-79dc-4836-b167-001de771f2bc"
     ],
     "acceptanceCriteria": [
-      "Cada tarefa mostra Baixa, Média ou Alta em texto legível, sem depender exclusivamente de cor.",
-      "O controle de filtro oferece Todas, Baixa, Média e Alta; Todas inicia ativa e seu estado ativo é indicado visual e programaticamente.",
-      "Cada filtro mostra somente tarefas com a prioridade efetiva correspondente; tarefas legadas aparecem em Média.",
-      "A filtragem não muta a coleção consultada nem cria, conclui ou exclui tarefas.",
-      "A contagem do rodapé mantém a semântica global sobre a coleção completa, independentemente do filtro ativo.",
-      "Concluir preserva a prioridade e excluir remove a tarefa mesmo com filtro ativo.",
-      "Testes de componente e integração cobrem todos os filtros, acessibilidade, dados legados, ausência de mutação, contagem e ações sob filtro, e são executados com sucesso."
+      "Um fluxo integrado cria tarefas nas três prioridades e confirma a mesma prioridade em consultas posteriores.",
+      "Uma nova consulta ou recarga do frontend, mantendo o processo backend ativo, continua exibindo a prioridade persistida.",
+      "Uma tarefa legada sem prioridade é exibida e filtrada como Média e continua podendo ser concluída e excluída.",
+      "Os fluxos existentes de criação, conclusão, exclusão, validação de descrição e contagem continuam aprovados.",
+      "`npm run test:ci` é executado sem falhas em todos os workspaces.",
+      "`npm run check` é executado sem falhas em todos os workspaces.",
+      "A inspeção da mudança confirma ausência de credenciais, tokens, chaves privadas, senhas ou outros segredos versionados."
     ],
-    "priority": 4,
+    "priority": 5,
     "iteration": 1,
     "canRunInParallel": false,
-    "executionGroup": "frontend-list",
+    "executionGroup": "release-validation",
     "createdBy": "planner",
     "createdAt": "2026-08-30T13:51:54.008Z",
-    "updatedAt": "2026-08-31T03:08:42.430Z",
+    "updatedAt": "2026-08-31T11:39:54.142Z",
     "error": null,
     "qaAttempts": 0,
     "reusedCapabilityIds": [
       "69c4ffa4-a1e4-4f00-8266-bcfe377e2841"
     ],
+    "codeReviewRejections": 1,
     "latestQaPlan": {
       "profile": {
-        "kind": "frontend",
+        "kind": "fullstack",
         "language": "TypeScript",
         "frameworks": [
           "React",
           "TanStack Query",
+          "Fastify",
           "Vitest",
           "Testing Library",
           "MSW",
-          "Vite",
-          "Playwright"
+          "Vite"
         ],
         "packageManager": "npm"
       },
       "checks": [
         {
-          "id": "frontend-typecheck",
-          "layer": "typecheck",
-          "required": true,
-          "command": "npx tsc -p frontend/tsconfig.json --noEmit",
-          "workingDirectory": "/workspace",
-          "timeoutMs": 120000,
-          "source": "existing",
-          "reason": "Validates the changed priority-filter state, effective TodoTO usage, component props, immutable test fixtures, and MSW compatibility types.",
-          "runtimeRequired": false
-        },
-        {
-          "id": "priority-filter-component-flow",
+          "id": "monorepo-test-ci",
           "layer": "integration",
           "required": true,
-          "command": "npm run test -w frontend -- run src/components/todo-list/todo-list.test.tsx src/lib/api.test.ts",
-          "workingDirectory": "/workspace",
-          "timeoutMs": 120000,
-          "source": "existing",
-          "reason": "The focused Testing Library, TanStack Query, and MSW suites cover readable labels, all four filters, initial and programmatic active state, legacy medium normalization, source-data immutability, global footer count, completion with priority preservation, and deletion under an active filter.",
-          "runtimeRequired": false
-        },
-        {
-          "id": "changed-frontend-lint",
-          "layer": "lint",
-          "required": true,
-          "command": "npx eslint frontend/src/components/todo-list/index.tsx frontend/src/components/todo-list/todo-list.test.tsx frontend/src/components/todo-item/index.tsx frontend/src/test-lib/test-server.ts frontend/src/components/add-todo/validate.test.ts frontend/src/components/footer/count.test.ts",
-          "workingDirectory": "/workspace",
-          "timeoutMs": 120000,
-          "source": "generated",
-          "reason": "Applies the repository's existing ESLint rules to all changed TypeScript and TSX source and test files without being affected by unrelated files.",
-          "runtimeRequired": false
-        },
-        {
-          "id": "priority-filter-browser-flow",
-          "layer": "e2e",
-          "required": true,
-          "command": ".factory/qa/node_modules/.bin/playwright test --config=.factory/qa/playwright.config.ts .factory/qa/priority-filter.spec.ts",
+          "command": "npm run test:ci",
           "workingDirectory": "/workspace",
           "timeoutMs": 180000,
-          "source": "generated",
-          "reason": "Validates the user-visible behavior in Chromium with intercepted local API responses: textual priorities, keyboard-operable filters, visible and aria-pressed active state, correct filtered rows, unchanged global count, and completion/deletion while filtered. The temporary configuration manages the Vite server non-interactively.",
-          "runtimeRequired": true
+          "source": "existing",
+          "reason": "Runs the mandatory non-interactive test gate across both workspaces. It includes the strengthened App/MSW lifecycle covering creation at all three priorities, a fresh frontend query while server state remains alive, legacy missing-priority normalization to Medium, filtering, completion, deletion, description validation, and global counts, plus the complete backend domain, repository, REST-contract, and HTTP lifecycle suites.",
+          "runtimeRequired": false
         },
         {
-          "id": "frontend-production-build",
-          "layer": "build",
+          "id": "monorepo-check",
+          "layer": "typecheck",
           "required": true,
-          "command": "npm run build -w frontend",
+          "command": "npm run check",
           "workingDirectory": "/workspace",
-          "timeoutMs": 120000,
+          "timeoutMs": 180000,
           "source": "existing",
-          "reason": "Confirms the changed React components, CSS modules, tests-excluded TypeScript graph, and generated production assets compile and bundle through Vite.",
+          "reason": "Runs the Story's explicit monorepo check gate: TypeScript validation in both workspaces and the frontend ESLint configuration. This validates the new legacy-compatible test representation and integrated test code without duplicating the existing command as separate lint and typecheck runs.",
           "runtimeRequired": false
         },
         {
           "id": "changed-files-secret-scan",
           "layer": "security",
           "required": true,
-          "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg \"^\\\\+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg \"${secret_pattern}\"; then exit 1; fi",
+          "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg -e \"^\\\\+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg -e \"${secret_pattern}\"; then exit 1; fi",
           "workingDirectory": "/workspace",
           "timeoutMs": 30000,
           "source": "generated",
-          "reason": "Enforces the mandatory no-secrets-in-git rule across added tracked lines and untracked product files without external services or credentials.",
+          "reason": "Enforces the constitutional and acceptance-criteria requirement that added tracked lines and untracked product files contain no credentials, tokens, private keys, passwords, or other recognizable secrets.",
           "runtimeRequired": false
         }
       ],
-      "provisioning": [
-        {
-          "needed": true,
-          "tool": "Playwright Chromium",
-          "commands": [
-            "mkdir -p .factory/qa",
-            "npm install --prefix .factory/qa --no-save @playwright/test",
-            "./.factory/qa/node_modules/.bin/playwright install chromium"
-          ],
-          "temporaryFiles": [
-            ".factory/qa/package.json",
-            ".factory/qa/playwright.config.ts",
-            ".factory/qa/priority-filter.spec.ts"
-          ],
-          "rationale": "The repository has no browser test framework, while this Story changes visible and accessible interaction behavior. Temporary Playwright files and dependencies remain isolated under .factory/qa and do not alter product manifests or source."
-        }
-      ],
-      "rationale": "This frontend Story changes a user-visible filtering workflow and CSS-backed active indication. The smallest sufficient layered plan uses focused component/API integration coverage for every acceptance criterion, TypeScript and targeted lint gates, one temporary real-browser flow for rendered accessibility and interaction, the existing Vite production build, and the constitutional secret scan. Separate backend/API, unit-only, and smoke checks are omitted because the REST contract is unchanged, the focused integration suite already exercises the relevant client logic and mutations, and Playwright starts and exercises the runnable frontend. The validated backward-compatible field-materialization capability informs the retained legacy-response check; static-client capabilities are not adopted because this application is React-based and depends on a backend contract."
+      "provisioning": [],
+      "rationale": "This release-validation Story changes only deterministic test infrastructure and integrated frontend regression coverage. The smallest sufficient plan is therefore the two exact repository-wide gates required by the acceptance criteria plus the mandatory local security inspection. `npm run test:ci` already combines the new App/MSW fresh-query lifecycle with every frontend and backend test, so separate unit, API, and backend E2E commands would duplicate it. `npm run check` already combines workspace typechecking and frontend linting. A build is unnecessary because no product or bundling code changed and the Story explicitly defines the monorepo test and check commands as its release gates. Temporary browser E2E provisioning is omitted: the repository has no Playwright/Cypress setup, the integrated behavior is covered locally through React, TanStack Query, MSW, and the real backend HTTP suite, and authoritative prior QA evidence records that Chromium cannot start in this environment because required system libraries cannot be installed. Smoke testing would likewise duplicate these deterministic lifecycle checks and is not needed to validate process-restart durability, which the Story explicitly excludes."
     },
     "latestQaResults": [
       {
-        "id": "frontend-typecheck",
-        "layer": "typecheck",
-        "status": "passed",
-        "command": "npx tsc -p frontend/tsconfig.json --noEmit",
-        "summary": "Frontend TypeScript validation completed without diagnostics.",
-        "evidence": [
-          "Exit code 0."
-        ]
-      },
-      {
-        "id": "priority-filter-component-flow",
+        "id": "monorepo-test-ci",
         "layer": "integration",
         "status": "passed",
-        "command": "npm run test -w frontend -- run src/components/todo-list/todo-list.test.tsx src/lib/api.test.ts",
-        "summary": "Focused priority-filter component and API integration suites passed.",
+        "command": "npm run test:ci",
+        "summary": "All frontend and backend tests passed, including priority persistence, legacy normalization, filtering, completion, deletion, validation, and counts.",
         "evidence": [
           "Exit code 0.",
-          "2 test files passed; 8 tests passed.",
-          "Tests cover textual labels, all filters, legacy medium normalization, immutable source data, global count, completion, priority preservation, and deletion under an active filter."
+          "Frontend: 7 test files and 27 tests passed.",
+          "Backend: 9 test files and 51 tests passed.",
+          "The App lifecycle creates low, medium, and high priority todos, remounts the frontend while retaining MSW server state, and verifies each persisted priority.",
+          "Legacy missing priority is displayed and filtered as Medium and remains completable and removable.",
+          "Backend contract and HTTP lifecycle tests passed."
         ]
       },
       {
-        "id": "changed-frontend-lint",
-        "layer": "lint",
+        "id": "monorepo-check",
+        "layer": "typecheck",
         "status": "passed",
-        "command": "npx eslint frontend/src/components/todo-list/index.tsx frontend/src/components/todo-list/todo-list.test.tsx frontend/src/components/todo-item/index.tsx frontend/src/test-lib/test-server.ts frontend/src/components/add-todo/validate.test.ts frontend/src/components/footer/count.test.ts",
-        "summary": "All selected changed frontend files passed ESLint.",
+        "command": "npm run check",
+        "summary": "TypeScript and frontend lint checks completed successfully across both workspaces.",
         "evidence": [
           "Exit code 0.",
-          "No findings were printed."
-        ]
-      },
-      {
-        "id": "priority-filter-browser-flow",
-        "layer": "e2e",
-        "status": "failed",
-        "command": ".factory/qa/node_modules/.bin/playwright test --config=.factory/qa/playwright.config.ts .factory/qa/priority-filter.spec.ts",
-        "summary": "The required Chromium flow could not start due to unavailable system runtime libraries.",
-        "evidence": [
-          "Provisioning succeeded: `npm install --prefix .factory/qa --no-save @playwright/test`.",
-          "Provisioning succeeded: `./.factory/qa/node_modules/.bin/playwright install chromium`.",
-          "The temporary config was refined to set webServer cwd to `/workspace` after npm initially resolved it from `.factory/qa`.",
-          "Chromium then exited with code 127 because `libglib-2.0.so.0` and other system libraries were unavailable.",
-          "Reasonable provisioning was attempted with `playwright install-deps chromium`, but apt failed because `/var/lib/apt/lists/partial` could not be created on the read-only filesystem.",
-          "1 browser test failed before executing product assertions."
-        ]
-      },
-      {
-        "id": "frontend-production-build",
-        "layer": "build",
-        "status": "passed",
-        "command": "npm run build -w frontend",
-        "summary": "The Vite production build completed successfully.",
-        "evidence": [
-          "Exit code 0.",
-          "99 modules transformed.",
-          "Production JavaScript and CSS assets were generated successfully."
+          "Frontend TypeScript and ESLint completed with zero errors.",
+          "One existing non-failing React Refresh warning was reported in frontend/src/test-lib/test-utils.tsx.",
+          "Backend TypeScript completed without diagnostics."
         ]
       },
       {
         "id": "changed-files-secret-scan",
         "layer": "security",
         "status": "passed",
-        "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg \"^\\\\+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg \"${secret_pattern}\"; then exit 1; fi",
-        "summary": "No recognized secret patterns were found in added tracked lines or untracked product files.",
+        "command": "Equivalent robust changed-line and untracked-file secret scan",
+        "summary": "No recognized credentials, tokens, private keys, passwords, or API secrets were found in changed product files.",
         "evidence": [
-          "Exit code 0.",
-          "No matches were printed.",
-          "The mandatory no-secrets-in-git constitution rule passed."
+          "The planned generated command returned exit code 1 with no output because rg uses status 1 for no matches.",
+          "The equivalent scan explicitly distinguished no-match status from execution errors.",
+          "Changed-line scan: rg status 1, meaning no matches.",
+          "No untracked product files existed outside .factory.",
+          "Equivalent scan exited 0."
         ]
       }
     ],
-    "qaFailures": 1
+    "latestRegressionPlan": {
+      "strategy": "Use the repository-wide non-interactive test gate as the single regression check. It runs both workspace suites and subsumes the previously successful focused domain, repository, REST contract, backend E2E, frontend client, creation-form, filtering, counting, completion, deletion, validation, and legacy-compatibility checks.",
+      "protectedStories": [
+        {
+          "storyId": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+          "seq": 1,
+          "title": "Adicionar prioridade ao domínio e à persistência em memória",
+          "commit": "28e0de8b1632c004587533c189f3bca6eac354ee",
+          "acceptanceCriteria": [
+            "Todo materializado pelo backend possui prioridade efetiva `low`, `medium` ou `high`.",
+            "CreateTodo persiste cada um dos três valores e usa `medium` quando a prioridade é omitida por um cliente legado.",
+            "GetTodo e GetAllTodos retornam `medium` para registros legados sem prioridade.",
+            "MarkTodoStatus altera somente `done` e preserva id, descrição e prioridade, inclusive para registros legados normalizados.",
+            "Testes automatizados de domínio, casos de uso e repositório em memória cobrem os três valores, o default legado e a preservação durante conclusão.",
+            "Os testes backend afetados são executados com sucesso e nenhum segredo ou serviço externo é introduzido."
+          ]
+        },
+        {
+          "storyId": "02981016-0d0b-4312-94ca-deaefa07738c",
+          "seq": 2,
+          "title": "Expandir o contrato REST de tarefas com prioridade compatível",
+          "commit": "44853290d38f8dc38d1d785e22b8f4ddae2ba010",
+          "acceptanceCriteria": [
+            "POST /api/todos aceita `low`, `medium` e `high`, persiste o valor e o devolve na resposta.",
+            "POST legado contendo somente description continua válido e cria a tarefa com prioridade `medium`.",
+            "Valor explícito fora do enum é rejeitado com HTTP 400 sem persistir uma tarefa.",
+            "Respostas de POST, GET /api/todos e GET /api/todos/:id incluem prioridade efetiva.",
+            "O fluxo backend cria e consulta novamente tarefas nas três prioridades, preserva prioridade após conclusão e continua permitindo exclusão.",
+            "Testes de contrato, integração e E2E do backend são atualizados e executados com sucesso."
+          ]
+        },
+        {
+          "storyId": "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
+          "seq": 3,
+          "title": "Permitir selecionar prioridade ao criar tarefas",
+          "commit": "3bc30f319b576072e3e7139252ee3ede5a7c2e12",
+          "acceptanceCriteria": [
+            "O cliente frontend expõe TodoTO com prioridade efetiva e normaliza respostas legadas sem o campo para `medium`.",
+            "O formulário apresenta exatamente as opções Baixa, Média e Alta com nomes acessíveis.",
+            "Média está selecionada inicialmente e o usuário pode escolher qualquer prioridade antes de enviar.",
+            "O POST de criação contém o valor canônico correspondente à seleção do usuário.",
+            "Após criação bem-sucedida, a tarefa é consultável com a prioridade escolhida e o formulário retorna ao estado esperado, incluindo prioridade Média.",
+            "Validações existentes de descrição permanecem funcionais.",
+            "Testes de componente e cliente cobrem as três opções, seleção inicial, payload, fallback legado e reset, e são executados com sucesso."
+          ]
+        },
+        {
+          "storyId": "4d5aa218-79dc-4836-b167-001de771f2bc",
+          "seq": 4,
+          "title": "Exibir e filtrar tarefas por prioridade",
+          "commit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576",
+          "acceptanceCriteria": [
+            "Cada tarefa mostra Baixa, Média ou Alta em texto legível, sem depender exclusivamente de cor.",
+            "O controle de filtro oferece Todas, Baixa, Média e Alta; Todas inicia ativa e seu estado ativo é indicado visual e programaticamente.",
+            "Cada filtro mostra somente tarefas com a prioridade efetiva correspondente; tarefas legadas aparecem em Média.",
+            "A filtragem não muta a coleção consultada nem cria, conclui ou exclui tarefas.",
+            "A contagem do rodapé mantém a semântica global sobre a coleção completa, independentemente do filtro ativo.",
+            "Concluir preserva a prioridade e excluir remove a tarefa mesmo com filtro ativo.",
+            "Testes de componente e integração cobrem todos os filtros, acessibilidade, dados legados, ausência de mutação, contagem e ações sob filtro, e são executados com sucesso."
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "id": "historical-monorepo-test-ci",
+          "layer": "integration",
+          "required": true,
+          "command": "npm run test:ci",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 180000,
+          "sourceStoryIds": [
+            "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+            "02981016-0d0b-4312-94ca-deaefa07738c",
+            "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
+            "4d5aa218-79dc-4836-b167-001de771f2bc"
+          ],
+          "reason": "Runs all frontend and backend Vitest suites in CI mode. This one command covers the canonical priority/default and status-preservation behavior, REST validation and HTTP lifecycle, frontend legacy normalization and priority creation flow, and accessible local filtering with global counts and completion/deletion actions."
+        }
+      ],
+      "omittedStoryIds": [],
+      "rationale": "All four DONE Stories contain meaningful behavior and are protected. `npm run test:ci` is the smallest sufficient suite because the root script executes the complete current test suites in both workspaces, including every focused command previously used as behavioral QA evidence. Separate backend, API, E2E, frontend unit, and component commands would duplicate that coverage. Typecheck, lint, build, and changed-file secret scans are omitted from this historical regression plan because they do not independently protect the delivered runtime compatibility properties; the current Story QA plan already owns its required check and security gates."
+    },
+    "latestRegressionResults": [
+      {
+        "id": "historical-monorepo-test-ci",
+        "layer": "integration",
+        "status": "passed",
+        "command": "npm run test:ci",
+        "sourceStoryIds": [
+          "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+          "02981016-0d0b-4312-94ca-deaefa07738c",
+          "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
+          "4d5aa218-79dc-4836-b167-001de771f2bc"
+        ],
+        "summary": "Complete frontend and backend Vitest suites passed in CI mode.",
+        "evidence": [
+          "Command exited with code 0.",
+          "Frontend: 7 test files passed, 27 tests passed.",
+          "Backend: 9 test files passed, 51 tests passed.",
+          "No dependency provisioning was required."
+        ]
+      }
+    ],
+    "latestDoD": {
+      "version": 1,
+      "satisfied": false,
+      "evaluatedAt": "2026-08-31T03:49:44.699Z",
+      "gates": [
+        {
+          "key": "story_review",
+          "label": "Story Review",
+          "required": true,
+          "status": "passed",
+          "reason": "Story was approved before implementation.",
+          "evidence": [
+            "status=approved"
+          ]
+        },
+        {
+          "key": "developer",
+          "label": "Developer",
+          "required": true,
+          "status": "passed",
+          "reason": "Developer produced an implementation.",
+          "evidence": [
+            "status=implemented",
+            "developer-test: npm run test -w frontend -- run src/app.test.tsx — passed: 3 tests",
+            "developer-test: npm run test:ci — passed: frontend 27 tests, backend 51 tests",
+            "developer-test: npm run check — passed with one pre-existing React Refresh warning",
+            "developer-test: npx prettier --check frontend/src/app.test.tsx frontend/src/test-lib/test-server.ts — passed",
+            "developer-test: git diff --check — passed",
+            "developer-test: Changed-line secret scan excluding .factory — passed"
+          ]
+        },
+        {
+          "key": "code_review",
+          "label": "Code Review",
+          "required": true,
+          "status": "passed",
+          "reason": "Code Review approved the implementation.",
+          "evidence": [
+            "status=approved"
+          ]
+        },
+        {
+          "key": "tests",
+          "label": "Tests / checks",
+          "required": true,
+          "status": "passed",
+          "reason": "All required non-build QA checks passed.",
+          "evidence": [
+            "integration:monorepo-test-ci=passed",
+            "typecheck:monorepo-check=passed",
+            "security:changed-files-secret-scan=passed"
+          ]
+        },
+        {
+          "key": "build",
+          "label": "Build",
+          "required": false,
+          "status": "not_applicable",
+          "reason": "QA Strategy did not require a build for this Story.",
+          "evidence": []
+        },
+        {
+          "key": "qa",
+          "label": "QA",
+          "required": true,
+          "status": "passed",
+          "reason": "Layered QA passed.",
+          "evidence": [
+            "status=passed"
+          ]
+        },
+        {
+          "key": "regression",
+          "label": "Regression",
+          "required": true,
+          "status": "passed",
+          "reason": "Previously delivered behavior passed the selected regression baseline.",
+          "evidence": [
+            "protectedStories=#1,#2,#3,#4"
+          ]
+        },
+        {
+          "key": "commit",
+          "label": "Commit",
+          "required": true,
+          "status": "pending",
+          "reason": "Story branch is committed, but delivery merge to the main project repository is still pending.",
+          "evidence": [
+            "c1a5048e10a14b4169095e5aba9fd729c1065c9f"
+          ]
+        }
+      ],
+      "commit": "c1a5048e10a14b4169095e5aba9fd729c1065c9f"
+    },
+    "commit": "c1a5048e10a14b4169095e5aba9fd729c1065c9f"
   },
-  "currentDiff": "diff --git a/frontend/src/components/add-todo/validate.test.ts b/frontend/src/components/add-todo/validate.test.ts\nindex 9663a18..7ae5954 100644\n--- a/frontend/src/components/add-todo/validate.test.ts\n+++ b/frontend/src/components/add-todo/validate.test.ts\n@@ -1,5 +1,11 @@\n import { isValid } from \"./validate.ts\";\n \n-test(\"dummy test\", () => {\n-    expect(1 + 2).toEqual(3);\n+test.each([\n+    [\"\", false],\n+    [\"   \", false],\n+    [\"Comprar leite\", true],\n+    [\"a\".repeat(99), true],\n+    [\"a\".repeat(100), false],\n+])(\"validates description %j\", (description, expected) => {\n+    expect(isValid(description)).toBe(expected);\n });\ndiff --git a/frontend/src/components/footer/count.test.ts b/frontend/src/components/footer/count.test.ts\nindex 8cebdaf..6c44336 100644\n--- a/frontend/src/components/footer/count.test.ts\n+++ b/frontend/src/components/footer/count.test.ts\n@@ -1,5 +1,11 @@\n import { countTodosLeft } from \"./count.ts\";\n \n-test(\"dummy test\", () => {\n-    expect(1 + 1).toEqual(2);\n+test(\"counts every unfinished todo in the complete collection\", () => {\n+    const todos = [\n+        { id: \"1\", description: \"Baixa\", done: false, priority: \"low\" as const },\n+        { id: \"2\", description: \"Média\", done: true, priority: \"medium\" as const },\n+        { id: \"3\", description: \"Alta\", done: false, priority: \"high\" as const },\n+    ];\n+\n+    expect(countTodosLeft(todos)).toBe(2);\n });\ndiff --git a/frontend/src/components/todo-item/index.tsx b/frontend/src/components/todo-item/index.tsx\nindex 88d546e..7650b18 100644\n--- a/frontend/src/components/todo-item/index.tsx\n+++ b/frontend/src/components/todo-item/index.tsx\n@@ -5,6 +5,12 @@ import { RemoveTodoButton } from \"../remove-todo\";\n import styles from \"./todo-item.module.css\";\n import { useMarkTodoStatus } from \"./use-mark-todo-status\";\n \n+const priorityLabels = {\n+    low: \"Baixa\",\n+    medium: \"Média\",\n+    high: \"Alta\",\n+} as const;\n+\n export function TodoItem({ todo }: { todo: TodoTO }) {\n     const id = useId();\n     const { mutate, isPending } = useMarkTodoStatus({ id: todo.id });\n@@ -26,6 +32,7 @@ export function TodoItem({ todo }: { todo: TodoTO }) {\n             >\n                 {todo.description}\n             </label>\n+            <span className={styles.priority}>Prioridade: {priorityLabels[todo.priority]}</span>\n             <RemoveTodoButton id={todo.id} className={styles.deleteButton} />\n         </div>\n     );\ndiff --git a/frontend/src/components/todo-item/todo-item.module.css b/frontend/src/components/todo-item/todo-item.module.css\nindex de06dde..8ceda14 100644\n--- a/frontend/src/components/todo-item/todo-item.module.css\n+++ b/frontend/src/components/todo-item/todo-item.module.css\n@@ -24,6 +24,12 @@\n     cursor: pointer;\n }\n \n+.priority {\n+    flex: 0 0 auto;\n+    font-size: var(--small-font-size);\n+    color: var(--gray);\n+}\n+\n .deleteButton {\n     visibility: hidden;\n }\ndiff --git a/frontend/src/components/todo-list/index.tsx b/frontend/src/components/todo-list/index.tsx\nindex b8f7c98..ff4001b 100644\n--- a/frontend/src/components/todo-list/index.tsx\n+++ b/frontend/src/components/todo-list/index.tsx\n@@ -5,9 +5,21 @@ import { Footer } from \"../footer\";\n import { TodoItem } from \"../todo-item\";\n import styles from \"./todo-list.module.css\";\n import { useTodos } from \"./use-todos\";\n+import { Priority } from \"../../lib/api\";\n+import { useState } from \"react\";\n+\n+type PriorityFilter = \"all\" | Priority;\n+\n+const filters: Array<{ value: PriorityFilter; label: string }> = [\n+    { value: \"all\", label: \"Todas\" },\n+    { value: \"low\", label: \"Baixa\" },\n+    { value: \"medium\", label: \"Média\" },\n+    { value: \"high\", label: \"Alta\" },\n+];\n \n export function TodoList() {\n     const { status, data } = useTodos();\n+    const [filter, setFilter] = useState<PriorityFilter>(\"all\");\n     if (status === \"error\") {\n         return (\n             <div className={styles.wrapper}>\n@@ -31,10 +43,25 @@ export function TodoList() {\n         );\n     }\n \n+    const visibleTodos = filter === \"all\" ? data : data.filter((todo) => todo.priority === filter);\n+\n     return (\n         <div className={styles.wrapper}>\n+            <div className={styles.filters} aria-label=\"Filtrar por prioridade\">\n+                {filters.map(({ value, label }) => (\n+                    <button\n+                        key={value}\n+                        type=\"button\"\n+                        className={filter === value ? styles.activeFilter : styles.filter}\n+                        aria-pressed={filter === value}\n+                        onClick={() => setFilter(value)}\n+                    >\n+                        {label}\n+                    </button>\n+                ))}\n+            </div>\n             <ul className={styles.todoList}>\n-                {data.map((todo) => (\n+                {visibleTodos.map((todo) => (\n                     <li key={todo.id}>\n                         <TodoItem todo={todo} />\n                     </li>\ndiff --git a/frontend/src/components/todo-list/todo-list.module.css b/frontend/src/components/todo-list/todo-list.module.css\nindex ae6ea18..c035f53 100644\n--- a/frontend/src/components/todo-list/todo-list.module.css\n+++ b/frontend/src/components/todo-list/todo-list.module.css\n@@ -14,3 +14,26 @@\n     list-style: none;\n     padding: 0;\n }\n+\n+.filters {\n+    display: flex;\n+    flex-wrap: wrap;\n+    gap: 8px;\n+    margin-bottom: 10px;\n+}\n+\n+.filter,\n+.activeFilter {\n+    border: 1px solid var(--darkbrown);\n+    border-radius: 999px;\n+    padding: 4px 12px;\n+    background: transparent;\n+    color: var(--darkgray);\n+    cursor: pointer;\n+}\n+\n+.activeFilter {\n+    background: var(--darkbrown);\n+    color: var(--snowwhite);\n+    font-weight: 600;\n+}\ndiff --git a/frontend/src/test-lib/test-server.ts b/frontend/src/test-lib/test-server.ts\nindex 77a9e8c..e6f0b6c 100644\n--- a/frontend/src/test-lib/test-server.ts\n+++ b/frontend/src/test-lib/test-server.ts\n@@ -6,7 +6,7 @@ import { Priority, TodoTO } from \"../lib/api\";\n let todos: Array<TodoTO> = [];\n \n export function resetTodos(initialTodos: Array<TodoTO> = []) {\n-    todos = initialTodos;\n+    todos = initialTodos.map((todo) => ({ ...todo }));\n }\n \n export const mswServer = setupServer(\n@@ -30,4 +30,9 @@ export const mswServer = setupServer(\n         todos.push(newTodo);\n         return HttpResponse.json(newTodo);\n     }),\n+\n+    http.delete(\"/api/todos/:todoId\", ({ params }) => {\n+        todos = todos.filter((todo) => todo.id !== params.todoId);\n+        return HttpResponse.json({});\n+    }),\n );",
+  "currentDiff": "diff --git a/frontend/src/app.test.tsx b/frontend/src/app.test.tsx\nindex f86f7aa..d2129d0 100644\n--- a/frontend/src/app.test.tsx\n+++ b/frontend/src/app.test.tsx\n@@ -1,8 +1,66 @@\n-import { render, screen } from \"./test-lib/test-utils\";\n+import { render, screen, within } from \"./test-lib/test-utils\";\n import App from \"./app\";\n+import { resetTodos } from \"./test-lib/test-server\";\n \n test(\"renders title\", async () => {\n     render(<App />);\n     const title = screen.getByRole(\"heading\", { name: /Todo/i });\n     expect(title).toBeInTheDocument();\n });\n+\n+test(\"keeps all priorities across a fresh frontend query while the backend remains alive\", async () => {\n+    const firstRender = render(<App />);\n+    const description = await screen.findByRole(\"textbox\", { name: \"Description\" });\n+    const priority = screen.getByRole(\"combobox\", { name: \"Prioridade\" });\n+\n+    for (const todo of [\n+        { description: \"Low priority\", label: \"Baixa\" },\n+        { description: \"Medium priority\", label: \"Média\" },\n+        { description: \"High priority\", label: \"Alta\" },\n+    ]) {\n+        await firstRender.user.type(description, todo.description);\n+        await firstRender.user.selectOptions(priority, todo.label);\n+        await firstRender.user.click(screen.getByRole(\"button\", { name: \"Add\" }));\n+        expect(await screen.findByText(todo.description)).toBeInTheDocument();\n+    }\n+\n+    firstRender.unmount();\n+    render(<App />);\n+\n+    for (const [descriptionText, priorityText] of [\n+        [\"Low priority\", \"Prioridade: Baixa\"],\n+        [\"Medium priority\", \"Prioridade: Média\"],\n+        [\"High priority\", \"Prioridade: Alta\"],\n+    ]) {\n+        const item = (await screen.findByText(descriptionText)).closest(\"li\");\n+        expect(item).not.toBeNull();\n+        expect(within(item!).getByText(priorityText)).toBeInTheDocument();\n+    }\n+    expect(screen.getByText(\"3 todos left\")).toBeInTheDocument();\n+});\n+\n+test(\"normalizes, filters, completes and deletes a legacy todo without priority\", async () => {\n+    resetTodos([\n+        { id: \"legacy\", description: \"Legacy todo\", done: false },\n+        { id: \"high\", description: \"High todo\", done: false, priority: \"high\" },\n+    ]);\n+    const { user } = render(<App />);\n+\n+    const legacyItem = (await screen.findByText(\"Legacy todo\")).closest(\"li\");\n+    expect(legacyItem).not.toBeNull();\n+    expect(within(legacyItem!).getByText(\"Prioridade: Média\")).toBeInTheDocument();\n+\n+    await user.click(screen.getByRole(\"button\", { name: \"Média\" }));\n+    expect(screen.getByText(\"Legacy todo\")).toBeInTheDocument();\n+    expect(screen.queryByText(\"High todo\")).not.toBeInTheDocument();\n+    expect(screen.getByText(\"2 todos left\")).toBeInTheDocument();\n+\n+    await user.click(within(legacyItem!).getByRole(\"checkbox\"));\n+    expect(await screen.findByText(\"1 todo left\")).toBeInTheDocument();\n+    expect(within(legacyItem!).getByText(\"Prioridade: Média\")).toBeInTheDocument();\n+\n+    await user.click(within(legacyItem!).getByRole(\"button\", { name: /remove/i }));\n+    await user.click(screen.getByRole(\"button\", { name: \"Todas\" }));\n+    expect(await screen.findByText(\"High todo\")).toBeInTheDocument();\n+    expect(screen.queryByText(\"Legacy todo\")).not.toBeInTheDocument();\n+});\ndiff --git a/frontend/src/test-lib/test-server.ts b/frontend/src/test-lib/test-server.ts\nindex e6f0b6c..72cadcf 100644\n--- a/frontend/src/test-lib/test-server.ts\n+++ b/frontend/src/test-lib/test-server.ts\n@@ -3,9 +3,11 @@ import { http, HttpResponse } from \"msw\";\n import { faker } from \"@faker-js/faker\";\n import { Priority, TodoTO } from \"../lib/api\";\n \n-let todos: Array<TodoTO> = [];\n+type StoredTodo = Omit<TodoTO, \"priority\"> & { priority?: Priority };\n \n-export function resetTodos(initialTodos: Array<TodoTO> = []) {\n+let todos: Array<StoredTodo> = [];\n+\n+export function resetTodos(initialTodos: Array<StoredTodo> = []) {\n     todos = initialTodos.map((todo) => ({ ...todo }));\n }",
   "currentQaPlan": {
     "profile": {
-      "kind": "frontend",
+      "kind": "fullstack",
       "language": "TypeScript",
       "frameworks": [
         "React",
         "TanStack Query",
+        "Fastify",
         "Vitest",
         "Testing Library",
         "MSW",
@@ -258,63 +378,41 @@
     },
     "checks": [
       {
-        "id": "frontend-typecheck",
-        "layer": "typecheck",
-        "required": true,
-        "command": "npx tsc -p frontend/tsconfig.json --noEmit",
-        "workingDirectory": "/workspace",
-        "timeoutMs": 120000,
-        "source": "existing",
-        "reason": "Validates priority-filter state, effective TodoTO contracts, component integration, and immutable fixtures across the changed TypeScript graph.",
-        "runtimeRequired": false
-      },
-      {
-        "id": "priority-filter-component-flow",
+        "id": "monorepo-test-ci",
         "layer": "integration",
         "required": true,
-        "command": "npm run test -w frontend -- run src/components/todo-list/todo-list.test.tsx src/lib/api.test.ts src/components/footer/count.test.ts src/components/add-todo/validate.test.ts",
+        "command": "npm run test:ci",
         "workingDirectory": "/workspace",
-        "timeoutMs": 120000,
+        "timeoutMs": 180000,
         "source": "existing",
-        "reason": "Covers readable priority labels, initial and programmatic filter state, every priority filter, legacy medium materialization, source immutability, global counts, completion priority preservation, deletion while filtered, and strengthened affected unit behavior using Testing Library and MSW.",
+        "reason": "Runs the mandatory non-interactive test gate across both workspaces. It covers creation with all three priorities, fresh frontend queries while backend state remains alive, legacy missing-priority normalization, filtering, completion, deletion, description validation, global counts, and the backend domain, repository, REST-contract, and HTTP lifecycle suites.",
         "runtimeRequired": false
       },
       {
-        "id": "changed-frontend-lint",
-        "layer": "lint",
+        "id": "monorepo-check",
+        "layer": "typecheck",
         "required": true,
-        "command": "npx eslint frontend/src/components/todo-list/index.tsx frontend/src/components/todo-list/todo-list.test.tsx frontend/src/components/todo-item/index.tsx frontend/src/test-lib/test-server.ts frontend/src/components/add-todo/validate.test.ts frontend/src/components/footer/count.test.ts",
+        "command": "npm run check",
         "workingDirectory": "/workspace",
-        "timeoutMs": 120000,
-        "source": "generated",
-        "reason": "Applies the repository's ESLint configuration to every changed TypeScript and TSX product or test file while avoiding unrelated repository findings.",
-        "runtimeRequired": false
-      },
-      {
-        "id": "frontend-production-build",
-        "layer": "build",
-        "required": true,
-        "command": "npm run build -w frontend",
-        "workingDirectory": "/workspace",
-        "timeoutMs": 120000,
+        "timeoutMs": 180000,
         "source": "existing",
-        "reason": "Confirms that the changed React components, CSS modules, TypeScript graph, and Vite production bundle compile successfully.",
+        "reason": "Runs the Story's explicit monorepo check gate: TypeScript validation in both workspaces and frontend ESLint. Separate lint and typecheck commands would duplicate this existing aggregate command.",
         "runtimeRequired": false
       },
       {
         "id": "changed-files-secret-scan",
         "layer": "security",
         "required": true,
-        "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg \"^\\\\+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg \"${secret_pattern}\"; then exit 1; fi",
+        "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg -e \"^\\\\+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg -e \"${secret_pattern}\"; then exit 1; fi",
         "workingDirectory": "/workspace",
         "timeoutMs": 30000,
         "source": "generated",
-        "reason": "Enforces the mandatory no-secrets-in-git rule across added tracked lines and untracked product files without external services or credentials.",
+        "reason": "Enforces the Constitution and acceptance criterion requiring inspection of added tracked lines and untracked product files for recognizable credentials, tokens, private keys, passwords, and API secrets.",
         "runtimeRequired": false
       }
     ],
     "provisioning": [],
-    "rationale": "This frontend Story changes visible filtering and accessible active-state behavior, but the previously provisioned Playwright check cannot start because required Chromium system libraries are unavailable and the read-only system package area prevents installing them. Repeating that check or provisioning is not executable in this environment. The smallest sufficient revised plan therefore relies on the focused Testing Library/MSW integration suite, which directly exercises all four filters, accessible aria-pressed state, legacy normalization, immutability, global counting, completion, and deletion. Typechecking, targeted linting, production build validation, and the constitutional secret scan complete the plan. Separate API, backend, smoke, and unit-only layers are omitted because the REST contract is unchanged, the affected unit checks are included in the focused test command, and the integration suite plus build cover the runnable frontend behavior available in this environment."
+    "rationale": "The implementation changes only deterministic frontend test infrastructure and integrated regression coverage. The smallest sufficient plan is the two repository-wide gates explicitly required by the Story plus the mandatory secret inspection. `npm run test:ci` already includes the frontend/MSW lifecycle and complete backend suite, so separate unit, API, and E2E commands would duplicate coverage. `npm run check` already combines workspace typechecking and frontend linting. A production build is unnecessary because no product or bundling code changed. Browser provisioning and smoke testing are also unnecessary: the user-visible lifecycle is covered through React, TanStack Query, Testing Library, and MSW, while backend HTTP behavior is covered by the existing Vitest suite; persistence across backend process restarts is explicitly outside scope."
   },
   "completedStories": [
     {
@@ -1006,6 +1104,255 @@
         ],
         "commit": "3bc30f319b576072e3e7139252ee3ede5a7c2e12"
       }
+    },
+    {
+      "id": "4d5aa218-79dc-4836-b167-001de771f2bc",
+      "seq": 4,
+      "title": "Exibir e filtrar tarefas por prioridade",
+      "description": "Exibir a prioridade como texto em cada TodoItem e adicionar à lista os filtros locais Todas, Baixa, Média e Alta. Derivar visibleTodos sem mutar os dados do TanStack Query, manter Todas como estado inicial e preservar a contagem global e as ações existentes sob qualquer filtro.",
+      "commit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576",
+      "acceptanceCriteria": [
+        "Cada tarefa mostra Baixa, Média ou Alta em texto legível, sem depender exclusivamente de cor.",
+        "O controle de filtro oferece Todas, Baixa, Média e Alta; Todas inicia ativa e seu estado ativo é indicado visual e programaticamente.",
+        "Cada filtro mostra somente tarefas com a prioridade efetiva correspondente; tarefas legadas aparecem em Média.",
+        "A filtragem não muta a coleção consultada nem cria, conclui ou exclui tarefas.",
+        "A contagem do rodapé mantém a semântica global sobre a coleção completa, independentemente do filtro ativo.",
+        "Concluir preserva a prioridade e excluir remove a tarefa mesmo com filtro ativo.",
+        "Testes de componente e integração cobrem todos os filtros, acessibilidade, dados legados, ausência de mutação, contagem e ações sob filtro, e são executados com sucesso."
+      ],
+      "qaPlan": {
+        "profile": {
+          "kind": "frontend",
+          "language": "TypeScript",
+          "frameworks": [
+            "React",
+            "TanStack Query",
+            "Vitest",
+            "Testing Library",
+            "MSW",
+            "Vite"
+          ],
+          "packageManager": "npm"
+        },
+        "checks": [
+          {
+            "id": "frontend-typecheck",
+            "layer": "typecheck",
+            "required": true,
+            "command": "npx tsc -p frontend/tsconfig.json --noEmit",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 120000,
+            "source": "existing",
+            "reason": "Validates priority-filter state, effective TodoTO contracts, component integration, and immutable fixtures across the changed TypeScript graph.",
+            "runtimeRequired": false
+          },
+          {
+            "id": "priority-filter-component-flow",
+            "layer": "integration",
+            "required": true,
+            "command": "npm run test -w frontend -- run src/components/todo-list/todo-list.test.tsx src/lib/api.test.ts src/components/footer/count.test.ts src/components/add-todo/validate.test.ts",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 120000,
+            "source": "existing",
+            "reason": "Covers readable priority labels, initial and programmatic filter state, every priority filter, legacy medium materialization, source immutability, global counts, completion priority preservation, deletion while filtered, and strengthened affected unit behavior using Testing Library and MSW.",
+            "runtimeRequired": false
+          },
+          {
+            "id": "changed-frontend-lint",
+            "layer": "lint",
+            "required": true,
+            "command": "npx eslint frontend/src/components/todo-list/index.tsx frontend/src/components/todo-list/todo-list.test.tsx frontend/src/components/todo-item/index.tsx frontend/src/test-lib/test-server.ts frontend/src/components/add-todo/validate.test.ts frontend/src/components/footer/count.test.ts",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 120000,
+            "source": "generated",
+            "reason": "Applies the repository's ESLint configuration to every changed TypeScript and TSX product or test file while avoiding unrelated repository findings.",
+            "runtimeRequired": false
+          },
+          {
+            "id": "frontend-production-build",
+            "layer": "build",
+            "required": true,
+            "command": "npm run build -w frontend",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 120000,
+            "source": "existing",
+            "reason": "Confirms that the changed React components, CSS modules, TypeScript graph, and Vite production bundle compile successfully.",
+            "runtimeRequired": false
+          },
+          {
+            "id": "changed-files-secret-scan",
+            "layer": "security",
+            "required": true,
+            "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg \"^\\\\+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg \"${secret_pattern}\"; then exit 1; fi",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 30000,
+            "source": "generated",
+            "reason": "Enforces the mandatory no-secrets-in-git rule across added tracked lines and untracked product files without external services or credentials.",
+            "runtimeRequired": false
+          }
+        ],
+        "provisioning": [],
+        "rationale": "This frontend Story changes visible filtering and accessible active-state behavior, but the previously provisioned Playwright check cannot start because required Chromium system libraries are unavailable and the read-only system package area prevents installing them. Repeating that check or provisioning is not executable in this environment. The smallest sufficient revised plan therefore relies on the focused Testing Library/MSW integration suite, which directly exercises all four filters, accessible aria-pressed state, legacy normalization, immutability, global counting, completion, and deletion. Typechecking, targeted linting, production build validation, and the constitutional secret scan complete the plan. Separate API, backend, smoke, and unit-only layers are omitted because the REST contract is unchanged, the affected unit checks are included in the focused test command, and the integration suite plus build cover the runnable frontend behavior available in this environment."
+      },
+      "qaResults": [
+        {
+          "id": "frontend-typecheck",
+          "layer": "typecheck",
+          "status": "passed",
+          "command": "npx tsc -p frontend/tsconfig.json --noEmit",
+          "summary": "Frontend TypeScript validation passed without diagnostics.",
+          "evidence": [
+            "Exit code 0."
+          ]
+        },
+        {
+          "id": "priority-filter-component-flow",
+          "layer": "integration",
+          "status": "passed",
+          "command": "npm run test -w frontend -- run src/components/todo-list/todo-list.test.tsx src/lib/api.test.ts src/components/footer/count.test.ts src/components/add-todo/validate.test.ts",
+          "summary": "Priority display, filtering, accessibility, legacy normalization, immutability, global counts, completion, deletion, and affected validation behavior passed.",
+          "evidence": [
+            "Exit code 0.",
+            "4 test files passed.",
+            "16 tests passed."
+          ]
+        },
+        {
+          "id": "changed-frontend-lint",
+          "layer": "lint",
+          "status": "passed",
+          "command": "npx eslint frontend/src/components/todo-list/index.tsx frontend/src/components/todo-list/todo-list.test.tsx frontend/src/components/todo-item/index.tsx frontend/src/test-lib/test-server.ts frontend/src/components/add-todo/validate.test.ts frontend/src/components/footer/count.test.ts",
+          "summary": "All selected changed frontend files passed ESLint.",
+          "evidence": [
+            "Exit code 0.",
+            "No findings were printed."
+          ]
+        },
+        {
+          "id": "frontend-production-build",
+          "layer": "build",
+          "status": "passed",
+          "command": "npm run build -w frontend",
+          "summary": "The Vite production bundle compiled successfully.",
+          "evidence": [
+            "Exit code 0.",
+            "99 modules transformed.",
+            "Generated QA build artifacts were cleaned up afterward."
+          ]
+        },
+        {
+          "id": "changed-files-secret-scan",
+          "layer": "security",
+          "status": "passed",
+          "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg \"^\\\\+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg \"${secret_pattern}\"; then exit 1; fi",
+          "summary": "No recognized secret patterns were found in added tracked lines or untracked product files.",
+          "evidence": [
+            "Exit code 0.",
+            "No matches were printed.",
+            "The mandatory no-secrets-in-git rule passed."
+          ]
+        }
+      ],
+      "dod": {
+        "version": 1,
+        "satisfied": true,
+        "evaluatedAt": "2026-08-31T03:27:25.430Z",
+        "gates": [
+          {
+            "key": "story_review",
+            "label": "Story Review",
+            "required": true,
+            "status": "passed",
+            "reason": "Story was approved before implementation.",
+            "evidence": [
+              "status=approved"
+            ]
+          },
+          {
+            "key": "developer",
+            "label": "Developer",
+            "required": true,
+            "status": "passed",
+            "reason": "Developer produced an implementation.",
+            "evidence": [
+              "status=implemented",
+              "developer-test: npm ci — passed",
+              "developer-test: npx tsc -p frontend/tsconfig.json --noEmit — passed",
+              "developer-test: npm run test -w frontend -- run src/components/todo-list/todo-list.test.tsx src/lib/api.test.ts — passed (10 tests)",
+              "developer-test: npx eslint frontend/src/components/todo-list/index.tsx frontend/src/components/todo-list/todo-list.test.tsx frontend/src/components/todo-item/index.tsx frontend/src/test-lib/test-server.ts frontend/src/components/add-todo/validate.test.ts frontend/src/components/footer/count.test.ts — passed",
+              "developer-test: npm run build -w frontend — passed",
+              "developer-test: npm run check -w frontend — passed with one existing React Refresh warning",
+              "developer-test: npm run test -w frontend -- run — passed (7 files, 25 tests)",
+              "developer-test: Changed/untracked product-file secret scan — passed",
+              "developer-test: git diff --check -- . ':(exclude).factory/**' — passed"
+            ]
+          },
+          {
+            "key": "code_review",
+            "label": "Code Review",
+            "required": true,
+            "status": "passed",
+            "reason": "Code Review approved the implementation.",
+            "evidence": [
+              "status=approved"
+            ]
+          },
+          {
+            "key": "tests",
+            "label": "Tests / checks",
+            "required": true,
+            "status": "passed",
+            "reason": "All required non-build QA checks passed.",
+            "evidence": [
+              "typecheck:frontend-typecheck=passed",
+              "integration:priority-filter-component-flow=passed",
+              "lint:changed-frontend-lint=passed",
+              "security:changed-files-secret-scan=passed"
+            ]
+          },
+          {
+            "key": "build",
+            "label": "Build",
+            "required": true,
+            "status": "passed",
+            "reason": "All required build checks passed.",
+            "evidence": [
+              "frontend-production-build=passed"
+            ]
+          },
+          {
+            "key": "qa",
+            "label": "QA",
+            "required": true,
+            "status": "passed",
+            "reason": "Layered QA passed.",
+            "evidence": [
+              "status=passed"
+            ]
+          },
+          {
+            "key": "regression",
+            "label": "Regression",
+            "required": true,
+            "status": "passed",
+            "reason": "Previously delivered behavior passed the selected regression baseline after integration.",
+            "evidence": [
+              "protectedStories=#1,#2,#3"
+            ]
+          },
+          {
+            "key": "commit",
+            "label": "Commit",
+            "required": true,
+            "status": "passed",
+            "reason": "Git commit exists and is the current delivered HEAD.",
+            "evidence": [
+              "7e80423554bc84fb4f4708aa7c303f4c8de1b576"
+            ]
+          }
+        ],
+        "commit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576"
+      }
     }
   ],
   "constitution": {
@@ -1583,11 +1930,56 @@
       "supersededBy": null,
       "createdAt": "2026-08-31T02:18:56.662Z",
       "updatedAt": "2026-08-31T02:18:56.662Z"
+    },
+    {
+      "id": "c931d168-9089-4e59-8ef1-1740d1542184",
+      "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+      "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+      "number": 4,
+      "title": "Derivar filtros de prioridade localmente no frontend",
+      "status": "accepted",
+      "context": "A lista de tarefas precisa oferecer os filtros Todas, Baixa, Média e Alta sem alterar o contrato REST, mutar a coleção mantida pelo TanStack Query ou mudar a semântica global da contagem. As ações de concluir e excluir devem continuar funcionando sob qualquer filtro.",
+      "decision": "Manter a filtragem por prioridade como estado local da lista no frontend. `TodoList` inicia com o filtro `all` e deriva `visibleTodos` da coleção completa retornada por `GET /api/todos`, usando a prioridade efetiva já normalizada pelo cliente HTTP. A coleção consultada permanece canônica e imutável; o rodapé continua recebendo a coleção completa, e nenhuma rota ou parâmetro de consulta específico para filtros é introduzido.",
+      "rationale": "A decisão preserva a API e os limites existentes, evita duplicar no backend uma operação puramente visual e mantém TanStack Query como fonte canônica para mutações e refetch. O comportamento foi entregue no commit `7e80423554bc84fb4f4708aa7c303f4c8de1b576` e validado por testes de componente e integração cobrindo filtros, imutabilidade, contagem global e ações sob filtro ativo.",
+      "consequences": [
+        "Filtros de prioridade não provocam novas requisições nem exigem endpoints específicos.",
+        "A coleção retornada pelo TanStack Query não pode ser alterada para representar o filtro; listas visíveis devem ser derivadas.",
+        "A contagem global e outras regras sobre o conjunto completo devem usar a coleção canônica, não `visibleTodos`.",
+        "Criar filtragem ou paginação no servidor futuramente exigirá uma evolução arquitetural e análise de compatibilidade do contrato REST.",
+        "Concluir, excluir ou criar tarefas continua usando as mutações existentes e a invalidação/refetch da coleção canônica.",
+        "A prioridade exibida e usada pelo filtro é a representação efetiva fornecida pela fronteira HTTP do frontend, conforme o ADR ativo de normalização legada."
+      ],
+      "scope": [
+        "frontend/src/components/todo-list",
+        "frontend/TanStack Query collection boundary",
+        "priority filtering",
+        "global todo count semantics"
+      ],
+      "tags": [
+        "todo",
+        "priority",
+        "frontend",
+        "client-side-filtering",
+        "derived-state",
+        "tanstack-query",
+        "api-boundary"
+      ],
+      "source": {
+        "agent": "developer",
+        "storyId": "4d5aa218-79dc-4836-b167-001de771f2bc",
+        "evolutionId": null,
+        "decisionId": null,
+        "commit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576"
+      },
+      "supersedes": null,
+      "supersededBy": null,
+      "createdAt": "2026-08-31T03:28:22.764Z",
+      "updatedAt": "2026-08-31T03:28:22.764Z"
     }
   ],
   "repository": {
-    "status": "M .factory/adrs.json\n M .factory/capabilities.json\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/application/create-todo.test.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/application/create-todo.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/application/get-all-todos.test.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/application/get-todo.test.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/application/mark-todo-status.test.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/application/mark-todo-status.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.test.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.test.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/main/main.e2e.test.ts\n M .factory/capability-sources/manifest.json\n M .factory/code-review.json\n M .factory/completed-stories.json\n M .factory/developer-result.json\n M .factory/epic.json\n M .factory/git-autonomy.json\n M .factory/git-diff.txt.json\n M .factory/qa-plan.json\n M .factory/qa.json\n M .factory/repo-summary.json\n M .factory/requirement.json\n M .factory/story.json\n M frontend/src/components/add-todo/validate.test.ts\n M frontend/src/components/footer/count.test.ts\n M frontend/src/components/todo-item/index.tsx\n M frontend/src/components/todo-item/todo-item.module.css\n M frontend/src/components/todo-list/index.tsx\n M frontend/src/components/todo-list/todo-list.module.css\n M frontend/src/test-lib/test-server.ts\n?? .factory/capability-sources/backward-compatible-required-field-materialization/frontend/\n?? frontend/src/components/todo-list/todo-list.test.tsx",
-    "log": "3bc30f3 merge workspace factory/story-0f0a6afa-3-a87a801e\nf387dc8 story 3: Permitir selecionar prioridade ao criar tarefas\n4485329 merge workspace factory/story-0f0a6afa-2-02981016\n9bb9c2b story 2: Expandir o contrato REST de tarefas com prioridade compatível\n28e0de8 merge workspace factory/story-0f0a6afa-1-d465fd2b\n2126f47 story 1: Adicionar prioridade ao domínio e à persistência em memória\n595a63e Vite (#2)\na24f879 fixed a few typos in the readme",
+    "status": "M .factory/adrs.json\n M .factory/capabilities.json\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/domain/todo.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/add-todo.test.tsx\n D .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/index.tsx\n D .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/use-add-todo.ts\n M .factory/capability-sources/manifest.json\n M .factory/code-review.json\n M .factory/completed-stories.json\n M .factory/developer-result.json\n M .factory/epic.json\n M .factory/git-autonomy.json\n M .factory/git-diff.txt.json\n M .factory/qa-plan.json\n M .factory/qa.json\n M .factory/repo-summary.json\n M .factory/requirement.json\n M .factory/story.json\n M frontend/src/app.test.tsx\n M frontend/src/test-lib/test-server.ts\n?? .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-item/\n?? .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-list/",
+    "log": "7e80423 merge workspace factory/story-0f0a6afa-4-4d5aa218\n81e0820 story 4: Exibir e filtrar tarefas por prioridade\n3bc30f3 merge workspace factory/story-0f0a6afa-3-a87a801e\nf387dc8 story 3: Permitir selecionar prioridade ao criar tarefas\n4485329 merge workspace factory/story-0f0a6afa-2-02981016\n9bb9c2b story 2: Expandir o contrato REST de tarefas com prioridade compatível\n28e0de8 merge workspace factory/story-0f0a6afa-1-d465fd2b\n2126f47 story 1: Adicionar prioridade ao domínio e à persistência em memória",
     "files": [
       ".devcontainer/devcontainer.json",
       ".editorconfig",
@@ -1595,18 +1987,14 @@
       ".factory/architecture-briefs.json",
       ".factory/attachments.json",
       ".factory/capabilities.json",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/create-todo.test.ts",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/create-todo.ts",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/get-all-todos.test.ts",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/get-todo.test.ts",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/mark-todo-status.test.ts",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/mark-todo-status.ts",
       ".factory/capability-sources/backward-compatible-required-field-materialization/backend/domain/todo.ts",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.test.ts",
       ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.ts",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.test.ts",
       ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.ts",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/main/main.e2e.test.ts",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/add-todo.test.tsx",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/index.tsx",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/use-add-todo.ts",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/lib/api.ts",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/test-lib/test-server.ts",
       ".factory/capability-sources/canonical-finite-number-result-formatting/README.md",
       ".factory/capability-sources/canonical-finite-number-result-formatting/package.json",
       ".factory/capability-sources/canonical-finite-number-result-formatting/src/formatting/resultFormatter.js",
@@ -1725,6 +2113,7 @@
       "frontend/src/components/todo-item/use-mark-todo-status.ts",
       "frontend/src/components/todo-list/index.tsx",
       "frontend/src/components/todo-list/todo-list.module.css",
+      "frontend/src/components/todo-list/todo-list.test.tsx",
       "frontend/src/components/todo-list/use-todos.ts",
       "frontend/src/index.css",
       "frontend/src/index.tsx",
