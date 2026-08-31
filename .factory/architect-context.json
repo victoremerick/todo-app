@@ -1,0 +1,1985 @@
+{
+  "requirement": {
+    "id": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "input": {
+      "title": "todo-app",
+      "text": "Projeto existente importado do repositório SSH git@github.com:victoremerick/todo-app.git. Este Requirement representa a baseline inicial do produto; novas mudanças devem entrar como evoluções ou novos Requirements.",
+      "attachments": []
+    },
+    "autonomousRefinement": false,
+    "budget": {
+      "maxCodexExecutions": null,
+      "maxEstimatedCostUsd": null,
+      "maxStoryRefinements": null,
+      "onExceeded": "pause"
+    },
+    "status": "queued",
+    "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "organizationId": "",
+    "teamId": null,
+    "createdByUserId": "7b76d331b2ef027d38b95a08a7c40fc5",
+    "createdAt": "2026-08-30T13:40:10.690Z",
+    "updatedAt": "2026-08-30T13:48:34.386Z",
+    "error": null,
+    "budgetUsage": {
+      "codexExecutions": 0,
+      "estimatedCostUsd": 0,
+      "pricingComplete": true,
+      "exceeded": false,
+      "reasons": [],
+      "checkedAt": "2026-08-30T13:46:52.414Z"
+    }
+  },
+  "project": {
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "actualState": "stopped",
+    "aiAssignment": {
+      "userId": "7b76d331b2ef027d38b95a08a7c40fc5",
+      "connectionId": "fb76bc9c-6a59-4767-ab70-cee860fb2bfd",
+      "provider": "codex",
+      "updatedAt": "2026-08-30T13:42:03.823Z"
+    },
+    "completedStories": 0,
+    "createdAt": "2026-08-30T13:40:10.690Z",
+    "currentCommit": "595a63ebfe01ae6b0527f5d0ae37c3dbe0fee841",
+    "deployment": {
+      "status": "idle",
+      "deployedCommit": null,
+      "previousCommit": null,
+      "candidateCommit": null,
+      "candidatePort": null,
+      "lastSuccessfulCommit": null,
+      "lastAttemptAt": null,
+      "lastError": null,
+      "approvalRequired": false,
+      "approvedAt": null,
+      "rejectedAt": null
+    },
+    "deploymentPolicy": {
+      "requireProductionApproval": false
+    },
+    "desiredState": "stopped",
+    "environments": {
+      "dev": {
+        "name": "dev",
+        "commit": null,
+        "desiredState": "stopped",
+        "actualState": "stopped",
+        "port": null,
+        "runtimeInstance": {
+          "pid": null,
+          "runId": null,
+          "commit": null,
+          "releasePath": null,
+          "startedAt": null,
+          "lastObservedAt": null
+        },
+        "lastHealthOk": null,
+        "updatedAt": "2026-08-30T13:40:10.690Z"
+      },
+      "staging": {
+        "name": "staging",
+        "commit": null,
+        "desiredState": "stopped",
+        "actualState": "stopped",
+        "port": null,
+        "runtimeInstance": {
+          "pid": null,
+          "runId": null,
+          "commit": null,
+          "releasePath": null,
+          "startedAt": null,
+          "lastObservedAt": null
+        },
+        "lastHealthOk": null,
+        "updatedAt": "2026-08-30T13:40:10.690Z"
+      },
+      "production": {
+        "name": "production",
+        "commit": null,
+        "desiredState": "stopped",
+        "actualState": "stopped",
+        "port": null,
+        "runtimeInstance": {
+          "pid": null,
+          "runId": null,
+          "commit": null,
+          "releasePath": null,
+          "startedAt": null,
+          "lastObservedAt": "2026-08-30T13:48:33.410Z"
+        },
+        "lastHealthOk": null,
+        "updatedAt": "2026-08-30T13:48:33.410Z"
+      }
+    },
+    "id": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "lastRuntimeError": null,
+    "name": "todo-app",
+    "ownership": {
+      "organizationId": "",
+      "teamId": null,
+      "createdByUserId": "7b76d331b2ef027d38b95a08a7c40fc5"
+    },
+    "repository": {
+      "connectionId": null,
+      "provider": "generic_git",
+      "remoteUrl": "git@github.com:victoremerick/todo-app.git",
+      "defaultBranch": "main",
+      "workingBranch": "main",
+      "strategy": "branch_per_story",
+      "credentialRef": "git-ssh.df6ecc70-0550-4901-ac43-1bb15240b8c8",
+      "syncPolicy": "manual",
+      "integrationPolicy": "push_after_gates",
+      "remoteName": "origin",
+      "externalRepositoryId": null,
+      "externalFullName": null,
+      "lastFetchAt": null,
+      "lastPullAt": null,
+      "lastPushAt": null,
+      "lastRemoteCiAt": null
+    },
+    "repositoryPath": "/mnt/c/Users/emeri/Downloads/agent-software-factory-v5.39-security-hardening/data/repositories/e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "runtimeConfig": {
+      "version": 1,
+      "workingDirectory": ".",
+      "host": "127.0.0.1",
+      "port": null,
+      "portEnv": "PORT",
+      "runner": {
+        "type": "native",
+        "distro": null,
+        "shell": null
+      },
+      "commands": {
+        "install": null,
+        "build": null,
+        "test": null,
+        "start": null,
+        "custom": []
+      },
+      "environment": [],
+      "environmentProfiles": {
+        "dev": [],
+        "staging": [],
+        "production": []
+      },
+      "containerization": {
+        "enabled": false,
+        "engine": "none",
+        "dockerfile": null,
+        "composeFile": null,
+        "appService": null,
+        "containerPort": null,
+        "hostPortVariable": null,
+        "composeProjectPrefix": null,
+        "testCommand": null,
+        "generatedFiles": [],
+        "services": []
+      },
+      "parameters": [],
+      "healthcheck": {
+        "enabled": false,
+        "url": null,
+        "path": null,
+        "intervalMs": 30000
+      },
+      "notes": [
+        "Projeto importado de um repositório Git existente. Configure os comandos/runtime quando necessário."
+      ],
+      "generatedBy": "user",
+      "updatedAt": "2026-08-30T13:40:10.690Z"
+    },
+    "runtimeInstance": {
+      "pid": null,
+      "runId": null,
+      "commit": null,
+      "releasePath": null,
+      "startedAt": null,
+      "lastObservedAt": "2026-08-30T13:48:33.410Z"
+    },
+    "runtimeStatus": "stopped",
+    "status": "active",
+    "totalStories": 0,
+    "type": "software_project",
+    "updatedAt": "2026-08-30T13:48:33.411Z"
+  },
+  "constitution": {
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "version": 1,
+    "rules": [
+      {
+        "id": "119ead9e-98e8-4d61-a351-98b38d93105d",
+        "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+        "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+        "key": "tests-required",
+        "title": "Testes obrigatórios",
+        "statement": "Toda mudança funcional deve incluir ou atualizar testes automatizados relevantes e esses testes devem ser executados antes da conclusão.",
+        "severity": "required",
+        "scope": [
+          "development",
+          "qa"
+        ],
+        "rationale": "Evitar regressões e impedir entrega sem validação objetiva.",
+        "source": "default",
+        "enabled": true,
+        "createdAt": "2026-08-30T13:46:52.025Z",
+        "updatedAt": "2026-08-30T13:46:52.025Z"
+      },
+      {
+        "id": "0ac5f45d-297a-4e87-b953-448cb94b8604",
+        "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+        "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+        "key": "no-secrets-in-git",
+        "title": "Nenhum segredo no Git",
+        "statement": "Credenciais, tokens, chaves privadas, senhas e secrets reais não podem ser persistidos no repositório Git, imagens ou arquivos versionados.",
+        "severity": "forbidden",
+        "scope": [
+          "security",
+          "git",
+          "deployment"
+        ],
+        "rationale": "Segredos versionados representam risco de vazamento e comprometimento persistente.",
+        "source": "default",
+        "enabled": true,
+        "createdAt": "2026-08-30T13:46:52.025Z",
+        "updatedAt": "2026-08-30T13:46:52.025Z"
+      }
+    ],
+    "createdAt": "2026-08-30T13:46:52.025Z",
+    "updatedAt": "2026-08-30T13:46:52.025Z"
+  },
+  "capabilities": [
+    {
+      "id": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
+      "key": "static-client-only-web-runtime",
+      "name": "Static Client-Only Web Application Foundation",
+      "status": "validated",
+      "category": "frontend-runtime",
+      "description": "Validated browser-only web application foundation using semantic HTML, native controls, stable DOM hooks, accessible live regions, responsive CSS, native JavaScript modules, Vite static delivery, deterministic jsdom tests, and Playwright verification of accessibility and exact rendered geometry. The pattern includes aligned responsive controls, subpixel geometry assertions, focus-outline containment, and overflow checks while excluding backend services, runtime network access, browser persistence, and secrets.",
+      "aliases": [
+        "static web app foundation",
+        "client-only frontend",
+        "Vite static application",
+        "vanilla JavaScript SPA scaffold",
+        "deterministic DOM test scaffold",
+        "vanilla JavaScript application scaffold",
+        "accessible semantic form contract",
+        "stable DOM view contract",
+        "responsive accessible form",
+        "Playwright accessibility layout testing",
+        "responsive control alignment",
+        "browser geometry contract testing",
+        "focus outline containment testing"
+      ],
+      "technologies": [
+        "HTML5",
+        "CSS3",
+        "JavaScript ES modules",
+        "Vite",
+        "Node.js test runner",
+        "jsdom",
+        "npm",
+        "Playwright",
+        "Chromium"
+      ],
+      "prerequisites": [
+        "Node.js 20 or later",
+        "npm 10 or later",
+        "A static-file hosting environment or local Vite server",
+        "A Playwright-compatible Chromium installation for rendered browser validation"
+      ],
+      "constitutionConstraints": [
+        "Functional changes must include or update relevant automated tests and those tests must pass before delivery.",
+        "Real credentials, tokens, passwords, private keys, and other secrets must never be committed.",
+        "Functional or observable visual changes must include or update relevant automated tests and those tests must pass before delivery."
+      ],
+      "architectureConstraints": [
+        "Runtime execution remains entirely in the browser.",
+        "Production code uses local HTML, CSS, and JavaScript modules without a production UI framework.",
+        "Domain, formatting, controller, view, and automated-test boundaries remain explicit.",
+        "Domain and formatting modules must not depend on the DOM.",
+        "Application state is volatile and must not use cookies, Web Storage, IndexedDB, backend persistence, or databases.",
+        "Runtime code must not introduce network calls, backend dependencies, or secret configuration.",
+        "Static asset paths must remain compatible with the documented hosting base.",
+        "DOM tests must be local, deterministic, and independent of external services or prior executions.",
+        "Domain, formatting, controller, semantic view, and automated-test boundaries remain explicit.",
+        "Controller-facing elements must expose stable semantic or data-* hooks independent of visual CSS classes.",
+        "Interactive controls must use native HTML elements with associated accessible names and keyboard operation.",
+        "Dynamic error and result regions must retain appropriate announcement semantics and programmatic control associations.",
+        "Unavailable actions must use programmatic disabled state rather than visual styling alone.",
+        "Dynamic error and result regions must retain announcement semantics and programmatic control associations.",
+        "Unavailable actions must use native disabled state and a visual indicator that does not depend only on color.",
+        "Responsive visual reorganization must preserve DOM focus order, semantic roles, accessible names, and stable hooks.",
+        "Rendered browser tests must cover narrow and wide viewports for horizontal containment, control overlap, relative placement, and footer positioning.",
+        "Necessary focus, control-border, and state indicators must achieve at least 3:1 contrast against adjacent colors; normal text must achieve at least 4.5:1 unless it qualifies as large text.",
+        "Contrast assertions must inspect computed rendered colors and explicitly test every necessary disabled-state border or indicator against its adjacent backgrounds.",
+        "DOM and browser tests must be local, deterministic, independent of external services, and runnable through documented commands.",
+        "Responsive visual changes must preserve DOM order, focus order, semantic roles, accessible names, stable hooks, native disabled state, and functional behavior.",
+        "Elements intended to share a visual column must derive their width and offset from the same responsive layout geometry rather than runtime JavaScript measurements or fixed viewport assumptions.",
+        "Rendered browser tests must cover narrow, wide, and breakpoint-adjacent viewports for exact alignment, horizontal containment, content overflow, focus presentation, and page overflow.",
+        "Geometry assertions must use an explicit small subpixel tolerance that cannot conceal visible misalignment.",
+        "Focus containment checks must account for outline width and outline offset because getBoundingClientRect() excludes the outline.",
+        "DOM and browser tests must remain local, deterministic, independent of external services, and runnable through documented commands."
+      ],
+      "contracts": [
+        {
+          "name": "Static Delivery Contract",
+          "kind": "runtime",
+          "description": "HTML, CSS, and local JavaScript modules are sufficient to start the application, and the Vite production build can be hosted statically without runtime network or secret configuration."
+        },
+        {
+          "name": "Semantic View Contract",
+          "kind": "module",
+          "description": "The view exposes native labeled controls, dynamic output and error regions, and stable data-* hooks; visual refactoring may not change accessible names, semantic roles, structural relationships, programmatic states, controller-facing hooks, or DOM focus order."
+        },
+        {
+          "name": "Accessible Interaction Contract",
+          "kind": "api",
+          "description": "Native controls provide keyboard interaction, labels provide accessible names, dynamic feedback retains announcement semantics, unavailable actions are programmatically disabled, and visible focus remains contained and unobscured."
+        },
+        {
+          "name": "Responsive Layout Contract",
+          "kind": "runtime",
+          "description": "At representative narrow, wide, and breakpoint-adjacent viewports, the document and controls have no horizontal overflow, required relative positioning is preserved, and elements intended to share a column have equivalent horizontal bounds within an explicit subpixel tolerance."
+        },
+        {
+          "name": "Focused Control Containment Contract",
+          "kind": "runtime",
+          "description": "The visual footprint formed by an enabled control's rendered box, outline width, and outline offset remains inside its containing card and viewport without clipping or horizontal overflow."
+        },
+        {
+          "name": "Rendered Content Containment Contract",
+          "kind": "runtime",
+          "description": "Interactive-control content remains legible within the control, with element scroll width not exceeding client width at supported viewports."
+        },
+        {
+          "name": "Deterministic Browser Geometry Test Contract",
+          "kind": "runtime",
+          "description": "Playwright enables controls through real user workflow, measures target and reference bounding boxes, checks left, right, and width equivalence with a documented subpixel tolerance, and verifies page, component, and focus-outline containment."
+        },
+        {
+          "name": "Repository Security Contract",
+          "kind": "security",
+          "description": "Source, tests, documentation, configuration, and versioned assets contain no real credentials and introduce no prohibited browser persistence or runtime network boundary."
+        }
+      ],
+      "reusableAssets": [
+        {
+          "path": "src/view/styles.css",
+          "kind": "source",
+          "purpose": "Provides validated responsive CSS that aligns a control with a reference output column at wide and narrow layouts while preserving box sizing, content containment, native states, and visible focus."
+        },
+        {
+          "path": "tests/browser/calculator-layout.spec.js",
+          "kind": "test",
+          "purpose": "Provides reusable Playwright geometry helpers and assertions for subpixel left/right/width alignment, narrow, wide, and breakpoint-adjacent viewports, real enabled-state setup, page and control overflow, and focus-outline footprint containment."
+        },
+        {
+          "path": "playwright.config.js",
+          "kind": "config",
+          "purpose": "Provides local Chromium configuration with an automatically managed Vite server for deterministic rendered validation."
+        },
+        {
+          "path": "index.html",
+          "kind": "source",
+          "purpose": "Demonstrates semantic native controls, accessible feedback regions, stable data-* hooks, initial disabled state, and structural ordering that remain stable across visual refactoring."
+        },
+        {
+          "path": "tests/calculator-view.test.js",
+          "kind": "test",
+          "purpose": "Protects native element types, stable hooks, accessible names, programmatic states, feedback semantics, and DOM ordering independently of CSS layout."
+        },
+        {
+          "path": "tests/calculator-controller.test.js",
+          "kind": "test",
+          "purpose": "Protects the functional enabled-state and reuse workflow so geometry tests exercise a real successful transition without weakening behavioral guarantees."
+        },
+        {
+          "path": "package.json",
+          "kind": "config",
+          "purpose": "Defines separate unit and Playwright suites plus the canonical build and validation commands."
+        },
+        {
+          "path": "package-lock.json",
+          "kind": "config",
+          "purpose": "Locks the validated Vite, jsdom, and Playwright dependency graph."
+        },
+        {
+          "path": "README.md",
+          "kind": "documentation",
+          "purpose": "Documents installation, startup, unit tests, browser tests, production build, and complete validation commands."
+        }
+      ],
+      "implementationGuide": [
+        "Build the view with semantic native controls and stable data-* hooks, keeping logical DOM order independent of responsive visual positioning.",
+        "When two elements must share a visual column, derive their width and horizontal offset from the same grid dimensions and gaps; include borders and padding through border-box sizing.",
+        "Avoid combining full width with a positive lateral offset unless the width is reduced by the same resolved layout space.",
+        "Add Playwright assertions that compare left edge, right edge, and rendered width with a documented tolerance of approximately half a CSS pixel.",
+        "Exercise the actual user workflow required to enable a conditional control before measuring it instead of mutating disabled state artificially.",
+        "Test at a minimum supported narrow viewport, a representative wide viewport, and a width adjacent to each relevant responsive breakpoint.",
+        "Check document scrollWidth against clientWidth and check each constrained control's scrollWidth against clientWidth to catch page and content overflow separately.",
+        "Move focus through the real keyboard order, read computed outline width and offset, expand the bounding box by that footprint, and assert containment within both component and viewport.",
+        "Keep jsdom semantic and controller regression tests alongside browser geometry tests so a CSS fix cannot silently alter markup hooks, accessibility, or behavior.",
+        "Run unit tests, Playwright tests, the production build, static-artifact smoke checks, and client-only security scans through the canonical validation gate."
+      ],
+      "validation": {
+        "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
+        "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
+        "sourceStoryId": "2a5839eb-dc53-4eb8-b8da-5660acc3b097",
+        "sourceCommit": "d3118ad285c509791186c33fa5d8c72fd232f60a",
+        "qaLayers": [
+          "integration",
+          "e2e",
+          "build",
+          "smoke",
+          "security"
+        ],
+        "regressionProtected": true,
+        "validatedAt": "2026-08-25T02:59:15.166Z"
+      },
+      "usageCount": 5,
+      "lastUsedAt": "2026-08-25T02:59:15.168Z",
+      "createdAt": "2026-08-24T02:54:38.950Z",
+      "updatedAt": "2026-08-25T02:59:15.168Z"
+    },
+    {
+      "id": "a18d7438-565a-4696-8eff-42e99790018a",
+      "key": "canonical-finite-number-result-formatting",
+      "name": "Canonical Finite Number Result Formatting",
+      "status": "validated",
+      "category": "data-formatting",
+      "description": "Pure JavaScript module that converts finite numeric results into a deterministic, editable canonical string: integers omit decimals, non-integers are rounded to at most 10 decimal places, trailing zeros are removed, the decimal separator is a point, and signed or precision-rounded zero is normalized to `0`.",
+      "aliases": [
+        "result formatter",
+        "canonical number formatter",
+        "numeric result formatting",
+        "decimal precision formatter",
+        "display and reuse number formatting",
+        "trailing-zero removal",
+        "finite number serialization"
+      ],
+      "technologies": [
+        "JavaScript ES modules",
+        "Native JavaScript Number and String APIs",
+        "Node.js test runner",
+        "npm"
+      ],
+      "prerequisites": [
+        "A JavaScript ES module runtime",
+        "Finite JavaScript number values supplied by the caller",
+        "Node.js 20 or later and npm for executing the validated tests"
+      ],
+      "constitutionConstraints": [
+        "Functional changes must include or update relevant automated tests, and those tests must pass before delivery.",
+        "Real credentials, tokens, passwords, private keys, and other secrets must never be committed."
+      ],
+      "architectureConstraints": [
+        "The formatter must remain a pure module without DOM, controller, network, persistence, or mathematical-operation dependencies.",
+        "The public function accepts only finite values whose JavaScript type is `number`; invalid types, NaN, and infinities are rejected explicitly.",
+        "Canonical output uses a point as the decimal separator and is suitable for both display and reuse as editable numeric input.",
+        "Integer output has no decimal part; non-integer output has at most 10 decimal places with rounding and trailing-zero removal.",
+        "Negative zero and values whose magnitude rounds below the supported precision are represented as `0`.",
+        "Changes to maximum precision, decimal separator, invalid-input behavior, or zero normalization require compatibility analysis.",
+        "Tests must remain deterministic, local, and independent of external services or shared state."
+      ],
+      "contracts": [
+        {
+          "name": "Canonical Result Formatting Contract",
+          "kind": "module",
+          "description": "`formatResult(value)` accepts a finite JavaScript number and returns a canonical decimal string with at most 10 fractional digits, rounding when necessary, removing unnecessary trailing zeros, and omitting the decimal part for integers."
+        },
+        {
+          "name": "Invalid Numeric Input Contract",
+          "kind": "module",
+          "description": "Values that are not JavaScript numbers or are NaN, positive infinity, or negative infinity cause an explicit TypeError rather than producing misleading output."
+        },
+        {
+          "name": "Display and Editable-Reuse Contract",
+          "kind": "runtime",
+          "description": "The returned point-decimal string is stable for presentation and can be placed back into an editable numeric field without a separate representation conversion."
+        },
+        {
+          "name": "Pure Formatting Boundary Contract",
+          "kind": "security",
+          "description": "The module uses only native numeric and string operations and has no access to the DOM, application controller, calculation rules, network, browser persistence, credentials, or external services."
+        }
+      ],
+      "reusableAssets": [
+        {
+          "path": "src/formatting/resultFormatter.js",
+          "kind": "source",
+          "purpose": "Implements the independently importable `formatResult` pure function and its canonical precision and zero-normalization policy."
+        },
+        {
+          "path": "tests/result-formatter.test.js",
+          "kind": "test",
+          "purpose": "Validates integers, canonical decimals, negatives, one-third rounding, ten-place precision, rounding carry, trailing-zero removal, signed zero, sub-precision values, and explicit rejection of invalid inputs."
+        },
+        {
+          "path": "README.md",
+          "kind": "documentation",
+          "purpose": "Documents the formatter within the module organization and the commands used to test and build the application."
+        },
+        {
+          "path": "package.json",
+          "kind": "config",
+          "purpose": "Provides the documented npm test command used to execute the validated formatter tests as part of the complete suite."
+        }
+      ],
+      "implementationGuide": [
+        "Copy the formatter module and its focused test file into an ES-module JavaScript project.",
+        "Keep the maximum decimal-place policy centralized in the formatter rather than duplicating rounding in callers.",
+        "Validate both type and finiteness before formatting so unsupported inputs fail explicitly.",
+        "Handle exact zero, signed zero, integers, bounded fixed-decimal conversion, trailing-zero removal, and rounded negative zero in that order.",
+        "Use the returned canonical string consistently wherever the same value must be displayed and later reused as numeric input.",
+        "Adapt the precision constant only when the consuming product defines a different compatibility contract, then update boundary and rounding-carry tests.",
+        "Run the focused Node.js tests and the complete project suite, build, and architectural-boundary checks after adaptation."
+      ],
+      "validation": {
+        "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
+        "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
+        "sourceStoryId": "32be5e29-4e15-4d4f-9c28-83f0e55c036f",
+        "sourceCommit": "f6fca1f98d08626b0bd6b1bf830678082b845d5a",
+        "qaLayers": [
+          "unit",
+          "build",
+          "security"
+        ],
+        "regressionProtected": true,
+        "validatedAt": "2026-08-24T18:33:43.425Z"
+      },
+      "usageCount": 2,
+      "lastUsedAt": "2026-08-24T19:58:41.532Z",
+      "createdAt": "2026-08-24T18:33:43.425Z",
+      "updatedAt": "2026-08-24T20:02:19.945Z"
+    },
+    {
+      "id": "ab07be29-c5ce-416e-aa19-465119bd4f70",
+      "key": "spring-boot-postgresql-flyway-foundation",
+      "name": "Spring Boot PostgreSQL Flyway Foundation",
+      "status": "validated",
+      "category": "backend-foundation",
+      "description": "Runnable Spring Boot service foundation with PostgreSQL persistence, Flyway-owned schema migrations, Hibernate schema validation, reproducible Maven builds, Docker Compose local runtime, and Testcontainers integration validation.",
+      "aliases": [
+        "Spring PostgreSQL foundation",
+        "Flyway schema ownership",
+        "PostgreSQL Testcontainers integration",
+        "Spring Boot database bootstrap",
+        "Hibernate validate migration pattern"
+      ],
+      "technologies": [
+        "Java 21",
+        "Spring Boot 3.5.5",
+        "Spring Data JPA",
+        "PostgreSQL 17",
+        "Flyway",
+        "Hibernate",
+        "Maven Wrapper",
+        "Docker Compose",
+        "JUnit 5",
+        "Testcontainers"
+      ],
+      "prerequisites": [
+        "Java 21",
+        "Docker runtime for PostgreSQL and integration tests",
+        "A Spring Boot application using Maven",
+        "Externally supplied datasource configuration"
+      ],
+      "constitutionConstraints": [
+        "Dependencies and build tooling must be reproducible from the Maven wrapper and project descriptor.",
+        "Database credentials and other secrets must be supplied externally and never committed.",
+        "Automated integration validation must use isolated infrastructure without shared persistent state."
+      ],
+      "architectureConstraints": [
+        "Flyway is the sole production schema owner; Hibernate must use ddl-auto=validate rather than create or update.",
+        "Production and test startup must execute the same versioned migrations.",
+        "Integration tests must run against real PostgreSQL rather than substituting an in-memory database.",
+        "The application must disable Open Session in View to avoid leaking persistence concerns across request boundaries.",
+        "Runtime database settings must remain externalized."
+      ],
+      "contracts": [
+        {
+          "name": "Schema Ownership Contract",
+          "kind": "storage",
+          "description": "Versioned Flyway migrations create and evolve the PostgreSQL schema while Hibernate only validates entity-to-schema compatibility."
+        },
+        {
+          "name": "PostgreSQL Startup Contract",
+          "kind": "runtime",
+          "description": "The service starts only with externally supplied PostgreSQL connection settings and applies pending migrations before accepting normal operation."
+        },
+        {
+          "name": "Real-Database Integration Contract",
+          "kind": "runtime",
+          "description": "The Maven verification lifecycle starts an isolated PostgreSQL Testcontainer, boots the full Spring context, and verifies successful Flyway migration."
+        },
+        {
+          "name": "Reproducible Build Contract",
+          "kind": "module",
+          "description": "The checked-in Maven Wrapper and locked project configuration provide the canonical clean build and verification workflow."
+        }
+      ],
+      "reusableAssets": [
+        {
+          "path": "pom.xml",
+          "kind": "config",
+          "purpose": "Defines the Spring Boot, PostgreSQL, Flyway, Testcontainers, Maven Failsafe, and reproducible build dependencies and lifecycle."
+        },
+        {
+          "path": "mvnw",
+          "kind": "config",
+          "purpose": "Provides the canonical Unix Maven Wrapper entry point."
+        },
+        {
+          "path": "mvnw.cmd",
+          "kind": "config",
+          "purpose": "Provides the canonical Windows Maven Wrapper entry point."
+        },
+        {
+          "path": ".mvn/wrapper/maven-wrapper.properties",
+          "kind": "config",
+          "purpose": "Pins Maven Wrapper distribution configuration."
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "kind": "config",
+          "purpose": "Configures external datasource settings, Flyway enablement, Hibernate schema validation, UTC JDBC handling, and disabled Open Session in View."
+        },
+        {
+          "path": "src/main/resources/db/migration/V1__initial_schema.sql",
+          "kind": "migration",
+          "purpose": "Demonstrates a versioned PostgreSQL migration with identities, constraints, foreign keys, indexes, and timestamp-aware columns; adapt the domain schema when reusing."
+        },
+        {
+          "path": "src/test/java/br/com/estoque/EstoqueApiApplicationIT.java",
+          "kind": "test",
+          "purpose": "Provides the validated full-context PostgreSQL Testcontainers and Flyway migration verification pattern."
+        },
+        {
+          "path": "compose.yml",
+          "kind": "container",
+          "purpose": "Provides local PostgreSQL runtime infrastructure driven by external environment settings."
+        },
+        {
+          "path": "README.md",
+          "kind": "documentation",
+          "purpose": "Documents prerequisites and canonical build, test, database startup, and application startup commands using placeholders."
+        }
+      ],
+      "implementationGuide": [
+        "Create a Spring Boot Maven project with the web, validation, JPA, PostgreSQL, Flyway, and test dependencies.",
+        "Keep datasource values external and configure Flyway to run during application startup.",
+        "Set Hibernate ddl-auto to validate and disable Open Session in View.",
+        "Place every schema change in a forward versioned migration and avoid runtime schema generation.",
+        "Provide a Docker Compose PostgreSQL service whose credentials are supplied by the local environment.",
+        "Use a JUnit Testcontainers integration test with dynamic datasource properties to start the full application context against PostgreSQL.",
+        "Assert the expected Flyway version and successful schema-history entry during the Maven verify lifecycle.",
+        "Document clean build, test, local database, and startup commands without embedding credentials."
+      ],
+      "validation": {
+        "sourceRequirementId": "9c140dbd-328c-48c9-864f-b1de9abfeeb2",
+        "sourceProjectId": null,
+        "sourceStoryId": "3be11fb9-aa14-4b51-8064-6c984f51c030",
+        "sourceCommit": "c7b98887d188e644cb779fef55ef35f72e0c06f1",
+        "qaLayers": [
+          "unit",
+          "integration",
+          "security"
+        ],
+        "regressionProtected": true,
+        "validatedAt": "2026-08-25T14:04:40.709Z"
+      },
+      "usageCount": 1,
+      "lastUsedAt": "2026-08-25T22:23:09.735Z",
+      "createdAt": "2026-08-25T14:04:40.709Z",
+      "updatedAt": "2026-08-25T22:23:09.735Z"
+    },
+    {
+      "id": "e263539f-80c3-400c-abe5-870f7e32b8f8",
+      "key": "archunit-api-persistence-boundary",
+      "name": "ArchUnit API-to-Persistence Boundary Enforcement",
+      "status": "validated",
+      "category": "software-architecture",
+      "description": "Executable Java architecture boundary that prevents REST/API packages from depending directly on JPA, Spring Data, or persistence-adapter packages, backed by both a production conformance test and a negative regression fixture proving violations are detected.",
+      "aliases": [
+        "ArchUnit layer boundary",
+        "controller persistence isolation",
+        "API adapter dependency rule",
+        "hexagonal architecture conformance test",
+        "negative architecture regression fixture"
+      ],
+      "technologies": [
+        "Java 21",
+        "ArchUnit 1.4.1",
+        "JUnit 5",
+        "Spring Data JPA",
+        "Jakarta Persistence",
+        "Maven"
+      ],
+      "prerequisites": [
+        "A Java codebase with stable package conventions for API and persistence concerns",
+        "JUnit 5 test execution",
+        "ArchUnit available in the test scope"
+      ],
+      "constitutionConstraints": [
+        "Architectural constraints that protect maintainability must be enforced automatically rather than relying only on documentation.",
+        "Architecture tests must remain deterministic and local."
+      ],
+      "architectureConstraints": [
+        "Classes in API packages must not depend on persistence-adapter packages, Spring Data APIs, or Jakarta Persistence APIs.",
+        "The production conformance scan must exclude test classes.",
+        "A deliberately invalid test fixture must prove that the rule fails for the prohibited dependency.",
+        "Persistence access must flow through an application or domain-facing boundary rather than directly from controllers."
+      ],
+      "contracts": [
+        {
+          "name": "API Persistence Isolation Contract",
+          "kind": "module",
+          "description": "No class residing in an API package may depend on application persistence-adapter packages, Spring Data, or Jakarta Persistence."
+        },
+        {
+          "name": "Production Architecture Scan Contract",
+          "kind": "runtime",
+          "description": "The architecture test imports production classes under the application root and fails the build when a prohibited API dependency is found."
+        },
+        {
+          "name": "Rule Effectiveness Regression Contract",
+          "kind": "module",
+          "description": "A test-only API fixture with a prohibited JPA dependency must cause the same ArchUnit rule to raise an assertion identifying the fixture and dependency."
+        }
+      ],
+      "reusableAssets": [
+        {
+          "path": "src/test/java/br/com/estoque/ArchitectureTest.java",
+          "kind": "test",
+          "purpose": "Implements the production API-to-persistence dependency rule and production-only class import."
+        },
+        {
+          "path": "src/test/java/br/com/estoque/ArchitectureRuleRegressionTest.java",
+          "kind": "test",
+          "purpose": "Verifies through a negative fixture that the architecture rule detects and reports a forbidden dependency."
+        },
+        {
+          "path": "src/test/java/br/com/estoque/architecturefixture/api/ForbiddenController.java",
+          "kind": "test",
+          "purpose": "Provides the intentionally invalid JPA-dependent API fixture used to test rule effectiveness."
+        },
+        {
+          "path": "src/main/java/br/com/estoque/api/package-info.java",
+          "kind": "source",
+          "purpose": "Establishes the API package boundary targeted by the rule."
+        },
+        {
+          "path": "docs/PROJECT_GUIDELINES.md",
+          "kind": "documentation",
+          "purpose": "Documents the modular package responsibilities and dependency direction to preserve when adapting the rule."
+        },
+        {
+          "path": "pom.xml",
+          "kind": "config",
+          "purpose": "Declares ArchUnit and JUnit test dependencies used by the executable architecture checks."
+        }
+      ],
+      "implementationGuide": [
+        "Define stable package names for inbound API code and outbound persistence adapters before writing the rule.",
+        "Create an ArchUnit rule selecting API packages and prohibiting dependencies on persistence packages, Spring Data, and Jakarta Persistence.",
+        "Import only production classes for the conformance test so intentional test fixtures do not contaminate normal validation.",
+        "Route controllers through application services or ports that hide storage technology.",
+        "Add a small test-only class under an API-shaped fixture package that directly references a prohibited persistence type.",
+        "Run the same boundary definition against the fixture and assert that it fails with both the fixture class and forbidden dependency in the diagnostic.",
+        "Execute architecture checks in the standard Maven test lifecycle so boundary violations fail normal verification.",
+        "Update package matchers and negative fixtures together when adapting package conventions."
+      ],
+      "validation": {
+        "sourceRequirementId": "9c140dbd-328c-48c9-864f-b1de9abfeeb2",
+        "sourceProjectId": null,
+        "sourceStoryId": "3be11fb9-aa14-4b51-8064-6c984f51c030",
+        "sourceCommit": "c7b98887d188e644cb779fef55ef35f72e0c06f1",
+        "qaLayers": [
+          "unit",
+          "integration",
+          "security"
+        ],
+        "regressionProtected": true,
+        "validatedAt": "2026-08-25T14:04:40.711Z"
+      },
+      "usageCount": 1,
+      "lastUsedAt": "2026-08-25T22:23:09.735Z",
+      "createdAt": "2026-08-25T14:04:40.711Z",
+      "updatedAt": "2026-08-25T22:23:09.735Z"
+    },
+    {
+      "id": "b90b01b7-86f0-4ecd-80da-8bffdf423923",
+      "key": "volatile-last-success-form-controller",
+      "name": "Volatile Last-Success Form Controller",
+      "status": "validated",
+      "category": "frontend-controller",
+      "description": "A client-side controller pattern for atomic form workflows that preserves user input and the last successful output across validation failures, exposes accessible error state, enables reuse only after success, and keeps all state volatile and instance-local.",
+      "aliases": [
+        "last successful result controller",
+        "atomic form submission controller",
+        "success-preserving form workflow",
+        "volatile reusable result state",
+        "accessible form controller",
+        "success error reuse workflow"
+      ],
+      "technologies": [
+        "JavaScript ES modules",
+        "Semantic HTML forms",
+        "DOM event APIs",
+        "ARIA attributes",
+        "jsdom",
+        "Node.js test runner",
+        "npm"
+      ],
+      "prerequisites": [
+        "A semantic native HTML form with stable selectors for inputs, operation or action selection, errors, output, and reuse controls",
+        "A domain operation that returns explicit success or structured failure results",
+        "A formatter that converts successful values to a stable display and editable-reuse representation",
+        "Node.js 20 or later and npm for running the validated integration tests"
+      ],
+      "constitutionConstraints": [
+        "Functional changes must include or update relevant automated tests, and those tests must pass before delivery.",
+        "Real credentials, tokens, passwords, private keys, and other secrets must never be committed."
+      ],
+      "architectureConstraints": [
+        "Keep the last successful formatted value in private controller-instance memory; do not use cookies, Web Storage, IndexedDB, network services, or backend persistence.",
+        "Treat submission as an atomic state transition: validate and compute before replacing the stored success, visible output, or reuse state.",
+        "Expected validation and domain failures must not escape as unhandled exceptions, clear entered values, or overwrite the prior successful output.",
+        "A failure after a success must preserve both the visible prior output and its reusable value while publishing an accessible error message.",
+        "Reuse must copy only the stored formatted success into the designated editable input without changing other controls, clearing the output, or automatically submitting.",
+        "The reuse control must remain natively disabled until the first successful transition.",
+        "Controller initialization must validate its root and required view elements, attach listeners deterministically, and expose cleanup that removes those listeners.",
+        "View updates must use text content and controlled attributes rather than interpreting user-derived values as HTML.",
+        "Tests must remain deterministic, local, and independent of external services or shared persistent state."
+      ],
+      "contracts": [
+        {
+          "name": "Atomic Submission State Contract",
+          "kind": "runtime",
+          "description": "A successful submit clears validation state, formats and publishes the new output, replaces the private last-success value, and enables reuse as one coordinated transition; a failed submit changes only validation feedback."
+        },
+        {
+          "name": "Last-Success Preservation Contract",
+          "kind": "runtime",
+          "description": "Once a success exists, later validation or domain failures leave its visible output and reusable formatted value unchanged until another successful submission or a fresh controller initialization."
+        },
+        {
+          "name": "Accessible Failure Presentation Contract",
+          "kind": "module",
+          "description": "Structured domain errors map to condition-specific text and aria-invalid on the affected native control while preserving all current form values."
+        },
+        {
+          "name": "Explicit Reuse Contract",
+          "kind": "runtime",
+          "description": "Activating reuse after success copies exactly the stored formatted string into the configured first input, leaving other fields, selection, output, and error feedback untouched and performing no calculation."
+        },
+        {
+          "name": "Volatile State Boundary Contract",
+          "kind": "security",
+          "description": "Controller state is scoped to one initialized instance and disappears on page reload or fresh initialization without network, browser persistence, cookies, credentials, or external services."
+        },
+        {
+          "name": "Controller Lifecycle Contract",
+          "kind": "module",
+          "description": "initializeCalculator(rootElement) rejects an invalid or incomplete semantic root, attaches submit and reuse listeners, marks initialization, and returns destroy() to detach listeners and remove the marker."
+        }
+      ],
+      "reusableAssets": [
+        {
+          "path": "src/controller/calculatorController.js",
+          "kind": "source",
+          "purpose": "Implements the validated controller lifecycle, structured error mapping, atomic success transition, last-success preservation, explicit reuse behavior, and volatile instance state; rename selectors and domain-specific messages when adapting."
+        },
+        {
+          "path": "tests/calculator-controller.test.js",
+          "kind": "test",
+          "purpose": "Provides reusable jsdom integration scenarios for native submission, success and failure transitions, input preservation, success→error→reuse, disabled pre-success reuse, consecutive editable calculations, fresh initialization, and listener cleanup."
+        },
+        {
+          "path": "src/domain/calculatorDomain.js",
+          "kind": "source",
+          "purpose": "Demonstrates the structured success/error result boundary consumed by the controller; replace its product-specific operation while retaining the explicit result shape."
+        },
+        {
+          "path": "src/formatting/resultFormatter.js",
+          "kind": "source",
+          "purpose": "Demonstrates the pure formatting boundary that supplies one stable string for both presentation and editable reuse."
+        },
+        {
+          "path": "index.html",
+          "kind": "source",
+          "purpose": "Defines the semantic native-form elements, accessible feedback regions, disabled reuse control, and stable data-* hooks required by the controller."
+        },
+        {
+          "path": "src/main.js",
+          "kind": "source",
+          "purpose": "Shows guarded browser bootstrap of the controller against a stable application root."
+        }
+      ],
+      "implementationGuide": [
+        "Define the form workflow as explicit success and structured-failure results before wiring DOM behavior.",
+        "Resolve and validate every required view element during controller initialization so incomplete markup fails immediately and predictably.",
+        "Keep one private nullable variable containing only the formatted value from the latest successful submission.",
+        "On submit, prevent native navigation, read the current controls without rewriting them, invoke the domain boundary, and branch on its explicit result.",
+        "For failure, clear stale validation markers, publish condition-specific text, mark only the affected control when applicable, and return without changing output, reuse state, or stored success.",
+        "For success, format once, clear validation state, replace the private last-success value and visible output with that same string, and enable the native reuse button.",
+        "On reuse, copy the stored string only into the designated input; do not dispatch submit or mutate other workflow state.",
+        "Return a destroy method that removes every listener registered during initialization, allowing deterministic tests and safe remounting.",
+        "Adapt selectors, messages, domain operation, formatter, and reuse target to the consuming product while preserving the atomic transition and last-success invariants.",
+        "Validate the adaptation with jsdom integration tests covering initial failure, initial success, repeated successes, success followed by failure, reuse before and after success, editable follow-up work, reload-like fresh initialization, keyboard/native submission, and cleanup."
+      ],
+      "validation": {
+        "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
+        "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
+        "sourceStoryId": "21907b1b-b09e-4cf4-a270-9c868e6224f5",
+        "sourceCommit": "3acf966e0492dd6a63b09161dc5fa2837f12999a",
+        "qaLayers": [
+          "integration",
+          "e2e",
+          "build",
+          "security"
+        ],
+        "regressionProtected": true,
+        "validatedAt": "2026-08-24T19:38:58.338Z"
+      },
+      "usageCount": 1,
+      "lastUsedAt": "2026-08-24T19:58:41.532Z",
+      "createdAt": "2026-08-24T19:38:58.338Z",
+      "updatedAt": "2026-08-24T20:02:19.945Z"
+    },
+    {
+      "id": "0dec9489-ed1d-4ba3-a7cb-22fac6bd0bd9",
+      "key": "secret-safe-typed-authentication-configuration",
+      "name": "Secret-Safe Typed Authentication Configuration",
+      "status": "validated",
+      "category": "security-configuration",
+      "description": "Typed and validated Spring Boot configuration boundary for externally supplied signing material, access and refresh token lifetimes, and bootstrap-user credentials, including cross-field lifetime validation and tests that prevent secret disclosure in startup errors.",
+      "aliases": [
+        "typed JWT configuration",
+        "externalized authentication secrets",
+        "token TTL validation",
+        "secret-safe configuration binding",
+        "Spring ConfigurationProperties security"
+      ],
+      "technologies": [
+        "Java 21",
+        "Spring Boot ConfigurationProperties",
+        "Jakarta Bean Validation",
+        "Spring Boot Binder",
+        "JUnit 5",
+        "AssertJ"
+      ],
+      "prerequisites": [
+        "A Spring Boot application with configuration-properties scanning enabled",
+        "Jakarta Validation support",
+        "An external secret/configuration injection mechanism"
+      ],
+      "constitutionConstraints": [
+        "Signing keys, passwords, credentials, and tokens must never be committed or given production defaults.",
+        "Validation failures and logs must not expose secret values.",
+        "Security-sensitive configuration must fail closed when absent or invalid."
+      ],
+      "architectureConstraints": [
+        "Authentication configuration must be represented by an immutable typed boundary instead of ad hoc environment access throughout the application.",
+        "Signing key, initial-user credentials, and token lifetimes must be externally supplied.",
+        "Access and refresh lifetimes must be positive, and refresh lifetime must be strictly greater than access lifetime.",
+        "Validation error messages must describe the violated invariant without interpolating secret values.",
+        "Tests may use clearly identified non-production placeholders only."
+      ],
+      "contracts": [
+        {
+          "name": "Authentication Configuration Binding Contract",
+          "kind": "module",
+          "description": "The app.authentication configuration prefix binds signing material, token lifetimes, and initial-user credentials into one validated immutable configuration object."
+        },
+        {
+          "name": "Token Lifetime Invariant Contract",
+          "kind": "security",
+          "description": "Startup rejects non-positive token lifetimes and rejects a refresh-token lifetime less than or equal to the access-token lifetime."
+        },
+        {
+          "name": "External Secret Contract",
+          "kind": "security",
+          "description": "Signing material and bootstrap credentials have no source-controlled defaults and must be supplied by the runtime environment."
+        },
+        {
+          "name": "Secret-Safe Failure Contract",
+          "kind": "security",
+          "description": "Configuration binding failures identify invalid constraints without including signing keys, passwords, or other supplied secret values."
+        }
+      ],
+      "reusableAssets": [
+        {
+          "path": "src/main/java/br/com/estoque/runtime/config/AuthenticationProperties.java",
+          "kind": "source",
+          "purpose": "Implements immutable nested authentication configuration and positive/cross-field token lifetime validation."
+        },
+        {
+          "path": "src/main/resources/application.yml",
+          "kind": "config",
+          "purpose": "Maps authentication secrets, token TTLs, bootstrap credentials, and datasource credentials exclusively from external environment variables."
+        },
+        {
+          "path": "src/test/java/br/com/estoque/runtime/config/AuthenticationPropertiesTest.java",
+          "kind": "test",
+          "purpose": "Demonstrates direct Binder validation of a cross-field TTL violation and asserts that the supplied signing secret is absent from all error messages."
+        },
+        {
+          "path": "README.md",
+          "kind": "documentation",
+          "purpose": "Documents required external settings with placeholders and explains the token lifetime invariant."
+        }
+      ],
+      "implementationGuide": [
+        "Group related security configuration under one dedicated prefix and bind it to an immutable ConfigurationProperties type.",
+        "Apply not-null and not-blank validation to required values and nested validation to configuration groups.",
+        "Express cross-field rules at the owning aggregate level, including positive durations and refresh lifetime greater than access lifetime.",
+        "Reference environment variables without fallback secret values in application configuration.",
+        "Keep validation messages invariant-focused and never concatenate rejected values.",
+        "Test binding directly with a local validation handler, intentionally violate each invariant, and inspect both wrapper and root-cause messages for secret leakage.",
+        "Document required variables using placeholders and ensure repository scanning excludes no production configuration paths."
+      ],
+      "validation": {
+        "sourceRequirementId": "9c140dbd-328c-48c9-864f-b1de9abfeeb2",
+        "sourceProjectId": null,
+        "sourceStoryId": "3be11fb9-aa14-4b51-8064-6c984f51c030",
+        "sourceCommit": "c7b98887d188e644cb779fef55ef35f72e0c06f1",
+        "qaLayers": [
+          "unit",
+          "integration",
+          "security"
+        ],
+        "regressionProtected": true,
+        "validatedAt": "2026-08-25T14:04:40.711Z"
+      },
+      "usageCount": 0,
+      "lastUsedAt": null,
+      "createdAt": "2026-08-25T14:04:40.711Z",
+      "updatedAt": "2026-08-25T14:04:40.711Z"
+    },
+    {
+      "id": "46d2b628-d653-4655-b188-0ff5f0828e29",
+      "key": "layered-static-web-release-validation",
+      "name": "Layered Static Web Release Validation Gate",
+      "status": "validated",
+      "category": "quality-engineering",
+      "description": "A reproducible release-validation pattern for client-only static web applications that combines unit and jsdom regression, real-browser accessibility and performance checks, production build verification, browser smoke testing of served artifacts, and repository scans enforcing no-network, no-persistence, and no-secrets boundaries.",
+      "aliases": [
+        "static web release gate",
+        "client-only validation pipeline",
+        "production bundle smoke test",
+        "layered frontend QA gate",
+        "static artifact security validation",
+        "offline web release validation"
+      ],
+      "technologies": [
+        "JavaScript ES modules",
+        "Node.js 20+",
+        "npm",
+        "Vite",
+        "Node.js test runner",
+        "jsdom",
+        "Playwright",
+        "Chromium",
+        "Git"
+      ],
+      "prerequisites": [
+        "A static web application with an npm lockfile and reproducible production build",
+        "Node.js 20 or later and npm",
+        "Playwright Chromium installed for real-browser checks",
+        "Stable semantic selectors or accessible names for the critical browser workflow",
+        "A Git worktree so candidate versioned files can be enumerated deterministically"
+      ],
+      "constitutionConstraints": [
+        "Functional changes must include or update relevant automated tests, and those tests must pass before delivery.",
+        "Real credentials, tokens, passwords, private keys, and other secrets must never be committed."
+      ],
+      "architectureConstraints": [
+        "The canonical validation command must fail immediately when any required regression, browser, build, smoke, or security layer fails.",
+        "Production smoke tests must exercise the generated artifact through static hosting rather than relying only on the development server or source-level tests.",
+        "Browser validation must cover keyboard operation, accessible names and states, announced feedback, responsive layout, and locally observable performance requirements.",
+        "Static smoke validation must confirm that the entry page and referenced local assets load successfully and that the production bundle completes a representative critical workflow without runtime errors.",
+        "Client-only boundaries must be checked against production source for network APIs, cookies, Web Storage, and IndexedDB when those facilities are architecturally forbidden.",
+        "Secret scanning must inspect files that are tracked or eligible to be tracked while excluding generated factory metadata and the scanner's own literal detection patterns.",
+        "All checks must run locally without credentials, backend services, external application state, or dependency on a previous execution.",
+        "Product-specific selectors, text, workflow assertions, prohibited APIs, and secret patterns must be adapted explicitly rather than copied as universal assumptions."
+      ],
+      "contracts": [
+        {
+          "name": "Canonical Release Gate Contract",
+          "kind": "runtime",
+          "description": "`npm run validate` executes the complete required sequence—automated regression, real-browser checks, production build, static artifact smoke test, and security-boundary scan—and returns a nonzero status on any violation."
+        },
+        {
+          "name": "Production Artifact Smoke Contract",
+          "kind": "runtime",
+          "description": "After the production build, a strict local static server exposes the output, the test verifies the entry document and every referenced local asset, runs a critical workflow in Chromium, captures page errors, and always closes browser and server resources."
+        },
+        {
+          "name": "Browser Accessibility and Performance Contract",
+          "kind": "runtime",
+          "description": "Playwright checks representative wide and narrow viewports, keyboard focus and activation, accessible names and programmatic states, announced validation feedback, required contrast, layout containment, and the configured local response-time threshold."
+        },
+        {
+          "name": "Client-Only Boundary Scan Contract",
+          "kind": "security",
+          "description": "A deterministic repository scan rejects forbidden runtime network or persistence APIs and recognizable committed-secret patterns without requiring credentials or external scanning services."
+        },
+        {
+          "name": "Reproducible Validation Contract",
+          "kind": "module",
+          "description": "A clean `npm ci` followed by the canonical validation command restores the locked toolchain and runs every gate independently of prior build or browser state."
+        },
+        {
+          "name": "Release Evidence Contract",
+          "kind": "other",
+          "description": "Release documentation records the canonical commands, covered layers, environmental prerequisites, architectural exclusions, and latest verified results without embedding credentials or relying on undocumented manual steps."
+        }
+      ],
+      "reusableAssets": [
+        {
+          "path": "package.json",
+          "kind": "config",
+          "purpose": "Defines the composable test, browser, build, static-smoke, security-scan, and canonical validation commands."
+        },
+        {
+          "path": "package-lock.json",
+          "kind": "config",
+          "purpose": "Locks the validation toolchain for clean, reproducible installation."
+        },
+        {
+          "path": "playwright.config.js",
+          "kind": "config",
+          "purpose": "Configures Chromium execution and the local application server used by browser validation."
+        },
+        {
+          "path": "scripts/static-smoke.mjs",
+          "kind": "test",
+          "purpose": "Provides the reusable lifecycle for inspecting generated asset references, starting a strict static preview, probing page and assets, exercising the production bundle in Chromium, collecting runtime errors, and cleaning up resources."
+        },
+        {
+          "path": "scripts/security-scan.mjs",
+          "kind": "test",
+          "purpose": "Implements a local architectural-boundary and candidate-versioned-file secret scan; adapt prohibited APIs, exclusions, and secret signatures to the consuming project."
+        },
+        {
+          "path": "tests/browser/calculator-layout.spec.js",
+          "kind": "test",
+          "purpose": "Demonstrates real-browser assertions for responsive containment, element geometry, keyboard focus order, accessible names and states, announced errors, contrast, performance, critical workflow invariants, and reload behavior; replace calculator-specific selectors and assertions."
+        },
+        {
+          "path": "docs/RELEASE_VALIDATION.md",
+          "kind": "documentation",
+          "purpose": "Documents clean installation, the canonical gate order, isolated check commands, offline constraints, and verified release evidence."
+        },
+        {
+          "path": "README.md",
+          "kind": "documentation",
+          "purpose": "Exposes developer-facing install, test, build, start, and validation commands."
+        }
+      ],
+      "implementationGuide": [
+        "Define one canonical release command that composes all required layers in dependency order and stops on the first failure.",
+        "Restore dependencies from the lockfile and install the configured browser runtime before validating a clean environment.",
+        "Keep fast pure and DOM-level regression tests separate from real-browser assertions, then invoke both from the canonical gate.",
+        "Use Playwright against representative viewport extremes to verify containment, focus order, native activation, accessible names and states, feedback regions, contrast, and measurable local performance.",
+        "Build the production artifact before smoke testing; inspect its entry document to discover referenced assets and reject unexpected non-local asset paths when the architecture requires an offline bundle.",
+        "Start the static server on an explicit loopback host and strict port, poll readiness with a bounded retry loop, and surface captured server output if startup fails.",
+        "Load the served artifact in Chromium, capture page errors, execute the smallest representative critical workflow, verify important state transitions and reload behavior, and close both browser and server in a finally block.",
+        "Enumerate tracked and untracked non-ignored files through Git, identify the production-runtime subset, and scan it for APIs forbidden by the project's architecture.",
+        "Scan candidate versioned text files for high-confidence credential, token, password, and private-key signatures while excluding generated metadata and the scanner source containing those signatures.",
+        "Adapt every selector, business assertion, runtime exclusion, asset-path expectation, timeout, port, and secret signature to the target project, then document the exact clean-install and validation commands.",
+        "Keep the gate free of backend, credential, external-service, and prior-run dependencies unless those dependencies are explicit parts of the target architecture.",
+        "Record concise release evidence such as passing test counts, built assets, browser coverage, and scan scope so the validation result can be audited and repeated."
+      ],
+      "validation": {
+        "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
+        "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
+        "sourceStoryId": "94747a58-a9fc-4fe6-a6fb-cf8c287559b9",
+        "sourceCommit": "4c5a7abff7f07491b5c220178b292eed625449c0",
+        "qaLayers": [
+          "integration",
+          "e2e",
+          "build",
+          "smoke",
+          "security"
+        ],
+        "regressionProtected": true,
+        "validatedAt": "2026-08-24T19:58:41.531Z"
+      },
+      "usageCount": 0,
+      "lastUsedAt": null,
+      "createdAt": "2026-08-24T19:58:41.531Z",
+      "updatedAt": "2026-08-24T20:02:19.945Z"
+    }
+  ],
+  "templates": [],
+  "architectureDecisions": [],
+  "previousArchitectureBrief": null,
+  "decisions": [],
+  "stories": {
+    "done": [],
+    "unfinished": []
+  },
+  "evolution": {
+    "id": "dfffe9b0-82c6-4b00-95ef-3243bb2a3a7d",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "title": "Adicionar prioridade às tarefas",
+    "text": "# Adicionar prioridade às tarefas\n\n## Contexto da evolução\nProduto base: **todo-app**\n\nEsta evolução adiciona classificação por prioridade às tarefas, mantendo inalteradas as funcionalidades existentes que não forem explicitamente modificadas.\n\n## Problema ou oportunidade\n- Atualmente, as tarefas não possuem uma indicação de importância, dificultando a identificação e a consulta das atividades mais prioritárias.\n\n## Objetivo da mudança\n- Permitir que o usuário classifique, visualize e filtre tarefas pelas prioridades **Baixa**, **Média** e **Alta**.\n- Manter compatibilidade com tarefas criadas antes desta evolução.\n\n## Mudanças funcionais\n- Toda tarefa deve possuir uma prioridade válida: **Baixa**, **Média** ou **Alta**.\n- Na criação de uma tarefa, o usuário deve poder selecionar sua prioridade.\n- A prioridade selecionada deve ser enviada ao backend e persistida com a tarefa.\n- A prioridade deve ser retornada pelo backend e exibida junto à respectiva tarefa na lista.\n- A lista de tarefas deve oferecer os filtros **Todas**, **Baixa**, **Média** e **Alta**.\n- Ao selecionar uma prioridade, devem permanecer visíveis somente as tarefas daquela prioridade.\n- O filtro **Todas** deve exibir tarefas de qualquer prioridade e ser o estado inicial da lista.\n\n## Experiência e interface\n- O formulário de criação deve apresentar um campo de seleção de prioridade com as opções **Baixa**, **Média** e **Alta**.\n- A opção **Média** deve vir inicialmente selecionada, sem impedir que o usuário escolha outra prioridade antes de criar a tarefa.\n- Cada item da lista deve apresentar sua prioridade por meio de texto legível; elementos visuais adicionais, como cores, podem ser utilizados, mas não devem ser a única forma de identificação.\n- O controle de filtro deve indicar claramente qual opção está ativa.\n- A aplicação do filtro não deve alterar, excluir ou concluir tarefas.\n- As ações atuais de concluir e excluir devem continuar disponíveis quando a lista estiver filtrada.\n\n## Regras de negócio\n- Os únicos valores válidos de prioridade são **Baixa**, **Média** e **Alta**.\n- Novas tarefas devem ser persistidas com a prioridade selecionada no momento da criação.\n- Quando uma tarefa existente ou um registro retornado pelo backend não possuir prioridade, ela deve ser interpretada e exibida como **Média**.\n- Tarefas sem prioridade persistida devem ser incluídas no filtro **Média**.\n- O estado de conclusão de uma tarefa não modifica sua prioridade.\n\n## Impacto esperado no produto existente\n- O modelo e os contratos de dados de tarefa passam a incluir a prioridade.\n- A criação de tarefas passa a enviar e persistir esse novo dado.\n- A listagem passa a exibir a prioridade e permitir filtragem.\n- Dados legados sem prioridade permanecem compatíveis por meio do tratamento como prioridade **Média**.\n- O comportamento atual que não estiver explicitamente alterado deve ser preservado.\n- As funcionalidades existentes de criar, concluir e excluir tarefas não podem sofrer regressão.\n\n## Dados, integrações e compatibilidade\n- A prioridade deve fazer parte dos dados persistidos e retornados para cada tarefa.\n- O backend deve aceitar apenas os valores correspondentes a **Baixa**, **Média** e **Alta**, conforme o padrão de representação já adotado pelos contratos do produto.\n- A leitura de registros sem o novo campo, ou com o campo ausente, deve produzir prioridade efetiva **Média** sem impedir a listagem ou as ações sobre a tarefa.\n- Clientes e dados existentes devem continuar funcionando durante a introdução do novo campo, respeitando o tratamento de compatibilidade definido nesta evolução.\n- Não são necessárias novas integrações externas.\n\n## Requisitos não funcionais\n- A prioridade deve permanecer associada à tarefa após recarregar a aplicação ou consultar novamente o backend.\n- A identificação da prioridade deve ser compreensível sem depender exclusivamente de cor.\n- Os testes automatizados existentes devem continuar aprovados.\n- Devem ser adicionados ou atualizados testes de frontend e backend, conforme a cobertura já existente no produto, para validar criação, persistência, exibição, filtragem, compatibilidade de dados legados e ausência de regressões.\n\n## Critérios de aceite\n- [ ] O formulário de criação apresenta exatamente as opções de prioridade **Baixa**, **Média** e **Alta**.\n- [ ] Ao abrir o formulário, **Média** está selecionada inicialmente.\n- [ ] Ao criar uma tarefa com prioridade **Baixa**, **Média** ou **Alta**, o backend persiste o valor escolhido e o devolve nas consultas posteriores.\n- [ ] A tarefa criada é exibida na lista com a mesma prioridade selecionada.\n- [ ] Após recarregar a aplicação, a prioridade persistida continua sendo exibida corretamente.\n- [ ] Uma tarefa cujo dado não contenha prioridade é exibida como **Média** e continua podendo ser concluída e excluída.\n- [ ] Uma tarefa sem prioridade armazenada aparece ao aplicar o filtro **Média**.\n- [ ] O filtro oferece as opções **Todas**, **Baixa**, **Média** e **Alta**.\n- [ ] O filtro **Todas** é inicialmente ativo e exibe tarefas de todas as prioridades.\n- [ ] Cada filtro de prioridade exibe somente tarefas cuja prioridade efetiva corresponde à opção selecionada.\n- [ ] Concluir uma tarefa preserva sua prioridade e atualiza seu estado como já ocorre no produto.\n- [ ] Excluir uma tarefa continua removendo-a da lista, inclusive quando um filtro de prioridade está ativo.\n- [ ] A criação de tarefas continua funcionando para todos os demais dados e comportamentos já suportados pelo produto.\n- [ ] Os testes automatizados cobrem os três valores de prioridade, o valor inicial **Média**, a persistência, a exibição, cada opção de filtro e o tratamento de tarefas legadas.\n- [ ] Os testes existentes e os testes adicionados para esta evolução são executados sem falhas.\n\n## Fora de escopo\n- Alterar a prioridade de uma tarefa depois de sua criação.\n- Ordenar automaticamente a lista por prioridade.\n- Criar prioridades personalizadas.\n- Combinar múltiplas prioridades em um único filtro.\n- Alterar as regras existentes de criação, conclusão ou exclusão além da inclusão da prioridade.\n\n## Decisões e premissas\n- As prioridades disponíveis são fixas: **Baixa**, **Média** e **Alta**.\n- **Média** é a seleção inicial para novas tarefas e o valor efetivo para tarefas legadas sem prioridade.\n- O filtro inicial é **Todas**.\n- A filtragem ocorre sobre a lista de tarefas já disponibilizada pela aplicação, sem exigir uma nova integração externa.\n\n## Dúvidas em aberto\n- Nenhuma.",
+    "status": "analyzed",
+    "impactAnalysis": {
+      "summary": "A evolução é absorvível pela arquitetura atual React + Fastify e afeta o modelo Todo, casos de uso, schemas REST, adaptador em memória, cliente HTTP e componentes de criação/listagem. A prioridade deve ser representada por um tipo fechado, normalizada para Média na leitura quando ausente e validada no backend. Não há banco de dados nem backlog pendente; portanto, não é necessária migração de schema ou dados persistentes. Existe uma mudança aditiva de contrato de API que deve preservar clientes antigos aceitando POST sem prioridade como Média.",
+      "overallRisk": "medium",
+      "architecture": {
+        "compatible": true,
+        "rationale": "O repositório já separa domínio, aplicação, adaptadores REST, repositório em memória e frontend, permitindo incluir prioridade sem alterar os limites arquiteturais. Não existem ADRs ativos nem briefs arquiteturais no contexto. As regras constitucionais são compatíveis, desde que testes automatizados sejam adicionados e nenhum segredo seja introduzido. A capability de frontend estático não é aplicável porque contradiz a arquitetura real com backend e chamadas HTTP; a capability Spring/PostgreSQL também não deve ser adotada, pois substituiria desnecessariamente o backend TypeScript e a persistência em memória.",
+        "requiredChanges": [
+          "Definir uma representação canônica e fechada de prioridade compartilhada conceitualmente entre domínio, DTO e schemas REST, com valores correspondentes a Baixa, Média e Alta.",
+          "Centralizar a prioridade efetiva Média para registros sem o campo, evitando regras divergentes entre endpoints e frontend.",
+          "Estender o contrato de criação para aceitar prioridade, validando enum; para compatibilidade com clientes existentes, tratar prioridade omitida como Média.",
+          "Manter a filtragem no frontend sobre a coleção já retornada por GET /api/todos, sem novo endpoint ou integração.",
+          "Preservar a prioridade ao atualizar apenas o status da tarefa."
+        ]
+      },
+      "affectedModules": [
+        {
+          "name": "Modelo de domínio e porta de repositório Todo",
+          "paths": [
+            "backend/domain/todo.ts"
+          ],
+          "impact": "modify",
+          "reason": "Todo passa a carregar prioridade; o tipo deve permitir leitura compatível de registros legados sem o campo ou garantir normalização na fronteira do repositório."
+        },
+        {
+          "name": "Contratos e casos de uso da aplicação",
+          "paths": [
+            "backend/application/types.ts",
+            "backend/application/create-todo.ts",
+            "backend/application/get-all-todos.ts",
+            "backend/application/get-todo.ts",
+            "backend/application/mark-todo-status.ts"
+          ],
+          "impact": "modify",
+          "reason": "CreateTodo deve receber, validar e persistir prioridade; TodoTO deve retorná-la; consultas devem materializar Média para dados legados; atualização de status deve preservar o valor existente."
+        },
+        {
+          "name": "API REST Fastify",
+          "paths": [
+            "backend/infrastructure/incoming.ts"
+          ],
+          "impact": "modify",
+          "reason": "Os schemas de POST e resposta devem incluir prioridade e restringir valores válidos. O POST deve manter compatibilidade com clientes antigos por meio do default Média quando o campo for omitido."
+        },
+        {
+          "name": "Repositório em memória",
+          "paths": [
+            "backend/infrastructure/outgoing.ts"
+          ],
+          "impact": "extend",
+          "reason": "A estrutura já armazena o objeto Todo completo, mas precisa suportar fixtures/registros legados e expor esses dados aos casos de uso para normalização. Não exige troca do adaptador."
+        },
+        {
+          "name": "Contrato HTTP do frontend",
+          "paths": [
+            "frontend/src/lib/api.ts"
+          ],
+          "impact": "modify",
+          "reason": "AddTodoCommand e TodoTO passam a incluir prioridade, mantendo tolerância de leitura para payloads legados sem o campo."
+        },
+        {
+          "name": "Formulário de criação",
+          "paths": [
+            "frontend/src/components/add-todo/index.tsx",
+            "frontend/src/components/add-todo/use-add-todo.ts",
+            "frontend/src/components/add-todo/add-todo.module.css"
+          ],
+          "impact": "modify",
+          "reason": "Adicionar select nativo rotulado com exatamente Baixa, Média e Alta, iniciar em Média e enviar a seleção no POST."
+        },
+        {
+          "name": "Lista, item e filtro de tarefas",
+          "paths": [
+            "frontend/src/components/todo-list/index.tsx",
+            "frontend/src/components/todo-list/use-todos.ts",
+            "frontend/src/components/todo-list/todo-list.module.css",
+            "frontend/src/components/todo-item/index.tsx",
+            "frontend/src/components/todo-item/todo-item.module.css"
+          ],
+          "impact": "modify",
+          "reason": "A lista deve manter filtro local inicialmente Todas, normalizar prioridade ausente como Média, renderizar somente itens correspondentes e mostrar a prioridade em texto legível. Concluir e excluir devem continuar funcionando sob filtro ativo."
+        },
+        {
+          "name": "Contagem do rodapé",
+          "paths": [
+            "frontend/src/components/footer/index.tsx",
+            "frontend/src/components/footer/count.ts"
+          ],
+          "impact": "none",
+          "reason": "A regra de contagem por estado done não muda; o rodapé deve receber a lista completa ou ter seu comportamento explicitamente preservado para que a filtragem visual não altere inadvertidamente a contagem global."
+        },
+        {
+          "name": "Composição da aplicação",
+          "paths": [
+            "frontend/src/app.tsx"
+          ],
+          "impact": "none",
+          "reason": "Os componentes afetados podem encapsular a mudança sem alterar a composição principal."
+        },
+        {
+          "name": "Documentação e imagens existentes",
+          "paths": [
+            "README.md",
+            "frontend/README.md",
+            "docs/assets"
+          ],
+          "impact": "none",
+          "reason": "Não são necessárias para satisfazer o comportamento; eventual atualização documental pode ser planejada separadamente, sem substituir ativos atuais."
+        }
+      ],
+      "pendingStoryAssessments": [],
+      "tests": [
+        {
+          "scope": "Domínio e criação no backend",
+          "testTypes": [
+            "unit",
+            "regression"
+          ],
+          "reason": "Atualizar backend/application/create-todo.test.ts para cobrir Baixa, Média e Alta, persistência do valor, prioridade omitida como Média para compatibilidade e rejeição de valores inválidos, preservando validações de descrição."
+        },
+        {
+          "scope": "Consultas e compatibilidade legada no backend",
+          "testTypes": [
+            "unit",
+            "regression"
+          ],
+          "reason": "Atualizar backend/application/get-all-todos.test.ts e backend/application/get-todo.test.ts para confirmar prioridade retornada e normalização de registros sem prioridade para Média."
+        },
+        {
+          "scope": "Atualização de conclusão",
+          "testTypes": [
+            "unit",
+            "regression"
+          ],
+          "reason": "Atualizar backend/application/mark-todo-status.test.ts para provar que alternar done não modifica uma prioridade existente nem impede uma tarefa legada de ser atualizada."
+        },
+        {
+          "scope": "Adaptador em memória",
+          "testTypes": [
+            "unit",
+            "integration"
+          ],
+          "reason": "Atualizar backend/infrastructure/outgoing.test.ts para cobrir armazenamento dos três valores e leitura de fixture legada sem prioridade, sem introduzir banco externo."
+        },
+        {
+          "scope": "Contrato REST",
+          "testTypes": [
+            "contract",
+            "integration",
+            "security"
+          ],
+          "reason": "Atualizar backend/infrastructure/incoming.test.ts para verificar enum no POST, default Média quando ausente, rejeição HTTP 400 de valores fora do enum e prioridade presente nas respostas GET/POST."
+        },
+        {
+          "scope": "Fluxo completo do backend",
+          "testTypes": [
+            "E2E",
+            "regression"
+          ],
+          "reason": "Atualizar backend/main/main.e2e.test.ts para criar tarefas nas três prioridades, consultá-las novamente, preservar prioridade após concluir e remover normalmente."
+        },
+        {
+          "scope": "Formulário de criação no frontend",
+          "testTypes": [
+            "component",
+            "accessibility",
+            "regression"
+          ],
+          "reason": "Expandir frontend/src/components/add-todo/add-todo.test.tsx para validar select rotulado, exatamente três opções, Média inicial, escolha de cada valor, payload enviado e reset esperado após sucesso."
+        },
+        {
+          "scope": "Exibição, normalização e filtros no frontend",
+          "testTypes": [
+            "component",
+            "integration",
+            "accessibility"
+          ],
+          "reason": "Adicionar cobertura para texto de prioridade, filtros Todas/Baixa/Média/Alta, indicação programática e visual do filtro ativo, Todas inicial, inclusão de payload legado em Média e ausência de mutação dos dados ao filtrar."
+        },
+        {
+          "scope": "Ações sob filtro ativo",
+          "testTypes": [
+            "integration",
+            "regression"
+          ],
+          "reason": "Expandir frontend/src/app.test.tsx e o servidor MSW em frontend/src/test-lib/test-server.ts para criar, concluir e excluir tarefas enquanto um filtro está ativo e confirmar que a prioridade é preservada."
+        },
+        {
+          "scope": "Persistência observável após recarga",
+          "testTypes": [
+            "E2E",
+            "integration"
+          ],
+          "reason": "Cobrir nova consulta após criação, equivalente ao reload do frontend enquanto o backend permanece ativo, confirmando que o adaptador retorna a prioridade persistida."
+        },
+        {
+          "scope": "Validação final obrigatória",
+          "testTypes": [
+            "unit",
+            "integration",
+            "E2E",
+            "contract",
+            "regression"
+          ],
+          "reason": "Executar npm run test:ci e npm run check; a Constituição proíbe concluir a mudança sem testes relevantes executados com sucesso."
+        }
+      ],
+      "migrations": [
+        {
+          "required": true,
+          "kind": "api_contract",
+          "resource": "POST /api/todos e respostas TodoTO de GET/POST",
+          "description": "Adicionar priority às respostas e aceitar priority no POST com enum fechado. Manter o campo de entrada opcional durante a compatibilidade, usando Média quando ausente; respostas devem sempre expor a prioridade efetiva.",
+          "rollback": "Implantar consumidores tolerantes primeiro. Em rollback do backend, o frontend deve ignorar/normalizar campo ausente; em rollback do frontend, o backend deve continuar aceitando POST sem priority. Não remover abruptamente a compatibilidade de ausência.",
+          "risk": "medium"
+        },
+        {
+          "required": false,
+          "kind": "database",
+          "resource": "Banco de dados",
+          "description": "O projeto não possui banco, ORM ou migrations; usa InMemoryTodoRepository. Não há schema de banco a alterar.",
+          "rollback": "Não aplicável; nenhuma migração de banco deve ser criada.",
+          "risk": "low"
+        },
+        {
+          "required": false,
+          "kind": "data",
+          "resource": "Tarefas existentes em memória",
+          "description": "Não é necessário backfill: registros sem priority são interpretados como Média na leitura. O estado é volátil e não sobrevive à reinicialização do backend.",
+          "rollback": "Remover a normalização somente junto com rollback coordenado do contrato; nenhum dado persistente precisa ser revertido.",
+          "risk": "low"
+        },
+        {
+          "required": false,
+          "kind": "configuration",
+          "resource": "Configuração da aplicação",
+          "description": "A lista fixa de prioridades pode permanecer em código tipado; não requer variável de ambiente nem segredo.",
+          "rollback": "Não aplicável.",
+          "risk": "low"
+        },
+        {
+          "required": false,
+          "kind": "infrastructure",
+          "resource": "Execução local e implantação",
+          "description": "Não são necessários novos serviços, armazenamento ou integrações externas.",
+          "rollback": "Não aplicável.",
+          "risk": "low"
+        }
+      ],
+      "dependencies": [
+        "Nenhuma nova dependência externa é necessária.",
+        "Reutilizar React, TanStack Query, Fastify JSON Schema, Vitest, Testing Library e MSW já presentes.",
+        "Não adotar a capability static-client-only-web-runtime porque ela proíbe backend, rede e persistência, em conflito com o repositório e a evolução.",
+        "Não introduzir Spring/PostgreSQL/Flyway: a capability disponível não justifica substituir a arquitetura TypeScript atual."
+      ],
+      "rolloutConsiderations": [
+        "Aplicar estratégia expand-first: backend aceita priority opcional e devolve prioridade efetiva antes ou junto do frontend que começa a enviá-la.",
+        "Manter normalização defensiva no frontend para respostas de uma versão antiga do backend ou registros legados.",
+        "Considerar inválido apenas um valor explicitamente fora do enum; campo ausente deve virar Média para cumprir compatibilidade.",
+        "A persistência existente é apenas em memória: recarregar o navegador preserva dados enquanto o backend permanece ativo, mas reiniciar o backend apaga todas as tarefas. Persistência durável além disso não está solicitada e exigiria uma evolução arquitetural separada.",
+        "Monitorar erros HTTP 400 de criação durante a implantação para detectar clientes enviando representações diferentes das canônicas.",
+        "Executar testes e checks de ambos os workspaces antes da conclusão; não adicionar configurações contendo credenciais."
+      ],
+      "risks": [
+        {
+          "level": "medium",
+          "category": "Compatibilidade de API",
+          "description": "Tornar priority obrigatório no POST imediatamente quebraria clientes existentes que enviam apenas description.",
+          "mitigation": "Aceitar ausência como Média, validar somente valores fornecidos e documentar o contrato expandido."
+        },
+        {
+          "level": "medium",
+          "category": "Consistência de normalização",
+          "description": "Normalizar prioridade legada apenas na interface pode produzir respostas divergentes entre GET individual, listagem e ações posteriores.",
+          "mitigation": "Definir uma única função/regra de prioridade efetiva no backend e aplicar em todos os mapeamentos de Todo para TodoTO; manter fallback defensivo no frontend."
+        },
+        {
+          "level": "medium",
+          "category": "Filtragem e estado derivado",
+          "description": "Filtrar destrutivamente ou alimentar o rodapé apenas com a lista filtrada pode alterar contagens e ocultar resultados após concluir/excluir.",
+          "mitigation": "Preservar a coleção da query como fonte imutável, derivar visibleTodos e decidir explicitamente que o rodapé mantém a semântica global existente."
+        },
+        {
+          "level": "medium",
+          "category": "Validação",
+          "description": "Tipos TypeScript não protegem entradas HTTP em runtime; valores arbitrários podem ser persistidos se o JSON Schema não usar enum.",
+          "mitigation": "Aplicar enum no schema Fastify e teste de contrato para valores inválidos."
+        },
+        {
+          "level": "low",
+          "category": "Preservação durante atualização",
+          "description": "Uma implementação que reconstrua Todo no caso de uso de status pode descartar priority.",
+          "mitigation": "Continuar atualizando por spread do objeto existente e adicionar teste de regressão."
+        },
+        {
+          "level": "low",
+          "category": "Acessibilidade",
+          "description": "Cores isoladas ou controles sem rótulo/estado ativo claro violariam os requisitos de compreensão e operação.",
+          "mitigation": "Exibir texto Baixa/Média/Alta, usar select e controles de filtro nativos rotulados e indicar o ativo programaticamente, usando cor apenas como reforço."
+        },
+        {
+          "level": "medium",
+          "category": "Persistência e expectativa operacional",
+          "description": "O nome InMemoryTodoRepository pode gerar expectativa incorreta de durabilidade após reinício do backend.",
+          "mitigation": "Limitar o aceite de reload a uma nova consulta com o processo ativo e não prometer durabilidade entre reinicializações; abrir decisão arquitetural separada se durabilidade real for requerida."
+        },
+        {
+          "level": "low",
+          "category": "Constituição",
+          "description": "A entrega violaria regra obrigatória se os testes afetados não fossem atualizados e executados.",
+          "mitigation": "Incluir testes frontend/backend na DAG e tornar npm run test:ci e npm run check critérios de conclusão."
+        }
+      ],
+      "plannerGuidance": [
+        "Não há Stories pendentes para revisar, cancelar ou dividir; criar uma nova sequência de trabalho para esta evolução sem alterar trabalho histórico.",
+        "Planejar primeiro o contrato canônico de prioridade e a regra de normalização Média; depois estender domínio/casos de uso, API, frontend e validação integrada.",
+        "Separar, se útil, em histórias: contrato e compatibilidade backend; criação e persistência; exibição e filtros frontend; regressão de concluir/excluir; validação final.",
+        "Fazer o backend tolerar POST legado antes de depender do novo payload do frontend.",
+        "Manter filtragem exclusivamente no cliente sobre GET /api/todos; não criar endpoint de filtro, ordenação ou edição de prioridade.",
+        "Não introduzir banco de dados ou migração persistente nesta evolução. Se o produto exigir sobrevivência à reinicialização do backend, isso precisa de decisão arquitetural e escopo próprios.",
+        "Exigir cobertura dos três valores, default Média, registros legados, enum inválido, reload por nova consulta, filtros e ações sob filtro ativo.",
+        "Preservar as regras atuais de descrição, conclusão, exclusão e contagem; não incluir edição ou ordenação de prioridade.",
+        "Registrar como critério final a execução bem-sucedida dos testes e checks de frontend e backend, conforme a Constituição."
+      ]
+    },
+    "attachments": [],
+    "createdAt": "2026-08-30T13:46:50.055Z",
+    "impactAnalyzedAt": "2026-08-30T13:48:34.374Z"
+  },
+  "evolutionImpact": {
+    "summary": "A evolução é absorvível pela arquitetura atual React + Fastify e afeta o modelo Todo, casos de uso, schemas REST, adaptador em memória, cliente HTTP e componentes de criação/listagem. A prioridade deve ser representada por um tipo fechado, normalizada para Média na leitura quando ausente e validada no backend. Não há banco de dados nem backlog pendente; portanto, não é necessária migração de schema ou dados persistentes. Existe uma mudança aditiva de contrato de API que deve preservar clientes antigos aceitando POST sem prioridade como Média.",
+    "overallRisk": "medium",
+    "architecture": {
+      "compatible": true,
+      "rationale": "O repositório já separa domínio, aplicação, adaptadores REST, repositório em memória e frontend, permitindo incluir prioridade sem alterar os limites arquiteturais. Não existem ADRs ativos nem briefs arquiteturais no contexto. As regras constitucionais são compatíveis, desde que testes automatizados sejam adicionados e nenhum segredo seja introduzido. A capability de frontend estático não é aplicável porque contradiz a arquitetura real com backend e chamadas HTTP; a capability Spring/PostgreSQL também não deve ser adotada, pois substituiria desnecessariamente o backend TypeScript e a persistência em memória.",
+      "requiredChanges": [
+        "Definir uma representação canônica e fechada de prioridade compartilhada conceitualmente entre domínio, DTO e schemas REST, com valores correspondentes a Baixa, Média e Alta.",
+        "Centralizar a prioridade efetiva Média para registros sem o campo, evitando regras divergentes entre endpoints e frontend.",
+        "Estender o contrato de criação para aceitar prioridade, validando enum; para compatibilidade com clientes existentes, tratar prioridade omitida como Média.",
+        "Manter a filtragem no frontend sobre a coleção já retornada por GET /api/todos, sem novo endpoint ou integração.",
+        "Preservar a prioridade ao atualizar apenas o status da tarefa."
+      ]
+    },
+    "affectedModules": [
+      {
+        "name": "Modelo de domínio e porta de repositório Todo",
+        "paths": [
+          "backend/domain/todo.ts"
+        ],
+        "impact": "modify",
+        "reason": "Todo passa a carregar prioridade; o tipo deve permitir leitura compatível de registros legados sem o campo ou garantir normalização na fronteira do repositório."
+      },
+      {
+        "name": "Contratos e casos de uso da aplicação",
+        "paths": [
+          "backend/application/types.ts",
+          "backend/application/create-todo.ts",
+          "backend/application/get-all-todos.ts",
+          "backend/application/get-todo.ts",
+          "backend/application/mark-todo-status.ts"
+        ],
+        "impact": "modify",
+        "reason": "CreateTodo deve receber, validar e persistir prioridade; TodoTO deve retorná-la; consultas devem materializar Média para dados legados; atualização de status deve preservar o valor existente."
+      },
+      {
+        "name": "API REST Fastify",
+        "paths": [
+          "backend/infrastructure/incoming.ts"
+        ],
+        "impact": "modify",
+        "reason": "Os schemas de POST e resposta devem incluir prioridade e restringir valores válidos. O POST deve manter compatibilidade com clientes antigos por meio do default Média quando o campo for omitido."
+      },
+      {
+        "name": "Repositório em memória",
+        "paths": [
+          "backend/infrastructure/outgoing.ts"
+        ],
+        "impact": "extend",
+        "reason": "A estrutura já armazena o objeto Todo completo, mas precisa suportar fixtures/registros legados e expor esses dados aos casos de uso para normalização. Não exige troca do adaptador."
+      },
+      {
+        "name": "Contrato HTTP do frontend",
+        "paths": [
+          "frontend/src/lib/api.ts"
+        ],
+        "impact": "modify",
+        "reason": "AddTodoCommand e TodoTO passam a incluir prioridade, mantendo tolerância de leitura para payloads legados sem o campo."
+      },
+      {
+        "name": "Formulário de criação",
+        "paths": [
+          "frontend/src/components/add-todo/index.tsx",
+          "frontend/src/components/add-todo/use-add-todo.ts",
+          "frontend/src/components/add-todo/add-todo.module.css"
+        ],
+        "impact": "modify",
+        "reason": "Adicionar select nativo rotulado com exatamente Baixa, Média e Alta, iniciar em Média e enviar a seleção no POST."
+      },
+      {
+        "name": "Lista, item e filtro de tarefas",
+        "paths": [
+          "frontend/src/components/todo-list/index.tsx",
+          "frontend/src/components/todo-list/use-todos.ts",
+          "frontend/src/components/todo-list/todo-list.module.css",
+          "frontend/src/components/todo-item/index.tsx",
+          "frontend/src/components/todo-item/todo-item.module.css"
+        ],
+        "impact": "modify",
+        "reason": "A lista deve manter filtro local inicialmente Todas, normalizar prioridade ausente como Média, renderizar somente itens correspondentes e mostrar a prioridade em texto legível. Concluir e excluir devem continuar funcionando sob filtro ativo."
+      },
+      {
+        "name": "Contagem do rodapé",
+        "paths": [
+          "frontend/src/components/footer/index.tsx",
+          "frontend/src/components/footer/count.ts"
+        ],
+        "impact": "none",
+        "reason": "A regra de contagem por estado done não muda; o rodapé deve receber a lista completa ou ter seu comportamento explicitamente preservado para que a filtragem visual não altere inadvertidamente a contagem global."
+      },
+      {
+        "name": "Composição da aplicação",
+        "paths": [
+          "frontend/src/app.tsx"
+        ],
+        "impact": "none",
+        "reason": "Os componentes afetados podem encapsular a mudança sem alterar a composição principal."
+      },
+      {
+        "name": "Documentação e imagens existentes",
+        "paths": [
+          "README.md",
+          "frontend/README.md",
+          "docs/assets"
+        ],
+        "impact": "none",
+        "reason": "Não são necessárias para satisfazer o comportamento; eventual atualização documental pode ser planejada separadamente, sem substituir ativos atuais."
+      }
+    ],
+    "pendingStoryAssessments": [],
+    "tests": [
+      {
+        "scope": "Domínio e criação no backend",
+        "testTypes": [
+          "unit",
+          "regression"
+        ],
+        "reason": "Atualizar backend/application/create-todo.test.ts para cobrir Baixa, Média e Alta, persistência do valor, prioridade omitida como Média para compatibilidade e rejeição de valores inválidos, preservando validações de descrição."
+      },
+      {
+        "scope": "Consultas e compatibilidade legada no backend",
+        "testTypes": [
+          "unit",
+          "regression"
+        ],
+        "reason": "Atualizar backend/application/get-all-todos.test.ts e backend/application/get-todo.test.ts para confirmar prioridade retornada e normalização de registros sem prioridade para Média."
+      },
+      {
+        "scope": "Atualização de conclusão",
+        "testTypes": [
+          "unit",
+          "regression"
+        ],
+        "reason": "Atualizar backend/application/mark-todo-status.test.ts para provar que alternar done não modifica uma prioridade existente nem impede uma tarefa legada de ser atualizada."
+      },
+      {
+        "scope": "Adaptador em memória",
+        "testTypes": [
+          "unit",
+          "integration"
+        ],
+        "reason": "Atualizar backend/infrastructure/outgoing.test.ts para cobrir armazenamento dos três valores e leitura de fixture legada sem prioridade, sem introduzir banco externo."
+      },
+      {
+        "scope": "Contrato REST",
+        "testTypes": [
+          "contract",
+          "integration",
+          "security"
+        ],
+        "reason": "Atualizar backend/infrastructure/incoming.test.ts para verificar enum no POST, default Média quando ausente, rejeição HTTP 400 de valores fora do enum e prioridade presente nas respostas GET/POST."
+      },
+      {
+        "scope": "Fluxo completo do backend",
+        "testTypes": [
+          "E2E",
+          "regression"
+        ],
+        "reason": "Atualizar backend/main/main.e2e.test.ts para criar tarefas nas três prioridades, consultá-las novamente, preservar prioridade após concluir e remover normalmente."
+      },
+      {
+        "scope": "Formulário de criação no frontend",
+        "testTypes": [
+          "component",
+          "accessibility",
+          "regression"
+        ],
+        "reason": "Expandir frontend/src/components/add-todo/add-todo.test.tsx para validar select rotulado, exatamente três opções, Média inicial, escolha de cada valor, payload enviado e reset esperado após sucesso."
+      },
+      {
+        "scope": "Exibição, normalização e filtros no frontend",
+        "testTypes": [
+          "component",
+          "integration",
+          "accessibility"
+        ],
+        "reason": "Adicionar cobertura para texto de prioridade, filtros Todas/Baixa/Média/Alta, indicação programática e visual do filtro ativo, Todas inicial, inclusão de payload legado em Média e ausência de mutação dos dados ao filtrar."
+      },
+      {
+        "scope": "Ações sob filtro ativo",
+        "testTypes": [
+          "integration",
+          "regression"
+        ],
+        "reason": "Expandir frontend/src/app.test.tsx e o servidor MSW em frontend/src/test-lib/test-server.ts para criar, concluir e excluir tarefas enquanto um filtro está ativo e confirmar que a prioridade é preservada."
+      },
+      {
+        "scope": "Persistência observável após recarga",
+        "testTypes": [
+          "E2E",
+          "integration"
+        ],
+        "reason": "Cobrir nova consulta após criação, equivalente ao reload do frontend enquanto o backend permanece ativo, confirmando que o adaptador retorna a prioridade persistida."
+      },
+      {
+        "scope": "Validação final obrigatória",
+        "testTypes": [
+          "unit",
+          "integration",
+          "E2E",
+          "contract",
+          "regression"
+        ],
+        "reason": "Executar npm run test:ci e npm run check; a Constituição proíbe concluir a mudança sem testes relevantes executados com sucesso."
+      }
+    ],
+    "migrations": [
+      {
+        "required": true,
+        "kind": "api_contract",
+        "resource": "POST /api/todos e respostas TodoTO de GET/POST",
+        "description": "Adicionar priority às respostas e aceitar priority no POST com enum fechado. Manter o campo de entrada opcional durante a compatibilidade, usando Média quando ausente; respostas devem sempre expor a prioridade efetiva.",
+        "rollback": "Implantar consumidores tolerantes primeiro. Em rollback do backend, o frontend deve ignorar/normalizar campo ausente; em rollback do frontend, o backend deve continuar aceitando POST sem priority. Não remover abruptamente a compatibilidade de ausência.",
+        "risk": "medium"
+      },
+      {
+        "required": false,
+        "kind": "database",
+        "resource": "Banco de dados",
+        "description": "O projeto não possui banco, ORM ou migrations; usa InMemoryTodoRepository. Não há schema de banco a alterar.",
+        "rollback": "Não aplicável; nenhuma migração de banco deve ser criada.",
+        "risk": "low"
+      },
+      {
+        "required": false,
+        "kind": "data",
+        "resource": "Tarefas existentes em memória",
+        "description": "Não é necessário backfill: registros sem priority são interpretados como Média na leitura. O estado é volátil e não sobrevive à reinicialização do backend.",
+        "rollback": "Remover a normalização somente junto com rollback coordenado do contrato; nenhum dado persistente precisa ser revertido.",
+        "risk": "low"
+      },
+      {
+        "required": false,
+        "kind": "configuration",
+        "resource": "Configuração da aplicação",
+        "description": "A lista fixa de prioridades pode permanecer em código tipado; não requer variável de ambiente nem segredo.",
+        "rollback": "Não aplicável.",
+        "risk": "low"
+      },
+      {
+        "required": false,
+        "kind": "infrastructure",
+        "resource": "Execução local e implantação",
+        "description": "Não são necessários novos serviços, armazenamento ou integrações externas.",
+        "rollback": "Não aplicável.",
+        "risk": "low"
+      }
+    ],
+    "dependencies": [
+      "Nenhuma nova dependência externa é necessária.",
+      "Reutilizar React, TanStack Query, Fastify JSON Schema, Vitest, Testing Library e MSW já presentes.",
+      "Não adotar a capability static-client-only-web-runtime porque ela proíbe backend, rede e persistência, em conflito com o repositório e a evolução.",
+      "Não introduzir Spring/PostgreSQL/Flyway: a capability disponível não justifica substituir a arquitetura TypeScript atual."
+    ],
+    "rolloutConsiderations": [
+      "Aplicar estratégia expand-first: backend aceita priority opcional e devolve prioridade efetiva antes ou junto do frontend que começa a enviá-la.",
+      "Manter normalização defensiva no frontend para respostas de uma versão antiga do backend ou registros legados.",
+      "Considerar inválido apenas um valor explicitamente fora do enum; campo ausente deve virar Média para cumprir compatibilidade.",
+      "A persistência existente é apenas em memória: recarregar o navegador preserva dados enquanto o backend permanece ativo, mas reiniciar o backend apaga todas as tarefas. Persistência durável além disso não está solicitada e exigiria uma evolução arquitetural separada.",
+      "Monitorar erros HTTP 400 de criação durante a implantação para detectar clientes enviando representações diferentes das canônicas.",
+      "Executar testes e checks de ambos os workspaces antes da conclusão; não adicionar configurações contendo credenciais."
+    ],
+    "risks": [
+      {
+        "level": "medium",
+        "category": "Compatibilidade de API",
+        "description": "Tornar priority obrigatório no POST imediatamente quebraria clientes existentes que enviam apenas description.",
+        "mitigation": "Aceitar ausência como Média, validar somente valores fornecidos e documentar o contrato expandido."
+      },
+      {
+        "level": "medium",
+        "category": "Consistência de normalização",
+        "description": "Normalizar prioridade legada apenas na interface pode produzir respostas divergentes entre GET individual, listagem e ações posteriores.",
+        "mitigation": "Definir uma única função/regra de prioridade efetiva no backend e aplicar em todos os mapeamentos de Todo para TodoTO; manter fallback defensivo no frontend."
+      },
+      {
+        "level": "medium",
+        "category": "Filtragem e estado derivado",
+        "description": "Filtrar destrutivamente ou alimentar o rodapé apenas com a lista filtrada pode alterar contagens e ocultar resultados após concluir/excluir.",
+        "mitigation": "Preservar a coleção da query como fonte imutável, derivar visibleTodos e decidir explicitamente que o rodapé mantém a semântica global existente."
+      },
+      {
+        "level": "medium",
+        "category": "Validação",
+        "description": "Tipos TypeScript não protegem entradas HTTP em runtime; valores arbitrários podem ser persistidos se o JSON Schema não usar enum.",
+        "mitigation": "Aplicar enum no schema Fastify e teste de contrato para valores inválidos."
+      },
+      {
+        "level": "low",
+        "category": "Preservação durante atualização",
+        "description": "Uma implementação que reconstrua Todo no caso de uso de status pode descartar priority.",
+        "mitigation": "Continuar atualizando por spread do objeto existente e adicionar teste de regressão."
+      },
+      {
+        "level": "low",
+        "category": "Acessibilidade",
+        "description": "Cores isoladas ou controles sem rótulo/estado ativo claro violariam os requisitos de compreensão e operação.",
+        "mitigation": "Exibir texto Baixa/Média/Alta, usar select e controles de filtro nativos rotulados e indicar o ativo programaticamente, usando cor apenas como reforço."
+      },
+      {
+        "level": "medium",
+        "category": "Persistência e expectativa operacional",
+        "description": "O nome InMemoryTodoRepository pode gerar expectativa incorreta de durabilidade após reinício do backend.",
+        "mitigation": "Limitar o aceite de reload a uma nova consulta com o processo ativo e não prometer durabilidade entre reinicializações; abrir decisão arquitetural separada se durabilidade real for requerida."
+      },
+      {
+        "level": "low",
+        "category": "Constituição",
+        "description": "A entrega violaria regra obrigatória se os testes afetados não fossem atualizados e executados.",
+        "mitigation": "Incluir testes frontend/backend na DAG e tornar npm run test:ci e npm run check critérios de conclusão."
+      }
+    ],
+    "plannerGuidance": [
+      "Não há Stories pendentes para revisar, cancelar ou dividir; criar uma nova sequência de trabalho para esta evolução sem alterar trabalho histórico.",
+      "Planejar primeiro o contrato canônico de prioridade e a regra de normalização Média; depois estender domínio/casos de uso, API, frontend e validação integrada.",
+      "Separar, se útil, em histórias: contrato e compatibilidade backend; criação e persistência; exibição e filtros frontend; regressão de concluir/excluir; validação final.",
+      "Fazer o backend tolerar POST legado antes de depender do novo payload do frontend.",
+      "Manter filtragem exclusivamente no cliente sobre GET /api/todos; não criar endpoint de filtro, ordenação ou edição de prioridade.",
+      "Não introduzir banco de dados ou migração persistente nesta evolução. Se o produto exigir sobrevivência à reinicialização do backend, isso precisa de decisão arquitetural e escopo próprios.",
+      "Exigir cobertura dos três valores, default Média, registros legados, enum inválido, reload por nova consulta, filtros e ações sob filtro ativo.",
+      "Preservar as regras atuais de descrição, conclusão, exclusão e contagem; não incluir edição ou ordenação de prioridade.",
+      "Registrar como critério final a execução bem-sucedida dos testes e checks de frontend e backend, conforme a Constituição."
+    ]
+  },
+  "triggeringEvents": [],
+  "repository": {
+    "status": "?? .factory/",
+    "log": "595a63e Vite (#2)\na24f879 fixed a few typos in the readme\nff9a1d0 Fixes + extra bonus\n9920c80 Make sure all calls have a JSON response\n86d49c7 Squash to hide solutions in history\nf50b0a4 Initial commit",
+    "files": [
+      ".devcontainer/devcontainer.json",
+      ".editorconfig",
+      ".gitignore",
+      ".nvmrc",
+      ".vscode/launch.json",
+      "LICENSE",
+      "README.md",
+      "backend/application/create-todo.test.ts",
+      "backend/application/create-todo.ts",
+      "backend/application/get-all-todos.test.ts",
+      "backend/application/get-all-todos.ts",
+      "backend/application/get-todo.test.ts",
+      "backend/application/get-todo.ts",
+      "backend/application/index.ts",
+      "backend/application/mark-todo-status.test.ts",
+      "backend/application/mark-todo-status.ts",
+      "backend/application/remove-todo.test.ts",
+      "backend/application/remove-todo.ts",
+      "backend/application/types.ts",
+      "backend/domain/todo.ts",
+      "backend/infrastructure/incoming.test.ts",
+      "backend/infrastructure/incoming.ts",
+      "backend/infrastructure/outgoing.test.ts",
+      "backend/infrastructure/outgoing.ts",
+      "backend/main/dependency-injection.ts",
+      "backend/main/main.e2e.test.ts",
+      "backend/main/main.ts",
+      "backend/package.json",
+      "backend/tsconfig.json",
+      "backend/vitest.config.ts",
+      "docs/assets/add-todo-closeup-empty.png",
+      "docs/assets/add-todo-closeup-error.png",
+      "docs/assets/application.png",
+      "docs/assets/error-screen.png",
+      "docs/assets/footer-closeup-all-done.png",
+      "docs/assets/footer-closeup-items.png",
+      "docs/assets/ports.png",
+      "frontend/README.md",
+      "frontend/index.html",
+      "frontend/package.json",
+      "frontend/src/app.module.css",
+      "frontend/src/app.test.tsx",
+      "frontend/src/app.tsx",
+      "frontend/src/assets/background.jpg",
+      "frontend/src/assets/inter-italic.var.woff2",
+      "frontend/src/assets/inter-roman.var.woff2",
+      "frontend/src/components/add-todo/add-todo.module.css",
+      "frontend/src/components/add-todo/add-todo.test.tsx",
+      "frontend/src/components/add-todo/index.tsx",
+      "frontend/src/components/add-todo/use-add-todo.ts",
+      "frontend/src/components/add-todo/validate.test.ts",
+      "frontend/src/components/add-todo/validate.ts",
+      "frontend/src/components/footer/count.test.ts",
+      "frontend/src/components/footer/count.ts",
+      "frontend/src/components/footer/footer.module.css",
+      "frontend/src/components/footer/footer.test.tsx",
+      "frontend/src/components/footer/index.tsx",
+      "frontend/src/components/remove-todo/index.tsx",
+      "frontend/src/components/remove-todo/remove-todo.module.css",
+      "frontend/src/components/remove-todo/use-remove-todo.ts",
+      "frontend/src/components/todo-item/index.tsx",
+      "frontend/src/components/todo-item/todo-item.module.css",
+      "frontend/src/components/todo-item/use-mark-todo-status.ts",
+      "frontend/src/components/todo-list/index.tsx",
+      "frontend/src/components/todo-list/todo-list.module.css",
+      "frontend/src/components/todo-list/use-todos.ts",
+      "frontend/src/index.css",
+      "frontend/src/index.tsx",
+      "frontend/src/lib/api.ts",
+      "frontend/src/lib/app-providers.tsx",
+      "frontend/src/lib/placeholders/broken.svg",
+      "frontend/src/lib/placeholders/empty-state.svg",
+      "frontend/src/lib/placeholders/empty-state.tsx",
+      "frontend/src/lib/placeholders/error-placeholder.tsx",
+      "frontend/src/lib/placeholders/image-placeholder.module.css",
+      "frontend/src/lib/placeholders/loading-placeholder.module.css",
+      "frontend/src/lib/placeholders/loading-placeholder.tsx",
+      "frontend/src/lib/trash-icon.tsx",
+      "frontend/src/setupTests.ts",
+      "frontend/src/test-lib/test-server.ts",
+      "frontend/src/test-lib/test-utils.tsx",
+      "frontend/tsconfig.json",
+      "frontend/tsconfig.node.json",
+      "frontend/vite.config.ts",
+      "package-lock.json",
+      "package.json"
+    ]
+  },
+  "reason": "Initial project architecture must be defined before the first DAG is planned.",
+  "rules": {
+    "plannerOwnsBacklog": true,
+    "architectDoesNotCreateStories": true,
+    "architectDoesNotModifyCode": true,
+    "adrHistoryIsNotModifiedUntilDelivery": true
+  }
+}

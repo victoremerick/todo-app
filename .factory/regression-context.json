@@ -20,14 +20,14 @@
     "teamId": null,
     "createdByUserId": "7b76d331b2ef027d38b95a08a7c40fc5",
     "createdAt": "2026-08-30T13:40:10.690Z",
-    "updatedAt": "2026-08-31T11:53:15.397Z",
+    "updatedAt": "2026-08-31T11:57:50.744Z",
     "budgetUsage": {
-      "codexExecutions": 104,
+      "codexExecutions": 106,
       "estimatedCostUsd": 0,
       "pricingComplete": false,
       "exceeded": false,
       "reasons": [],
-      "checkedAt": "2026-08-31T11:53:15.397Z"
+      "checkedAt": "2026-08-31T11:57:50.744Z"
     },
     "error": null
   },
@@ -360,7 +360,7 @@
     },
     "commit": "c1a5048e10a14b4169095e5aba9fd729c1065c9f"
   },
-  "currentDiff": "diff --git a/frontend/src/app.test.tsx b/frontend/src/app.test.tsx\nindex f86f7aa..d2129d0 100644\n--- a/frontend/src/app.test.tsx\n+++ b/frontend/src/app.test.tsx\n@@ -1,8 +1,66 @@\n-import { render, screen } from \"./test-lib/test-utils\";\n+import { render, screen, within } from \"./test-lib/test-utils\";\n import App from \"./app\";\n+import { resetTodos } from \"./test-lib/test-server\";\n \n test(\"renders title\", async () => {\n     render(<App />);\n     const title = screen.getByRole(\"heading\", { name: /Todo/i });\n     expect(title).toBeInTheDocument();\n });\n+\n+test(\"keeps all priorities across a fresh frontend query while the backend remains alive\", async () => {\n+    const firstRender = render(<App />);\n+    const description = await screen.findByRole(\"textbox\", { name: \"Description\" });\n+    const priority = screen.getByRole(\"combobox\", { name: \"Prioridade\" });\n+\n+    for (const todo of [\n+        { description: \"Low priority\", label: \"Baixa\" },\n+        { description: \"Medium priority\", label: \"Média\" },\n+        { description: \"High priority\", label: \"Alta\" },\n+    ]) {\n+        await firstRender.user.type(description, todo.description);\n+        await firstRender.user.selectOptions(priority, todo.label);\n+        await firstRender.user.click(screen.getByRole(\"button\", { name: \"Add\" }));\n+        expect(await screen.findByText(todo.description)).toBeInTheDocument();\n+    }\n+\n+    firstRender.unmount();\n+    render(<App />);\n+\n+    for (const [descriptionText, priorityText] of [\n+        [\"Low priority\", \"Prioridade: Baixa\"],\n+        [\"Medium priority\", \"Prioridade: Média\"],\n+        [\"High priority\", \"Prioridade: Alta\"],\n+    ]) {\n+        const item = (await screen.findByText(descriptionText)).closest(\"li\");\n+        expect(item).not.toBeNull();\n+        expect(within(item!).getByText(priorityText)).toBeInTheDocument();\n+    }\n+    expect(screen.getByText(\"3 todos left\")).toBeInTheDocument();\n+});\n+\n+test(\"normalizes, filters, completes and deletes a legacy todo without priority\", async () => {\n+    resetTodos([\n+        { id: \"legacy\", description: \"Legacy todo\", done: false },\n+        { id: \"high\", description: \"High todo\", done: false, priority: \"high\" },\n+    ]);\n+    const { user } = render(<App />);\n+\n+    const legacyItem = (await screen.findByText(\"Legacy todo\")).closest(\"li\");\n+    expect(legacyItem).not.toBeNull();\n+    expect(within(legacyItem!).getByText(\"Prioridade: Média\")).toBeInTheDocument();\n+\n+    await user.click(screen.getByRole(\"button\", { name: \"Média\" }));\n+    expect(screen.getByText(\"Legacy todo\")).toBeInTheDocument();\n+    expect(screen.queryByText(\"High todo\")).not.toBeInTheDocument();\n+    expect(screen.getByText(\"2 todos left\")).toBeInTheDocument();\n+\n+    await user.click(within(legacyItem!).getByRole(\"checkbox\"));\n+    expect(await screen.findByText(\"1 todo left\")).toBeInTheDocument();\n+    expect(within(legacyItem!).getByText(\"Prioridade: Média\")).toBeInTheDocument();\n+\n+    await user.click(within(legacyItem!).getByRole(\"button\", { name: /remove/i }));\n+    await user.click(screen.getByRole(\"button\", { name: \"Todas\" }));\n+    expect(await screen.findByText(\"High todo\")).toBeInTheDocument();\n+    expect(screen.queryByText(\"Legacy todo\")).not.toBeInTheDocument();\n+});\ndiff --git a/frontend/src/test-lib/test-server.ts b/frontend/src/test-lib/test-server.ts\nindex e6f0b6c..72cadcf 100644\n--- a/frontend/src/test-lib/test-server.ts\n+++ b/frontend/src/test-lib/test-server.ts\n@@ -3,9 +3,11 @@ import { http, HttpResponse } from \"msw\";\n import { faker } from \"@faker-js/faker\";\n import { Priority, TodoTO } from \"../lib/api\";\n \n-let todos: Array<TodoTO> = [];\n+type StoredTodo = Omit<TodoTO, \"priority\"> & { priority?: Priority };\n \n-export function resetTodos(initialTodos: Array<TodoTO> = []) {\n+let todos: Array<StoredTodo> = [];\n+\n+export function resetTodos(initialTodos: Array<StoredTodo> = []) {\n     todos = initialTodos.map((todo) => ({ ...todo }));\n }",
+  "currentDiff": "",
   "currentQaPlan": {
     "profile": {
       "kind": "fullstack",
@@ -1978,8 +1978,8 @@
     }
   ],
   "repository": {
-    "status": "M .factory/adrs.json\n M .factory/capabilities.json\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/domain/todo.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.ts\n D .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/add-todo.test.tsx\n D .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/index.tsx\n D .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/use-add-todo.ts\n M .factory/capability-sources/manifest.json\n M .factory/code-review.json\n M .factory/completed-stories.json\n M .factory/developer-result.json\n M .factory/epic.json\n M .factory/git-autonomy.json\n M .factory/git-diff.txt.json\n M .factory/qa-plan.json\n M .factory/qa.json\n M .factory/repo-summary.json\n M .factory/requirement.json\n M .factory/story.json\n M frontend/src/app.test.tsx\n M frontend/src/test-lib/test-server.ts\n?? .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-item/\n?? .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-list/",
-    "log": "7e80423 merge workspace factory/story-0f0a6afa-4-4d5aa218\n81e0820 story 4: Exibir e filtrar tarefas por prioridade\n3bc30f3 merge workspace factory/story-0f0a6afa-3-a87a801e\nf387dc8 story 3: Permitir selecionar prioridade ao criar tarefas\n4485329 merge workspace factory/story-0f0a6afa-2-02981016\n9bb9c2b story 2: Expandir o contrato REST de tarefas com prioridade compatível\n28e0de8 merge workspace factory/story-0f0a6afa-1-d465fd2b\n2126f47 story 1: Adicionar prioridade ao domínio e à persistência em memória",
+    "status": "?? .factory/adr-context.json\n?? .factory/adr-curation.json\n?? .factory/architect-context.json\n?? .factory/architecture-brief.json\n?? .factory/capability-context.json\n?? .factory/capability-curation.json\n?? .factory/impact-analysis.json\n?? .factory/impact-context.json\n?? .factory/repository-provenance.json",
+    "log": "4e2b7fc merge workspace factory/story-0f0a6afa-5-405ac8a4\nd6b789f story 5: Validar a evolução de prioridade ponta a ponta\n7e80423 merge workspace factory/story-0f0a6afa-4-4d5aa218\n81e0820 story 4: Exibir e filtrar tarefas por prioridade\n3bc30f3 merge workspace factory/story-0f0a6afa-3-a87a801e\nf387dc8 story 3: Permitir selecionar prioridade ao criar tarefas\n4485329 merge workspace factory/story-0f0a6afa-2-02981016\n9bb9c2b story 2: Expandir o contrato REST de tarefas com prioridade compatível",
     "files": [
       ".devcontainer/devcontainer.json",
       ".editorconfig",
@@ -1987,12 +1987,8 @@
       ".factory/architecture-briefs.json",
       ".factory/attachments.json",
       ".factory/capabilities.json",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/domain/todo.ts",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.ts",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.ts",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/add-todo.test.tsx",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/index.tsx",
-      ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/add-todo/use-add-todo.ts",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-item/index.tsx",
+      ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-list/index.tsx",
       ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/lib/api.ts",
       ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/test-lib/test-server.ts",
       ".factory/capability-sources/canonical-finite-number-result-formatting/README.md",

@@ -193,307 +193,12 @@
     "updatedAt": "2026-08-25T02:59:15.168Z"
   },
   {
-    "id": "46d2b628-d653-4655-b188-0ff5f0828e29",
-    "key": "layered-static-web-release-validation",
-    "name": "Layered Static Web Release Validation Gate",
-    "status": "validated",
-    "category": "quality-engineering",
-    "description": "A reproducible release-validation pattern for client-only static web applications that combines unit and jsdom regression, real-browser accessibility and performance checks, production build verification, browser smoke testing of served artifacts, and repository scans enforcing no-network, no-persistence, and no-secrets boundaries.",
-    "aliases": [
-      "static web release gate",
-      "client-only validation pipeline",
-      "production bundle smoke test",
-      "layered frontend QA gate",
-      "static artifact security validation",
-      "offline web release validation"
-    ],
-    "technologies": [
-      "JavaScript ES modules",
-      "Node.js 20+",
-      "npm",
-      "Vite",
-      "Node.js test runner",
-      "jsdom",
-      "Playwright",
-      "Chromium",
-      "Git"
-    ],
-    "prerequisites": [
-      "A static web application with an npm lockfile and reproducible production build",
-      "Node.js 20 or later and npm",
-      "Playwright Chromium installed for real-browser checks",
-      "Stable semantic selectors or accessible names for the critical browser workflow",
-      "A Git worktree so candidate versioned files can be enumerated deterministically"
-    ],
-    "constitutionConstraints": [
-      "Functional changes must include or update relevant automated tests, and those tests must pass before delivery.",
-      "Real credentials, tokens, passwords, private keys, and other secrets must never be committed."
-    ],
-    "architectureConstraints": [
-      "The canonical validation command must fail immediately when any required regression, browser, build, smoke, or security layer fails.",
-      "Production smoke tests must exercise the generated artifact through static hosting rather than relying only on the development server or source-level tests.",
-      "Browser validation must cover keyboard operation, accessible names and states, announced feedback, responsive layout, and locally observable performance requirements.",
-      "Static smoke validation must confirm that the entry page and referenced local assets load successfully and that the production bundle completes a representative critical workflow without runtime errors.",
-      "Client-only boundaries must be checked against production source for network APIs, cookies, Web Storage, and IndexedDB when those facilities are architecturally forbidden.",
-      "Secret scanning must inspect files that are tracked or eligible to be tracked while excluding generated factory metadata and the scanner's own literal detection patterns.",
-      "All checks must run locally without credentials, backend services, external application state, or dependency on a previous execution.",
-      "Product-specific selectors, text, workflow assertions, prohibited APIs, and secret patterns must be adapted explicitly rather than copied as universal assumptions."
-    ],
-    "contracts": [
-      {
-        "name": "Canonical Release Gate Contract",
-        "kind": "runtime",
-        "description": "`npm run validate` executes the complete required sequence—automated regression, real-browser checks, production build, static artifact smoke test, and security-boundary scan—and returns a nonzero status on any violation."
-      },
-      {
-        "name": "Production Artifact Smoke Contract",
-        "kind": "runtime",
-        "description": "After the production build, a strict local static server exposes the output, the test verifies the entry document and every referenced local asset, runs a critical workflow in Chromium, captures page errors, and always closes browser and server resources."
-      },
-      {
-        "name": "Browser Accessibility and Performance Contract",
-        "kind": "runtime",
-        "description": "Playwright checks representative wide and narrow viewports, keyboard focus and activation, accessible names and programmatic states, announced validation feedback, required contrast, layout containment, and the configured local response-time threshold."
-      },
-      {
-        "name": "Client-Only Boundary Scan Contract",
-        "kind": "security",
-        "description": "A deterministic repository scan rejects forbidden runtime network or persistence APIs and recognizable committed-secret patterns without requiring credentials or external scanning services."
-      },
-      {
-        "name": "Reproducible Validation Contract",
-        "kind": "module",
-        "description": "A clean `npm ci` followed by the canonical validation command restores the locked toolchain and runs every gate independently of prior build or browser state."
-      },
-      {
-        "name": "Release Evidence Contract",
-        "kind": "other",
-        "description": "Release documentation records the canonical commands, covered layers, environmental prerequisites, architectural exclusions, and latest verified results without embedding credentials or relying on undocumented manual steps."
-      }
-    ],
-    "reusableAssets": [
-      {
-        "path": "package.json",
-        "kind": "config",
-        "purpose": "Defines the composable test, browser, build, static-smoke, security-scan, and canonical validation commands."
-      },
-      {
-        "path": "package-lock.json",
-        "kind": "config",
-        "purpose": "Locks the validation toolchain for clean, reproducible installation."
-      },
-      {
-        "path": "playwright.config.js",
-        "kind": "config",
-        "purpose": "Configures Chromium execution and the local application server used by browser validation."
-      },
-      {
-        "path": "scripts/static-smoke.mjs",
-        "kind": "test",
-        "purpose": "Provides the reusable lifecycle for inspecting generated asset references, starting a strict static preview, probing page and assets, exercising the production bundle in Chromium, collecting runtime errors, and cleaning up resources."
-      },
-      {
-        "path": "scripts/security-scan.mjs",
-        "kind": "test",
-        "purpose": "Implements a local architectural-boundary and candidate-versioned-file secret scan; adapt prohibited APIs, exclusions, and secret signatures to the consuming project."
-      },
-      {
-        "path": "tests/browser/calculator-layout.spec.js",
-        "kind": "test",
-        "purpose": "Demonstrates real-browser assertions for responsive containment, element geometry, keyboard focus order, accessible names and states, announced errors, contrast, performance, critical workflow invariants, and reload behavior; replace calculator-specific selectors and assertions."
-      },
-      {
-        "path": "docs/RELEASE_VALIDATION.md",
-        "kind": "documentation",
-        "purpose": "Documents clean installation, the canonical gate order, isolated check commands, offline constraints, and verified release evidence."
-      },
-      {
-        "path": "README.md",
-        "kind": "documentation",
-        "purpose": "Exposes developer-facing install, test, build, start, and validation commands."
-      }
-    ],
-    "implementationGuide": [
-      "Define one canonical release command that composes all required layers in dependency order and stops on the first failure.",
-      "Restore dependencies from the lockfile and install the configured browser runtime before validating a clean environment.",
-      "Keep fast pure and DOM-level regression tests separate from real-browser assertions, then invoke both from the canonical gate.",
-      "Use Playwright against representative viewport extremes to verify containment, focus order, native activation, accessible names and states, feedback regions, contrast, and measurable local performance.",
-      "Build the production artifact before smoke testing; inspect its entry document to discover referenced assets and reject unexpected non-local asset paths when the architecture requires an offline bundle.",
-      "Start the static server on an explicit loopback host and strict port, poll readiness with a bounded retry loop, and surface captured server output if startup fails.",
-      "Load the served artifact in Chromium, capture page errors, execute the smallest representative critical workflow, verify important state transitions and reload behavior, and close both browser and server in a finally block.",
-      "Enumerate tracked and untracked non-ignored files through Git, identify the production-runtime subset, and scan it for APIs forbidden by the project's architecture.",
-      "Scan candidate versioned text files for high-confidence credential, token, password, and private-key signatures while excluding generated metadata and the scanner source containing those signatures.",
-      "Adapt every selector, business assertion, runtime exclusion, asset-path expectation, timeout, port, and secret signature to the target project, then document the exact clean-install and validation commands.",
-      "Keep the gate free of backend, credential, external-service, and prior-run dependencies unless those dependencies are explicit parts of the target architecture.",
-      "Record concise release evidence such as passing test counts, built assets, browser coverage, and scan scope so the validation result can be audited and repeated."
-    ],
-    "validation": {
-      "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
-      "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
-      "sourceStoryId": "94747a58-a9fc-4fe6-a6fb-cf8c287559b9",
-      "sourceCommit": "4c5a7abff7f07491b5c220178b292eed625449c0",
-      "qaLayers": [
-        "integration",
-        "e2e",
-        "build",
-        "smoke",
-        "security"
-      ],
-      "regressionProtected": true,
-      "validatedAt": "2026-08-24T19:58:41.531Z"
-    },
-    "usageCount": 0,
-    "lastUsedAt": null,
-    "createdAt": "2026-08-24T19:58:41.531Z",
-    "updatedAt": "2026-08-24T20:02:19.945Z"
-  },
-  {
-    "id": "b90b01b7-86f0-4ecd-80da-8bffdf423923",
-    "key": "volatile-last-success-form-controller",
-    "name": "Volatile Last-Success Form Controller",
-    "status": "validated",
-    "category": "frontend-controller",
-    "description": "A client-side controller pattern for atomic form workflows that preserves user input and the last successful output across validation failures, exposes accessible error state, enables reuse only after success, and keeps all state volatile and instance-local.",
-    "aliases": [
-      "last successful result controller",
-      "atomic form submission controller",
-      "success-preserving form workflow",
-      "volatile reusable result state",
-      "accessible form controller",
-      "success error reuse workflow"
-    ],
-    "technologies": [
-      "JavaScript ES modules",
-      "Semantic HTML forms",
-      "DOM event APIs",
-      "ARIA attributes",
-      "jsdom",
-      "Node.js test runner",
-      "npm"
-    ],
-    "prerequisites": [
-      "A semantic native HTML form with stable selectors for inputs, operation or action selection, errors, output, and reuse controls",
-      "A domain operation that returns explicit success or structured failure results",
-      "A formatter that converts successful values to a stable display and editable-reuse representation",
-      "Node.js 20 or later and npm for running the validated integration tests"
-    ],
-    "constitutionConstraints": [
-      "Functional changes must include or update relevant automated tests, and those tests must pass before delivery.",
-      "Real credentials, tokens, passwords, private keys, and other secrets must never be committed."
-    ],
-    "architectureConstraints": [
-      "Keep the last successful formatted value in private controller-instance memory; do not use cookies, Web Storage, IndexedDB, network services, or backend persistence.",
-      "Treat submission as an atomic state transition: validate and compute before replacing the stored success, visible output, or reuse state.",
-      "Expected validation and domain failures must not escape as unhandled exceptions, clear entered values, or overwrite the prior successful output.",
-      "A failure after a success must preserve both the visible prior output and its reusable value while publishing an accessible error message.",
-      "Reuse must copy only the stored formatted success into the designated editable input without changing other controls, clearing the output, or automatically submitting.",
-      "The reuse control must remain natively disabled until the first successful transition.",
-      "Controller initialization must validate its root and required view elements, attach listeners deterministically, and expose cleanup that removes those listeners.",
-      "View updates must use text content and controlled attributes rather than interpreting user-derived values as HTML.",
-      "Tests must remain deterministic, local, and independent of external services or shared persistent state."
-    ],
-    "contracts": [
-      {
-        "name": "Atomic Submission State Contract",
-        "kind": "runtime",
-        "description": "A successful submit clears validation state, formats and publishes the new output, replaces the private last-success value, and enables reuse as one coordinated transition; a failed submit changes only validation feedback."
-      },
-      {
-        "name": "Last-Success Preservation Contract",
-        "kind": "runtime",
-        "description": "Once a success exists, later validation or domain failures leave its visible output and reusable formatted value unchanged until another successful submission or a fresh controller initialization."
-      },
-      {
-        "name": "Accessible Failure Presentation Contract",
-        "kind": "module",
-        "description": "Structured domain errors map to condition-specific text and aria-invalid on the affected native control while preserving all current form values."
-      },
-      {
-        "name": "Explicit Reuse Contract",
-        "kind": "runtime",
-        "description": "Activating reuse after success copies exactly the stored formatted string into the configured first input, leaving other fields, selection, output, and error feedback untouched and performing no calculation."
-      },
-      {
-        "name": "Volatile State Boundary Contract",
-        "kind": "security",
-        "description": "Controller state is scoped to one initialized instance and disappears on page reload or fresh initialization without network, browser persistence, cookies, credentials, or external services."
-      },
-      {
-        "name": "Controller Lifecycle Contract",
-        "kind": "module",
-        "description": "initializeCalculator(rootElement) rejects an invalid or incomplete semantic root, attaches submit and reuse listeners, marks initialization, and returns destroy() to detach listeners and remove the marker."
-      }
-    ],
-    "reusableAssets": [
-      {
-        "path": "src/controller/calculatorController.js",
-        "kind": "source",
-        "purpose": "Implements the validated controller lifecycle, structured error mapping, atomic success transition, last-success preservation, explicit reuse behavior, and volatile instance state; rename selectors and domain-specific messages when adapting."
-      },
-      {
-        "path": "tests/calculator-controller.test.js",
-        "kind": "test",
-        "purpose": "Provides reusable jsdom integration scenarios for native submission, success and failure transitions, input preservation, success→error→reuse, disabled pre-success reuse, consecutive editable calculations, fresh initialization, and listener cleanup."
-      },
-      {
-        "path": "src/domain/calculatorDomain.js",
-        "kind": "source",
-        "purpose": "Demonstrates the structured success/error result boundary consumed by the controller; replace its product-specific operation while retaining the explicit result shape."
-      },
-      {
-        "path": "src/formatting/resultFormatter.js",
-        "kind": "source",
-        "purpose": "Demonstrates the pure formatting boundary that supplies one stable string for both presentation and editable reuse."
-      },
-      {
-        "path": "index.html",
-        "kind": "source",
-        "purpose": "Defines the semantic native-form elements, accessible feedback regions, disabled reuse control, and stable data-* hooks required by the controller."
-      },
-      {
-        "path": "src/main.js",
-        "kind": "source",
-        "purpose": "Shows guarded browser bootstrap of the controller against a stable application root."
-      }
-    ],
-    "implementationGuide": [
-      "Define the form workflow as explicit success and structured-failure results before wiring DOM behavior.",
-      "Resolve and validate every required view element during controller initialization so incomplete markup fails immediately and predictably.",
-      "Keep one private nullable variable containing only the formatted value from the latest successful submission.",
-      "On submit, prevent native navigation, read the current controls without rewriting them, invoke the domain boundary, and branch on its explicit result.",
-      "For failure, clear stale validation markers, publish condition-specific text, mark only the affected control when applicable, and return without changing output, reuse state, or stored success.",
-      "For success, format once, clear validation state, replace the private last-success value and visible output with that same string, and enable the native reuse button.",
-      "On reuse, copy the stored string only into the designated input; do not dispatch submit or mutate other workflow state.",
-      "Return a destroy method that removes every listener registered during initialization, allowing deterministic tests and safe remounting.",
-      "Adapt selectors, messages, domain operation, formatter, and reuse target to the consuming product while preserving the atomic transition and last-success invariants.",
-      "Validate the adaptation with jsdom integration tests covering initial failure, initial success, repeated successes, success followed by failure, reuse before and after success, editable follow-up work, reload-like fresh initialization, keyboard/native submission, and cleanup."
-    ],
-    "validation": {
-      "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
-      "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
-      "sourceStoryId": "21907b1b-b09e-4cf4-a270-9c868e6224f5",
-      "sourceCommit": "3acf966e0492dd6a63b09161dc5fa2837f12999a",
-      "qaLayers": [
-        "integration",
-        "e2e",
-        "build",
-        "security"
-      ],
-      "regressionProtected": true,
-      "validatedAt": "2026-08-24T19:38:58.338Z"
-    },
-    "usageCount": 1,
-    "lastUsedAt": "2026-08-24T19:58:41.532Z",
-    "createdAt": "2026-08-24T19:38:58.338Z",
-    "updatedAt": "2026-08-24T20:02:19.945Z"
-  },
-  {
     "id": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
     "key": "backward-compatible-required-field-materialization",
     "name": "Backward-Compatible Required Field Materialization",
     "status": "validated",
     "category": "data-compatibility",
-    "description": "Expand a TypeScript domain, REST API, frontend HTTP client, and React collection UI with a required closed-value field while accepting legacy inputs and records that omit it. Boundary normalizers materialize a canonical default, enabling immutable client-side filtering, readable labels, global aggregates, and existing item actions to operate on one effective representation.",
+    "description": "Expand a TypeScript domain, REST API, frontend client, and React collection UI with a required closed-value field while remaining compatible with legacy inputs and records that omit it. Boundary normalization materializes a canonical default so persistence, queries, filtering, aggregates, and identity-based mutations operate on one effective representation.",
     "aliases": [
       "legacy record normalization",
       "expand-first domain evolution",
@@ -506,7 +211,8 @@
       "frontend compatibility boundary",
       "defensive API response materialization",
       "immutable categorical filtering",
-      "legacy-safe collection filtering"
+      "legacy-safe collection filtering",
+      "process-lifetime persistence compatibility"
     ],
     "technologies": [
       "TypeScript",
@@ -532,7 +238,11 @@
       "Runtime validation at server and client trust boundaries.",
       "A mutation/query layer capable of normalizing responses before exposing them to UI consumers.",
       "Compatibility-facing boundaries where legacy inputs, records, or responses may omit the field.",
-      "A query layer that normalizes responses before exposing them to UI consumers."
+      "A query layer that normalizes responses before exposing them to UI consumers.",
+      "A canonical closed-value type with a deterministic legacy default.",
+      "Compatibility-facing request, stored-record, or response boundaries where the new field may be absent.",
+      "A repository abstraction that can distinguish stored representations from materialized domain objects.",
+      "A query and mutation layer where normalized resources can be exposed to UI consumers."
     ],
     "constitutionConstraints": [
       "Functional changes must include or update relevant automated tests and those tests must pass before completion.",
@@ -541,7 +251,10 @@
       "Contract and compatibility behavior must be covered through real HTTP listener tests as well as focused domain and persistence tests.",
       "Compatibility behavior must have focused boundary tests and integration coverage.",
       "Functional changes must include relevant automated tests and those tests must pass before completion.",
-      "Compatibility, immutability, accessibility, aggregate semantics, and item actions must have focused integration coverage."
+      "Compatibility, immutability, accessibility, aggregate semantics, and item actions must have focused integration coverage.",
+      "Functional and compatibility changes require relevant automated tests that pass before completion.",
+      "Integrated regression, typecheck, and lint gates must pass across affected workspaces.",
+      "No credentials, tokens, private keys, passwords, or other secrets may be committed."
     ],
     "architectureConstraints": [
       "Keep the canonical type and defaulting rule in the dependency-free domain layer.",
@@ -569,100 +282,147 @@
       "Derive filtered collections without mutating query-owned data.",
       "Compute global aggregates from the complete normalized collection rather than the filtered view.",
       "Keep item mutations keyed by stable identity so completion and deletion continue working under active filters.",
-      "Expose categorical values and active filter state programmatically and as readable text, without relying exclusively on color."
+      "Expose categorical values and active filter state programmatically and as readable text, without relying exclusively on color.",
+      "Keep the canonical value set, derived type, and defaulting rule aligned across domain, transport, and frontend contracts.",
+      "Default only true absence; reject explicit null and unknown values at trust boundaries.",
+      "Apply normalization during creation, repository reads, and frontend response decoding.",
+      "Reuse the canonical runtime values in transport schemas and reject invalid explicit values before persistence mutation.",
+      "Normalize responses before they enter query caches or UI consumers.",
+      "Derive filtered collections without mutating query-owned data and compute global aggregates from the complete collection.",
+      "Keep mutations keyed by stable identity so actions work under active filters.",
+      "Treat in-memory persistence as process-lifetime state and never imply restart durability."
     ],
     "contracts": [
       {
         "name": "Canonical Closed-Value Contract",
         "kind": "module",
-        "description": "The effective field belongs to a fixed value set; true absence maps to one documented default."
+        "description": "The effective field belongs to a fixed value set, and true absence maps to one documented default."
+      },
+      {
+        "name": "Legacy Creation Contract",
+        "kind": "api",
+        "description": "Legacy creation requests may omit the field, while invalid explicit values are rejected before persistence and successful responses contain the effective value."
+      },
+      {
+        "name": "Materialized Repository Contract",
+        "kind": "storage",
+        "description": "Stored legacy records may omit the field, but repository reads always return a complete domain representation."
       },
       {
         "name": "Effective Resource Representation Contract",
         "kind": "api",
-        "description": "Server responses and normalized frontend transfer objects always expose the effective field."
+        "description": "Single-resource, collection, and creation responses always expose the effective field."
       },
       {
         "name": "Client Response Materialization Contract",
         "kind": "api",
-        "description": "The frontend materializes absent legacy values before caching while preserving valid explicit values and rejecting malformed values."
+        "description": "The frontend normalizes absent legacy values before caching while preserving valid values and rejecting malformed responses."
       },
       {
-        "name": "Immutable Filter Projection Contract",
+        "name": "Immutable Filter and Aggregate Contract",
         "kind": "module",
-        "description": "The visible collection is derived from normalized query data without mutating the source collection or triggering mutations."
-      },
-      {
-        "name": "Global Aggregate Contract",
-        "kind": "module",
-        "description": "Collection-wide counts retain their global semantics regardless of the active local filter."
+        "description": "Visible resources are projected without mutating query data, while collection-wide aggregates retain global semantics."
       },
       {
         "name": "Filtered Item Action Contract",
         "kind": "module",
-        "description": "Identity-based completion and deletion remain available under any active filter, and focused updates preserve the categorical field."
+        "description": "Identity-based completion and deletion remain available under active filters, and focused updates preserve the required field."
+      },
+      {
+        "name": "Process-Lifetime Reload Contract",
+        "kind": "runtime",
+        "description": "A fresh frontend query observes previously created values while the in-memory backend process remains alive; persistence across process restart is excluded."
       },
       {
         "name": "Accessible Category Presentation Contract",
         "kind": "module",
-        "description": "Items expose readable category labels and filter controls expose accessible names plus programmatic active state."
+        "description": "Category values are rendered as readable text and filter controls expose programmatic active state without relying exclusively on color."
       }
     ],
     "reusableAssets": [
       {
+        "path": "backend/domain/todo.ts",
+        "kind": "source",
+        "purpose": "Defines the canonical closed-value set, derived type, deterministic default, complete domain resource, and repository boundary."
+      },
+      {
+        "path": "backend/application/create-todo.ts",
+        "kind": "source",
+        "purpose": "Demonstrates legacy-compatible command input and default materialization before persistence."
+      },
+      {
+        "path": "backend/infrastructure/outgoing.ts",
+        "kind": "source",
+        "purpose": "Separates optional stored records from complete domain objects and materializes legacy records on every read."
+      },
+      {
+        "path": "backend/infrastructure/incoming.ts",
+        "kind": "source",
+        "purpose": "Implements optional request input, closed-value runtime validation, and required effective response schemas."
+      },
+      {
+        "path": "backend/main/main.e2e.test.ts",
+        "kind": "test",
+        "purpose": "Validates the real HTTP lifecycle, including legacy creation, categorical values, subsequent queries, updates, and deletion."
+      },
+      {
         "path": "frontend/src/lib/api.ts",
         "kind": "source",
-        "purpose": "Materializes legacy single-resource and collection responses into the effective frontend representation."
+        "purpose": "Validates and materializes legacy single-resource and collection responses before UI consumption."
       },
       {
         "path": "frontend/src/components/todo-list/index.tsx",
         "kind": "source",
-        "purpose": "Demonstrates typed local filter state, immutable collection projection, accessible pressed-state controls, and global aggregate preservation."
+        "purpose": "Demonstrates immutable filtering, accessible active controls, and preservation of global aggregate semantics."
       },
       {
         "path": "frontend/src/components/todo-item/index.tsx",
         "kind": "source",
-        "purpose": "Maps canonical values to readable labels while retaining identity-based completion and deletion actions."
+        "purpose": "Maps canonical values to readable labels while retaining identity-based item actions."
       },
       {
         "path": "frontend/src/components/todo-list/todo-list.test.tsx",
         "kind": "test",
-        "purpose": "Covers every filter, accessible active state, readable labels, frozen legacy input, global counts, completion-field preservation, and deletion under an active filter."
+        "purpose": "Covers filters, accessibility, frozen legacy input, global counts, field preservation, and actions under an active filter."
       },
       {
         "path": "frontend/src/test-lib/test-server.ts",
         "kind": "test",
-        "purpose": "Provides the reusable MSW-backed HTTP boundary for collection and mutation integration tests."
+        "purpose": "Provides an MSW-backed process-lifetime repository boundary for integrated frontend query and mutation tests."
+      },
+      {
+        "path": "frontend/src/app.test.tsx",
+        "kind": "test",
+        "purpose": "Validates all canonical values across a fresh frontend query and the complete normalize-filter-complete-delete lifecycle for a legacy record."
       }
     ],
     "implementationGuide": [
-      "Define the canonical value set, readable label mapping, and deterministic legacy default.",
-      "Normalize collection responses before returning data to TanStack Query consumers.",
-      "Represent filter state as an all sentinel or canonical value, with all selected initially.",
-      "Derive the visible collection using a non-mutating filter operation and continue passing the complete collection to global aggregates.",
-      "Render native buttons with accessible names and aria-pressed state, and render category text independently of color.",
-      "Keep item actions bound to stable resource identifiers and ensure focused updates preserve unrelated fields.",
-      "Test all categories, legacy omission, frozen-source immutability, active-state accessibility, global counts, and completion/deletion under an active filter."
+      "Define the canonical values and default once in the domain, while modeling legacy optionality only at compatibility boundaries.",
+      "Normalize omitted values before saving new resources and whenever stored legacy records are read.",
+      "Use the canonical value set in transport validation; keep the field optional in legacy-compatible request schemas but required in response schemas.",
+      "Decode successful frontend responses with runtime validation and normalize only an absent field before populating query caches.",
+      "Build accessible selection and filtering controls from canonical values, derive filtered views immutably, and retain complete data for global aggregates.",
+      "Ensure partial mutations preserve the materialized field and address resources by stable identity.",
+      "Test focused domain, repository, HTTP contract, client normalization, accessibility, and filtering behavior; add an integrated lifecycle test that remounts or requeries the frontend without restarting the in-memory backend.",
+      "Document explicitly that an in-memory implementation preserves state only for the backend process lifetime."
     ],
     "validation": {
       "sourceRequirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
       "sourceProjectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
-      "sourceStoryId": "4d5aa218-79dc-4836-b167-001de771f2bc",
-      "sourceCommit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576",
+      "sourceStoryId": "405ac8a4-546a-4aff-b5b3-fe0f5a9e183a",
+      "sourceCommit": "4e2b7fc2a89a5e9a4021520e6899bc671861c7d7",
       "qaLayers": [
-        "typecheck",
         "integration",
-        "lint",
-        "build",
+        "typecheck",
         "security"
       ],
       "regressionProtected": true,
-      "validatedAt": "2026-08-31T03:29:22.151Z"
+      "validatedAt": "2026-08-31T12:05:11.970Z"
     },
-    "usageCount": 1,
-    "lastUsedAt": "2026-08-31T03:29:22.154Z",
+    "usageCount": 2,
+    "lastUsedAt": "2026-08-31T12:05:11.974Z",
     "createdAt": "2026-08-30T22:34:48.833Z",
-    "updatedAt": "2026-08-31T03:29:22.154Z"
+    "updatedAt": "2026-08-31T12:05:11.974Z"
   },
   {
     "id": "a18d7438-565a-4696-8eff-42e99790018a",
@@ -1031,6 +791,146 @@
     "updatedAt": "2026-08-25T22:23:09.735Z"
   },
   {
+    "id": "b90b01b7-86f0-4ecd-80da-8bffdf423923",
+    "key": "volatile-last-success-form-controller",
+    "name": "Volatile Last-Success Form Controller",
+    "status": "validated",
+    "category": "frontend-controller",
+    "description": "A client-side controller pattern for atomic form workflows that preserves user input and the last successful output across validation failures, exposes accessible error state, enables reuse only after success, and keeps all state volatile and instance-local.",
+    "aliases": [
+      "last successful result controller",
+      "atomic form submission controller",
+      "success-preserving form workflow",
+      "volatile reusable result state",
+      "accessible form controller",
+      "success error reuse workflow"
+    ],
+    "technologies": [
+      "JavaScript ES modules",
+      "Semantic HTML forms",
+      "DOM event APIs",
+      "ARIA attributes",
+      "jsdom",
+      "Node.js test runner",
+      "npm"
+    ],
+    "prerequisites": [
+      "A semantic native HTML form with stable selectors for inputs, operation or action selection, errors, output, and reuse controls",
+      "A domain operation that returns explicit success or structured failure results",
+      "A formatter that converts successful values to a stable display and editable-reuse representation",
+      "Node.js 20 or later and npm for running the validated integration tests"
+    ],
+    "constitutionConstraints": [
+      "Functional changes must include or update relevant automated tests, and those tests must pass before delivery.",
+      "Real credentials, tokens, passwords, private keys, and other secrets must never be committed."
+    ],
+    "architectureConstraints": [
+      "Keep the last successful formatted value in private controller-instance memory; do not use cookies, Web Storage, IndexedDB, network services, or backend persistence.",
+      "Treat submission as an atomic state transition: validate and compute before replacing the stored success, visible output, or reuse state.",
+      "Expected validation and domain failures must not escape as unhandled exceptions, clear entered values, or overwrite the prior successful output.",
+      "A failure after a success must preserve both the visible prior output and its reusable value while publishing an accessible error message.",
+      "Reuse must copy only the stored formatted success into the designated editable input without changing other controls, clearing the output, or automatically submitting.",
+      "The reuse control must remain natively disabled until the first successful transition.",
+      "Controller initialization must validate its root and required view elements, attach listeners deterministically, and expose cleanup that removes those listeners.",
+      "View updates must use text content and controlled attributes rather than interpreting user-derived values as HTML.",
+      "Tests must remain deterministic, local, and independent of external services or shared persistent state."
+    ],
+    "contracts": [
+      {
+        "name": "Atomic Submission State Contract",
+        "kind": "runtime",
+        "description": "A successful submit clears validation state, formats and publishes the new output, replaces the private last-success value, and enables reuse as one coordinated transition; a failed submit changes only validation feedback."
+      },
+      {
+        "name": "Last-Success Preservation Contract",
+        "kind": "runtime",
+        "description": "Once a success exists, later validation or domain failures leave its visible output and reusable formatted value unchanged until another successful submission or a fresh controller initialization."
+      },
+      {
+        "name": "Accessible Failure Presentation Contract",
+        "kind": "module",
+        "description": "Structured domain errors map to condition-specific text and aria-invalid on the affected native control while preserving all current form values."
+      },
+      {
+        "name": "Explicit Reuse Contract",
+        "kind": "runtime",
+        "description": "Activating reuse after success copies exactly the stored formatted string into the configured first input, leaving other fields, selection, output, and error feedback untouched and performing no calculation."
+      },
+      {
+        "name": "Volatile State Boundary Contract",
+        "kind": "security",
+        "description": "Controller state is scoped to one initialized instance and disappears on page reload or fresh initialization without network, browser persistence, cookies, credentials, or external services."
+      },
+      {
+        "name": "Controller Lifecycle Contract",
+        "kind": "module",
+        "description": "initializeCalculator(rootElement) rejects an invalid or incomplete semantic root, attaches submit and reuse listeners, marks initialization, and returns destroy() to detach listeners and remove the marker."
+      }
+    ],
+    "reusableAssets": [
+      {
+        "path": "src/controller/calculatorController.js",
+        "kind": "source",
+        "purpose": "Implements the validated controller lifecycle, structured error mapping, atomic success transition, last-success preservation, explicit reuse behavior, and volatile instance state; rename selectors and domain-specific messages when adapting."
+      },
+      {
+        "path": "tests/calculator-controller.test.js",
+        "kind": "test",
+        "purpose": "Provides reusable jsdom integration scenarios for native submission, success and failure transitions, input preservation, success→error→reuse, disabled pre-success reuse, consecutive editable calculations, fresh initialization, and listener cleanup."
+      },
+      {
+        "path": "src/domain/calculatorDomain.js",
+        "kind": "source",
+        "purpose": "Demonstrates the structured success/error result boundary consumed by the controller; replace its product-specific operation while retaining the explicit result shape."
+      },
+      {
+        "path": "src/formatting/resultFormatter.js",
+        "kind": "source",
+        "purpose": "Demonstrates the pure formatting boundary that supplies one stable string for both presentation and editable reuse."
+      },
+      {
+        "path": "index.html",
+        "kind": "source",
+        "purpose": "Defines the semantic native-form elements, accessible feedback regions, disabled reuse control, and stable data-* hooks required by the controller."
+      },
+      {
+        "path": "src/main.js",
+        "kind": "source",
+        "purpose": "Shows guarded browser bootstrap of the controller against a stable application root."
+      }
+    ],
+    "implementationGuide": [
+      "Define the form workflow as explicit success and structured-failure results before wiring DOM behavior.",
+      "Resolve and validate every required view element during controller initialization so incomplete markup fails immediately and predictably.",
+      "Keep one private nullable variable containing only the formatted value from the latest successful submission.",
+      "On submit, prevent native navigation, read the current controls without rewriting them, invoke the domain boundary, and branch on its explicit result.",
+      "For failure, clear stale validation markers, publish condition-specific text, mark only the affected control when applicable, and return without changing output, reuse state, or stored success.",
+      "For success, format once, clear validation state, replace the private last-success value and visible output with that same string, and enable the native reuse button.",
+      "On reuse, copy the stored string only into the designated input; do not dispatch submit or mutate other workflow state.",
+      "Return a destroy method that removes every listener registered during initialization, allowing deterministic tests and safe remounting.",
+      "Adapt selectors, messages, domain operation, formatter, and reuse target to the consuming product while preserving the atomic transition and last-success invariants.",
+      "Validate the adaptation with jsdom integration tests covering initial failure, initial success, repeated successes, success followed by failure, reuse before and after success, editable follow-up work, reload-like fresh initialization, keyboard/native submission, and cleanup."
+    ],
+    "validation": {
+      "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
+      "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
+      "sourceStoryId": "21907b1b-b09e-4cf4-a270-9c868e6224f5",
+      "sourceCommit": "3acf966e0492dd6a63b09161dc5fa2837f12999a",
+      "qaLayers": [
+        "integration",
+        "e2e",
+        "build",
+        "security"
+      ],
+      "regressionProtected": true,
+      "validatedAt": "2026-08-24T19:38:58.338Z"
+    },
+    "usageCount": 1,
+    "lastUsedAt": "2026-08-24T19:58:41.532Z",
+    "createdAt": "2026-08-24T19:38:58.338Z",
+    "updatedAt": "2026-08-24T20:02:19.945Z"
+  },
+  {
     "id": "0dec9489-ed1d-4ba3-a7cb-22fac6bd0bd9",
     "key": "secret-safe-typed-authentication-configuration",
     "name": "Secret-Safe Typed Authentication Configuration",
@@ -1139,5 +1039,160 @@
     "lastUsedAt": null,
     "createdAt": "2026-08-25T14:04:40.711Z",
     "updatedAt": "2026-08-25T14:04:40.711Z"
+  },
+  {
+    "id": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
+    "name": "Layered Static Web Release Validation Gate",
+    "status": "validated",
+    "category": "quality-engineering",
+    "description": "A reproducible release-validation pattern for client-only static web applications that combines unit and jsdom regression, real-browser accessibility and performance checks, production build verification, browser smoke testing of served artifacts, and repository scans enforcing no-network, no-persistence, and no-secrets boundaries.",
+    "aliases": [
+      "static web release gate",
+      "client-only validation pipeline",
+      "production bundle smoke test",
+      "layered frontend QA gate",
+      "static artifact security validation",
+      "offline web release validation"
+    ],
+    "technologies": [
+      "JavaScript ES modules",
+      "Node.js 20+",
+      "npm",
+      "Vite",
+      "Node.js test runner",
+      "jsdom",
+      "Playwright",
+      "Chromium",
+      "Git"
+    ],
+    "prerequisites": [
+      "A static web application with an npm lockfile and reproducible production build",
+      "Node.js 20 or later and npm",
+      "Playwright Chromium installed for real-browser checks",
+      "Stable semantic selectors or accessible names for the critical browser workflow",
+      "A Git worktree so candidate versioned files can be enumerated deterministically"
+    ],
+    "constitutionConstraints": [
+      "Functional changes must include or update relevant automated tests, and those tests must pass before delivery.",
+      "Real credentials, tokens, passwords, private keys, and other secrets must never be committed."
+    ],
+    "architectureConstraints": [
+      "The canonical validation command must fail immediately when any required regression, browser, build, smoke, or security layer fails.",
+      "Production smoke tests must exercise the generated artifact through static hosting rather than relying only on the development server or source-level tests.",
+      "Browser validation must cover keyboard operation, accessible names and states, announced feedback, responsive layout, and locally observable performance requirements.",
+      "Static smoke validation must confirm that the entry page and referenced local assets load successfully and that the production bundle completes a representative critical workflow without runtime errors.",
+      "Client-only boundaries must be checked against production source for network APIs, cookies, Web Storage, and IndexedDB when those facilities are architecturally forbidden.",
+      "Secret scanning must inspect files that are tracked or eligible to be tracked while excluding generated factory metadata and the scanner's own literal detection patterns.",
+      "All checks must run locally without credentials, backend services, external application state, or dependency on a previous execution.",
+      "Product-specific selectors, text, workflow assertions, prohibited APIs, and secret patterns must be adapted explicitly rather than copied as universal assumptions."
+    ],
+    "contracts": [
+      {
+        "name": "Canonical Release Gate Contract",
+        "kind": "runtime",
+        "description": "`npm run validate` executes the complete required sequence—automated regression, real-browser checks, production build, static artifact smoke test, and security-boundary scan—and returns a nonzero status on any violation."
+      },
+      {
+        "name": "Production Artifact Smoke Contract",
+        "kind": "runtime",
+        "description": "After the production build, a strict local static server exposes the output, the test verifies the entry document and every referenced local asset, runs a critical workflow in Chromium, captures page errors, and always closes browser and server resources."
+      },
+      {
+        "name": "Browser Accessibility and Performance Contract",
+        "kind": "runtime",
+        "description": "Playwright checks representative wide and narrow viewports, keyboard focus and activation, accessible names and programmatic states, announced validation feedback, required contrast, layout containment, and the configured local response-time threshold."
+      },
+      {
+        "name": "Client-Only Boundary Scan Contract",
+        "kind": "security",
+        "description": "A deterministic repository scan rejects forbidden runtime network or persistence APIs and recognizable committed-secret patterns without requiring credentials or external scanning services."
+      },
+      {
+        "name": "Reproducible Validation Contract",
+        "kind": "module",
+        "description": "A clean `npm ci` followed by the canonical validation command restores the locked toolchain and runs every gate independently of prior build or browser state."
+      },
+      {
+        "name": "Release Evidence Contract",
+        "kind": "other",
+        "description": "Release documentation records the canonical commands, covered layers, environmental prerequisites, architectural exclusions, and latest verified results without embedding credentials or relying on undocumented manual steps."
+      }
+    ],
+    "reusableAssets": [
+      {
+        "path": "package.json",
+        "kind": "config",
+        "purpose": "Defines the composable test, browser, build, static-smoke, security-scan, and canonical validation commands."
+      },
+      {
+        "path": "package-lock.json",
+        "kind": "config",
+        "purpose": "Locks the validation toolchain for clean, reproducible installation."
+      },
+      {
+        "path": "playwright.config.js",
+        "kind": "config",
+        "purpose": "Configures Chromium execution and the local application server used by browser validation."
+      },
+      {
+        "path": "scripts/static-smoke.mjs",
+        "kind": "test",
+        "purpose": "Provides the reusable lifecycle for inspecting generated asset references, starting a strict static preview, probing page and assets, exercising the production bundle in Chromium, collecting runtime errors, and cleaning up resources."
+      },
+      {
+        "path": "scripts/security-scan.mjs",
+        "kind": "test",
+        "purpose": "Implements a local architectural-boundary and candidate-versioned-file secret scan; adapt prohibited APIs, exclusions, and secret signatures to the consuming project."
+      },
+      {
+        "path": "tests/browser/calculator-layout.spec.js",
+        "kind": "test",
+        "purpose": "Demonstrates real-browser assertions for responsive containment, element geometry, keyboard focus order, accessible names and states, announced errors, contrast, performance, critical workflow invariants, and reload behavior; replace calculator-specific selectors and assertions."
+      },
+      {
+        "path": "docs/RELEASE_VALIDATION.md",
+        "kind": "documentation",
+        "purpose": "Documents clean installation, the canonical gate order, isolated check commands, offline constraints, and verified release evidence."
+      },
+      {
+        "path": "README.md",
+        "kind": "documentation",
+        "purpose": "Exposes developer-facing install, test, build, start, and validation commands."
+      }
+    ],
+    "implementationGuide": [
+      "Define one canonical release command that composes all required layers in dependency order and stops on the first failure.",
+      "Restore dependencies from the lockfile and install the configured browser runtime before validating a clean environment.",
+      "Keep fast pure and DOM-level regression tests separate from real-browser assertions, then invoke both from the canonical gate.",
+      "Use Playwright against representative viewport extremes to verify containment, focus order, native activation, accessible names and states, feedback regions, contrast, and measurable local performance.",
+      "Build the production artifact before smoke testing; inspect its entry document to discover referenced assets and reject unexpected non-local asset paths when the architecture requires an offline bundle.",
+      "Start the static server on an explicit loopback host and strict port, poll readiness with a bounded retry loop, and surface captured server output if startup fails.",
+      "Load the served artifact in Chromium, capture page errors, execute the smallest representative critical workflow, verify important state transitions and reload behavior, and close both browser and server in a finally block.",
+      "Enumerate tracked and untracked non-ignored files through Git, identify the production-runtime subset, and scan it for APIs forbidden by the project's architecture.",
+      "Scan candidate versioned text files for high-confidence credential, token, password, and private-key signatures while excluding generated metadata and the scanner source containing those signatures.",
+      "Adapt every selector, business assertion, runtime exclusion, asset-path expectation, timeout, port, and secret signature to the target project, then document the exact clean-install and validation commands.",
+      "Keep the gate free of backend, credential, external-service, and prior-run dependencies unless those dependencies are explicit parts of the target architecture.",
+      "Record concise release evidence such as passing test counts, built assets, browser coverage, and scan scope so the validation result can be audited and repeated."
+    ],
+    "validation": {
+      "sourceRequirementId": "5327c6de-3ff2-490a-b915-05a54b43216e",
+      "sourceProjectId": "adf25f8b-690b-4ea1-aa0f-9d4eac023a27",
+      "sourceStoryId": "94747a58-a9fc-4fe6-a6fb-cf8c287559b9",
+      "sourceCommit": "4c5a7abff7f07491b5c220178b292eed625449c0",
+      "qaLayers": [
+        "integration",
+        "e2e",
+        "build",
+        "smoke",
+        "security"
+      ],
+      "regressionProtected": true,
+      "validatedAt": "2026-08-24T19:58:41.531Z"
+    },
+    "usageCount": 0,
+    "lastUsedAt": null,
+    "createdAt": "2026-08-24T19:58:41.531Z",
+    "updatedAt": "2026-08-24T20:02:19.945Z"
   }
 ]
