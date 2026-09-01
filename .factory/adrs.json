@@ -175,5 +175,51 @@
     "supersededBy": null,
     "createdAt": "2026-08-31T03:28:22.764Z",
     "updatedAt": "2026-08-31T03:28:22.764Z"
+  },
+  {
+    "id": "1fb49916-41cc-496f-bc7b-0025c9be5f3a",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "number": 5,
+    "title": "Executar frontend e backend como processos Node.js nativos locais",
+    "status": "accepted",
+    "context": "A configuração de runtime precisava tornar o monorepo React + Fastify executável e observável sem introduzir infraestrutura inexistente. O projeto possui dois processos de desenvolvimento, portas codificadas no repositório e nenhuma dependência de banco, fila, cache, credenciais ou containers.",
+    "decision": "Adotar runtime nativo com Node.js 20.9.0, instalado por `npm ci`. O comando raiz `npm start` inicia simultaneamente o frontend Vite na porta 3000 e o backend Fastify na porta 8001. A raiz do frontend em `http://127.0.0.1:3000/` é o healthcheck do runtime. As portas não são parametrizadas por variável de ambiente e a containerização permanece desabilitada.",
+    "rationale": "A configuração corresponde aos scripts, à versão Node e às portas efetivamente implementadas no repositório. Ela preserva a arquitetura leve existente e evita declarar containers ou serviços externos que o produto não utiliza.",
+    "consequences": [
+      "A execução completa depende de ambos os processos iniciados pelo script raiz.",
+      "As portas 3000 e 8001 precisam estar disponíveis no host.",
+      "Alterar portas ou torná-las configuráveis exige mudança coordenada no Vite, no proxy frontend, no backend e na configuração de runtime.",
+      "O healthcheck confirma a disponibilidade do frontend, enquanto chamadas `/api` dependem adicionalmente do backend na porta 8001.",
+      "A persistência continua limitada à vida do processo backend; reiniciá-lo remove as tarefas em memória.",
+      "Uma futura adoção de containers ou serviços externos constitui uma mudança arquitetural separada."
+    ],
+    "scope": [
+      "runtime configuration",
+      "root npm workspace scripts",
+      "frontend Vite runtime",
+      "backend Fastify runtime",
+      "development healthcheck"
+    ],
+    "tags": [
+      "runtime",
+      "nodejs",
+      "native-runner",
+      "vite",
+      "fastify",
+      "fixed-ports",
+      "no-container"
+    ],
+    "source": {
+      "agent": "project_configurator",
+      "storyId": null,
+      "evolutionId": null,
+      "decisionId": null,
+      "commit": "4e2b7fc"
+    },
+    "supersedes": null,
+    "supersededBy": null,
+    "createdAt": "2026-08-31T12:14:56.246Z",
+    "updatedAt": "2026-08-31T12:14:56.246Z"
   }
 ]

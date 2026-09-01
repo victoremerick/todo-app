@@ -1,12 +1,14 @@
 import { setupServer } from "msw/node";
 import { http, HttpResponse } from "msw";
 import { faker } from "@faker-js/faker";
-import { TodoTO } from "../lib/api";
+import { Priority, TodoTO } from "../lib/api";
 
-let todos: Array<TodoTO> = [];
+type StoredTodo = Omit<TodoTO, "priority"> & { priority?: Priority };
 
-export function resetTodos(initialTodos: Array<TodoTO> = []) {
-    todos = initialTodos;
+let todos: Array<StoredTodo> = [];
+
+export function resetTodos(initialTodos: Array<StoredTodo> = []) {
+    todos = initialTodos.map((todo) => ({ ...todo }));
 }
 
 export const mswServer = setupServer(
@@ -25,9 +27,14 @@ export const mswServer = setupServer(
     }),
 
     http.post("/api/todos", async ({ request }) => {
-        const { description } = (await request.json()) as { description: string };
-        const newTodo = { id: faker.string.uuid(), description, done: false };
+        const { description, priority } = (await request.json()) as { description: string; priority: Priority };
+        const newTodo: TodoTO = { id: faker.string.uuid(), description, done: false, priority };
         todos.push(newTodo);
         return HttpResponse.json(newTodo);
+    }),
+
+    http.delete("/api/todos/:todoId", ({ params }) => {
+        todos = todos.filter((todo) => todo.id !== params.todoId);
+        return HttpResponse.json({});
     }),
 );

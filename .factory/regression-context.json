@@ -20,62 +20,53 @@
     "teamId": null,
     "createdByUserId": "7b76d331b2ef027d38b95a08a7c40fc5",
     "createdAt": "2026-08-30T13:40:10.690Z",
-    "updatedAt": "2026-08-31T11:57:50.744Z",
+    "updatedAt": "2026-09-01T00:59:12.263Z",
     "budgetUsage": {
-      "codexExecutions": 106,
+      "codexExecutions": 143,
       "estimatedCostUsd": 0,
       "pricingComplete": false,
       "exceeded": false,
       "reasons": [],
-      "checkedAt": "2026-08-31T11:57:50.744Z"
+      "checkedAt": "2026-09-01T00:59:12.262Z"
     },
     "error": null
   },
   "currentStory": {
-    "id": "405ac8a4-546a-4aff-b5b3-fe0f5a9e183a",
+    "id": "f8d97d2e-fd7b-46bd-863c-a0b7acc714bd",
     "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
     "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
-    "seq": 5,
-    "title": "Validar a evolução de prioridade ponta a ponta",
-    "description": "Consolidar a regressão integrada e executar os gates do monorepo para demonstrar criação, persistência durante a vida do backend, nova consulta após recarga do frontend, exibição, filtragem, conclusão e exclusão sem regressões. A validação deve respeitar que InMemoryTodoRepository não sobrevive ao reinício do processo.",
+    "seq": 6,
+    "title": "Externalizar a configuração de runtime sem quebrar a execução nativa",
+    "description": "Introduzir configuração mínima e validada para host e porta do Fastify e para host, porta e destino do proxy Vite. Preservar integralmente os defaults nativos atuais — backend em 127.0.0.1:8001, frontend em 3000 e proxy para localhost:8001 — permitindo que o Compose forneça 0.0.0.0 e o nome interno do serviço. Não alterar contratos Todo, componentes React ou persistência.",
     "status": "ready",
-    "dependsOn": [
-      "4d5aa218-79dc-4836-b167-001de771f2bc"
-    ],
+    "dependsOn": [],
     "acceptanceCriteria": [
-      "Um fluxo integrado cria tarefas nas três prioridades e confirma a mesma prioridade em consultas posteriores.",
-      "Uma nova consulta ou recarga do frontend, mantendo o processo backend ativo, continua exibindo a prioridade persistida.",
-      "Uma tarefa legada sem prioridade é exibida e filtrada como Média e continua podendo ser concluída e excluída.",
-      "Os fluxos existentes de criação, conclusão, exclusão, validação de descrição e contagem continuam aprovados.",
-      "`npm run test:ci` é executado sem falhas em todos os workspaces.",
-      "`npm run check` é executado sem falhas em todos os workspaces.",
-      "A inspeção da mudança confirma ausência de credenciais, tokens, chaves privadas, senhas ou outros segredos versionados."
+      "Sem variáveis de ambiente, o backend continua escutando em 127.0.0.1:8001 e o frontend em 3000 encaminha `/api` para `http://localhost:8001`.",
+      "Configuração externa válida permite ao backend e ao frontend escutarem em `0.0.0.0` e permite que o proxy `/api` use um destino interno diferente sem alterar o cliente HTTP relativo.",
+      "Hosts, portas ou URLs inválidos causam falha de startup com diagnóstico identificável e sem revelar valores sensíveis.",
+      "Testes automatizados cobrem defaults, valores externos válidos e entradas inválidas para as duas fronteiras de configuração.",
+      "O fluxo nativo continua iniciável pelos comandos npm existentes e os contratos REST e de prioridade permanecem aprovados.",
+      "Os testes afetados, `npm run test:ci`, `npm run check` e a inspeção de segredos são executados com sucesso."
     ],
-    "priority": 5,
-    "iteration": 1,
+    "priority": 1,
+    "iteration": 4,
     "canRunInParallel": false,
-    "executionGroup": "release-validation",
+    "executionGroup": "runtime-config",
     "createdBy": "planner",
-    "createdAt": "2026-08-30T13:51:54.008Z",
-    "updatedAt": "2026-08-31T11:39:54.142Z",
+    "createdAt": "2026-08-31T19:22:02.547Z",
+    "updatedAt": "2026-09-01T00:42:25.206Z",
     "error": null,
     "qaAttempts": 0,
-    "reusedCapabilityIds": [
-      "69c4ffa4-a1e4-4f00-8266-bcfe377e2841"
-    ],
-    "codeReviewRejections": 1,
+    "reusedCapabilityIds": [],
     "latestQaPlan": {
       "profile": {
         "kind": "fullstack",
         "language": "TypeScript",
         "frameworks": [
-          "React",
-          "TanStack Query",
           "Fastify",
-          "Vitest",
-          "Testing Library",
-          "MSW",
-          "Vite"
+          "Vite",
+          "React",
+          "Vitest"
         ],
         "packageManager": "npm"
       },
@@ -88,7 +79,7 @@
           "workingDirectory": "/workspace",
           "timeoutMs": 180000,
           "source": "existing",
-          "reason": "Runs the mandatory non-interactive test gate across both workspaces. It includes the strengthened App/MSW lifecycle covering creation at all three priorities, a fresh frontend query while server state remains alive, legacy missing-priority normalization to Medium, filtering, completion, deletion, description validation, and global counts, plus the complete backend domain, repository, REST-contract, and HTTP lifecycle suites.",
+          "reason": "Runs both workspace suites non-interactively, including focused backend and frontend runtime-configuration tests for defaults, valid external values, invalid inputs, and sanitized diagnostics, while protecting existing Todo REST and priority behavior.",
           "runtimeRequired": false
         },
         {
@@ -99,23 +90,45 @@
           "workingDirectory": "/workspace",
           "timeoutMs": 180000,
           "source": "existing",
-          "reason": "Runs the Story's explicit monorepo check gate: TypeScript validation in both workspaces and the frontend ESLint configuration. This validates the new legacy-compatible test representation and integrated test code without duplicating the existing command as separate lint and typecheck runs.",
+          "reason": "Executes the acceptance gate covering TypeScript integration of the configuration parsers with Fastify and Vite, together with the existing frontend ESLint validation.",
           "runtimeRequired": false
+        },
+        {
+          "id": "frontend-production-build",
+          "layer": "build",
+          "required": true,
+          "command": "npm run build -w frontend",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 120000,
+          "source": "existing",
+          "reason": "Loads the changed Vite configuration and verifies that runtime configuration parsing remains compatible with production compilation and bundling.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "external-runtime-smoke",
+          "layer": "smoke",
+          "required": true,
+          "command": "bash -lc 'set -euo pipefail; backend_pid=\"\"; frontend_pid=\"\"; cleanup() { if [ -n \"$frontend_pid\" ]; then kill \"$frontend_pid\" 2>/dev/null || true; fi; if [ -n \"$backend_pid\" ]; then kill \"$backend_pid\" 2>/dev/null || true; fi; wait 2>/dev/null || true; }; trap cleanup EXIT; BACKEND_HOST=127.0.0.1 BACKEND_PORT=18001 npm run start -w backend >/tmp/todo-backend-smoke.log 2>&1 & backend_pid=$!; FRONTEND_HOST=127.0.0.1 FRONTEND_PORT=13000 FRONTEND_PROXY_TARGET=http://127.0.0.1:18001 npm run start -w frontend >/tmp/todo-frontend-smoke.log 2>&1 & frontend_pid=$!; node -e \"const urls=['http://127.0.0.1:13000/','http://127.0.0.1:13000/api/todos']; const end=Date.now()+30000; async function run(){for(;;){try{for(const url of urls){const response=await fetch(url); if(!response.ok) throw new Error(String(response.status));} return;}catch(error){if(Date.now()>=end) throw error; await new Promise(resolve=>setTimeout(resolve,250));}}} run();\"'",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 60000,
+          "source": "generated",
+          "reason": "Starts both existing npm processes on isolated externally configured ports and verifies the Vite root plus a relative `/api` request through the configured proxy to the live Fastify service.",
+          "runtimeRequired": true
         },
         {
           "id": "changed-files-secret-scan",
           "layer": "security",
           "required": true,
-          "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg -e \"^\\\\+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg -e \"${secret_pattern}\"; then exit 1; fi",
+          "command": "bash -lc 'set -euo pipefail; pattern='\"'\"'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'\"'\"'\"'][^\"'\"'\"'\"'\"']+[\"'\"'\"'\"'\"']'\"'\"'; if git diff --unified=0 -- . '\"'\"':(exclude).factory/**'\"'\"' | rg -e \"^\\\\+.*(${pattern})\"; then exit 1; fi; untracked=\"$(git ls-files --others --exclude-standard -- . '\"'\"':(exclude).factory/**'\"'\"')\"; if [ -n \"$untracked\" ] && printf '\"'\"'%s\\n'\"'\"' \"$untracked\" | xargs -r rg -e \"$pattern\"; then exit 1; fi'",
           "workingDirectory": "/workspace",
           "timeoutMs": 30000,
           "source": "generated",
-          "reason": "Enforces the constitutional and acceptance-criteria requirement that added tracked lines and untracked product files contain no credentials, tokens, private keys, passwords, or other recognizable secrets.",
+          "reason": "Enforces the binding no-secrets-in-git rule across added tracked lines and untracked product files without exposing environment values or requiring credentials.",
           "runtimeRequired": false
         }
       ],
       "provisioning": [],
-      "rationale": "This release-validation Story changes only deterministic test infrastructure and integrated frontend regression coverage. The smallest sufficient plan is therefore the two exact repository-wide gates required by the acceptance criteria plus the mandatory local security inspection. `npm run test:ci` already combines the new App/MSW fresh-query lifecycle with every frontend and backend test, so separate unit, API, and backend E2E commands would duplicate it. `npm run check` already combines workspace typechecking and frontend linting. A build is unnecessary because no product or bundling code changed and the Story explicitly defines the monorepo test and check commands as its release gates. Temporary browser E2E provisioning is omitted: the repository has no Playwright/Cypress setup, the integrated behavior is covered locally through React, TanStack Query, MSW, and the real backend HTTP suite, and authoritative prior QA evidence records that Chromium cannot start in this environment because required system libraries cannot be installed. Smoke testing would likewise duplicate these deterministic lifecycle checks and is not needed to validate process-restart durability, which the Story explicitly excludes."
+      "rationale": "This Story changes the TypeScript startup boundaries for Fastify and Vite, but not React behavior or Todo contracts. The smallest sufficient layered plan uses the explicitly required repository-wide test and check gates, a frontend production build because Vite configuration changed, one live smoke check proving external bindings and relative proxy routing, and the constitution-mandated secret inspection. The aggregate test gate already covers focused configuration tests and historical REST/priority regressions, so separate unit and API invocations would duplicate coverage. Browser E2E is unnecessary because no user-visible behavior changed. No temporary dependencies or external services are needed."
     },
     "latestQaResults": [
       {
@@ -123,14 +136,12 @@
         "layer": "integration",
         "status": "passed",
         "command": "npm run test:ci",
-        "summary": "All frontend and backend tests passed, including priority persistence, legacy normalization, filtering, completion, deletion, validation, and counts.",
+        "summary": "Complete frontend and backend test suites passed.",
         "evidence": [
           "Exit code 0.",
-          "Frontend: 7 test files and 27 tests passed.",
-          "Backend: 9 test files and 51 tests passed.",
-          "The App lifecycle creates low, medium, and high priority todos, remounts the frontend while retaining MSW server state, and verifies each persisted priority.",
-          "Legacy missing priority is displayed and filtered as Medium and remains completable and removable.",
-          "Backend contract and HTTP lifecycle tests passed."
+          "Frontend: 8 test files and 35 tests passed, including 8 runtime-configuration tests.",
+          "Backend: 10 test files and 58 tests passed, including 7 runtime-configuration tests and the HTTP E2E suite.",
+          "Existing Todo creation, priority, completion, deletion, validation, and persistence-lifetime coverage remained green."
         ]
       },
       {
@@ -138,31 +149,54 @@
         "layer": "typecheck",
         "status": "passed",
         "command": "npm run check",
-        "summary": "TypeScript and frontend lint checks completed successfully across both workspaces.",
+        "summary": "TypeScript and frontend ESLint checks passed across both workspaces.",
         "evidence": [
           "Exit code 0.",
-          "Frontend TypeScript and ESLint completed with zero errors.",
-          "One existing non-failing React Refresh warning was reported in frontend/src/test-lib/test-utils.tsx.",
-          "Backend TypeScript completed without diagnostics."
+          "Frontend and backend TypeScript checks produced no errors.",
+          "ESLint reported one non-failing existing React Refresh warning in frontend/src/test-lib/test-utils.tsx."
+        ]
+      },
+      {
+        "id": "frontend-production-build",
+        "layer": "build",
+        "status": "passed",
+        "command": "npm run build -w frontend",
+        "summary": "Vite production compilation and bundling succeeded.",
+        "evidence": [
+          "Exit code 0.",
+          "99 modules transformed and production assets emitted."
+        ]
+      },
+      {
+        "id": "external-runtime-smoke",
+        "layer": "smoke",
+        "status": "passed",
+        "command": "bash -lc 'set -euo pipefail; backend_pid=\"\"; frontend_pid=\"\"; cleanup() { if [ -n \"$frontend_pid\" ]; then kill \"$frontend_pid\" 2>/dev/null || true; fi; if [ -n \"$backend_pid\" ]; then kill \"$backend_pid\" 2>/dev/null || true; fi; wait 2>/dev/null || true; }; trap cleanup EXIT; BACKEND_HOST=127.0.0.1 BACKEND_PORT=18001 npm run start -w backend >/tmp/todo-backend-smoke.log 2>&1 & backend_pid=$!; FRONTEND_HOST=127.0.0.1 FRONTEND_PORT=13000 FRONTEND_PROXY_TARGET=http://127.0.0.1:18001 npm run start -w frontend >/tmp/todo-frontend-smoke.log 2>&1 & frontend_pid=$!; node -e \"const urls=['http://127.0.0.1:13000/','http://127.0.0.1:13000/api/todos']; const end=Date.now()+30000; async function run(){for(;;){try{for(const url of urls){const response=await fetch(url); if(!response.ok) throw new Error(String(response.status));} return;}catch(error){if(Date.now()>=end) throw error; await new Promise(resolve=>setTimeout(resolve,250));}}} run();\"'",
+        "summary": "Both applications started on externally configured ports, and the frontend root plus proxied Todo API returned successful responses.",
+        "evidence": [
+          "Exit code 0.",
+          "Vite served http://127.0.0.1:13000/.",
+          "Fastify listened on http://127.0.0.1:18001.",
+          "Backend log recorded GET /api/todos with HTTP 200 through the configured frontend proxy.",
+          "Transient proxy connection refusals occurred only while Fastify was still starting; the bounded readiness probe subsequently succeeded."
         ]
       },
       {
         "id": "changed-files-secret-scan",
         "layer": "security",
         "status": "passed",
-        "command": "Equivalent robust changed-line and untracked-file secret scan",
-        "summary": "No recognized credentials, tokens, private keys, passwords, or API secrets were found in changed product files.",
+        "command": "Equivalent planned scan using the absolute rg executable path",
+        "summary": "No recognized credentials, tokens, private keys, passwords, or API secrets were found in changed or untracked product files.",
         "evidence": [
-          "The planned generated command returned exit code 1 with no output because rg uses status 1 for no matches.",
-          "The equivalent scan explicitly distinguished no-match status from execution errors.",
-          "Changed-line scan: rg status 1, meaning no matches.",
-          "No untracked product files existed outside .factory.",
-          "Equivalent scan exited 0."
+          "The initial planned login-shell command could not resolve rg and was not counted as evidence despite its misleading zero exit status.",
+          "The equivalent scan was rerun with the resolved absolute rg path and exited 0.",
+          "Tracked added lines and untracked product files were both inspected.",
+          "No matches were emitted."
         ]
       }
     ],
     "latestRegressionPlan": {
-      "strategy": "Use the repository-wide non-interactive test gate as the single regression check. It runs both workspace suites and subsumes the previously successful focused domain, repository, REST contract, backend E2E, frontend client, creation-form, filtering, counting, completion, deletion, validation, and legacy-compatibility checks.",
+      "strategy": "Use the existing repository-wide non-interactive Vitest gate as the single deduplicated regression check. It exercises the current worktree and subsumes backend domain, repository, REST-contract and HTTP lifecycle coverage together with frontend client compatibility, creation, filtering and integrated lifecycle coverage, protecting all five previously delivered Stories.",
       "protectedStories": [
         {
           "storyId": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
@@ -221,11 +255,26 @@
             "Concluir preserva a prioridade e excluir remove a tarefa mesmo com filtro ativo.",
             "Testes de componente e integração cobrem todos os filtros, acessibilidade, dados legados, ausência de mutação, contagem e ações sob filtro, e são executados com sucesso."
           ]
+        },
+        {
+          "storyId": "405ac8a4-546a-4aff-b5b3-fe0f5a9e183a",
+          "seq": 5,
+          "title": "Validar a evolução de prioridade ponta a ponta",
+          "commit": "4e2b7fc2a89a5e9a4021520e6899bc671861c7d7",
+          "acceptanceCriteria": [
+            "Um fluxo integrado cria tarefas nas três prioridades e confirma a mesma prioridade em consultas posteriores.",
+            "Uma nova consulta ou recarga do frontend, mantendo o processo backend ativo, continua exibindo a prioridade persistida.",
+            "Uma tarefa legada sem prioridade é exibida e filtrada como Média e continua podendo ser concluída e excluída.",
+            "Os fluxos existentes de criação, conclusão, exclusão, validação de descrição e contagem continuam aprovados.",
+            "`npm run test:ci` é executado sem falhas em todos os workspaces.",
+            "`npm run check` é executado sem falhas em todos os workspaces.",
+            "A inspeção da mudança confirma ausência de credenciais, tokens, chaves privadas, senhas ou outros segredos versionados."
+          ]
         }
       ],
       "checks": [
         {
-          "id": "historical-monorepo-test-ci",
+          "id": "historical-todo-regression",
           "layer": "integration",
           "required": true,
           "command": "npm run test:ci",
@@ -235,17 +284,18 @@
             "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
             "02981016-0d0b-4312-94ca-deaefa07738c",
             "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
-            "4d5aa218-79dc-4836-b167-001de771f2bc"
+            "4d5aa218-79dc-4836-b167-001de771f2bc",
+            "405ac8a4-546a-4aff-b5b3-fe0f5a9e183a"
           ],
-          "reason": "Runs all frontend and backend Vitest suites in CI mode. This one command covers the canonical priority/default and status-preservation behavior, REST validation and HTTP lifecycle, frontend legacy normalization and priority creation flow, and accessible local filtering with global counts and completion/deletion actions."
+          "reason": "Runs both complete workspace suites against the current repository. Backend coverage protects canonical priorities, legacy medium normalization, in-memory persistence, status preservation, REST enum validation and create/read/complete/delete flows. Frontend coverage protects response normalization, accessible priority selection, canonical POST payloads, reset and description validation, readable labels, all filters, source immutability, global counts and actions under an active filter. It directly reuses the successful aggregate gate from Story 5."
         }
       ],
       "omittedStoryIds": [],
-      "rationale": "All four DONE Stories contain meaningful behavior and are protected. `npm run test:ci` is the smallest sufficient suite because the root script executes the complete current test suites in both workspaces, including every focused command previously used as behavioral QA evidence. Separate backend, API, E2E, frontend unit, and component commands would duplicate that coverage. Typecheck, lint, build, and changed-file secret scans are omitted from this historical regression plan because they do not independently protect the delivered runtime compatibility properties; the current Story QA plan already owns its required check and security gates."
+      "rationale": "Every DONE Story contains meaningful domain or user behavior and is protected. A single `npm run test:ci` invocation is the smallest sufficient suite because it includes all focused historical Vitest suites and consolidated full-stack lifecycle tests; repeating backend, API, E2E, frontend unit or component commands would duplicate coverage. `npm run check`, the frontend build, runtime smoke and secret scan are current-Story QA or static/constitutional gates rather than additional historical behavioral regression evidence."
     },
     "latestRegressionResults": [
       {
-        "id": "historical-monorepo-test-ci",
+        "id": "historical-todo-regression",
         "layer": "integration",
         "status": "passed",
         "command": "npm run test:ci",
@@ -253,13 +303,15 @@
           "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
           "02981016-0d0b-4312-94ca-deaefa07738c",
           "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
-          "4d5aa218-79dc-4836-b167-001de771f2bc"
+          "4d5aa218-79dc-4836-b167-001de771f2bc",
+          "405ac8a4-546a-4aff-b5b3-fe0f5a9e183a"
         ],
-        "summary": "Complete frontend and backend Vitest suites passed in CI mode.",
+        "summary": "Repository-wide frontend and backend regression suites passed against the current working tree.",
         "evidence": [
-          "Command exited with code 0.",
-          "Frontend: 7 test files passed, 27 tests passed.",
-          "Backend: 9 test files passed, 51 tests passed.",
+          "Command exited with status 0.",
+          "Frontend: 8 test files passed; 35 tests passed.",
+          "Backend: 10 test files passed; 58 tests passed.",
+          "Total: 18 test files passed; 93 tests passed.",
           "No dependency provisioning was required."
         ]
       }
@@ -267,7 +319,7 @@
     "latestDoD": {
       "version": 1,
       "satisfied": false,
-      "evaluatedAt": "2026-08-31T03:49:44.699Z",
+      "evaluatedAt": "2026-08-31T20:57:52.965Z",
       "gates": [
         {
           "key": "story_review",
@@ -287,12 +339,12 @@
           "reason": "Developer produced an implementation.",
           "evidence": [
             "status=implemented",
-            "developer-test: npm run test -w frontend -- run src/app.test.tsx — passed: 3 tests",
-            "developer-test: npm run test:ci — passed: frontend 27 tests, backend 51 tests",
-            "developer-test: npm run check — passed with one pre-existing React Refresh warning",
-            "developer-test: npx prettier --check frontend/src/app.test.tsx frontend/src/test-lib/test-server.ts — passed",
-            "developer-test: git diff --check — passed",
-            "developer-test: Changed-line secret scan excluding .factory — passed"
+            "developer-test: npm run test:ci — passed, 93 tests",
+            "developer-test: npm run check — passed with one existing React Refresh warning",
+            "developer-test: npm run build -w frontend — passed",
+            "developer-test: External runtime smoke — passed with backend on 127.0.0.1:18001, frontend on 127.0.0.1:13000, and port 8001 confirmed unavailable",
+            "developer-test: Changed-file secret scan — passed",
+            "developer-test: git diff --check — passed"
           ]
         },
         {
@@ -314,16 +366,19 @@
           "evidence": [
             "integration:monorepo-test-ci=passed",
             "typecheck:monorepo-check=passed",
+            "smoke:external-runtime-smoke=passed",
             "security:changed-files-secret-scan=passed"
           ]
         },
         {
           "key": "build",
           "label": "Build",
-          "required": false,
-          "status": "not_applicable",
-          "reason": "QA Strategy did not require a build for this Story.",
-          "evidence": []
+          "required": true,
+          "status": "passed",
+          "reason": "All required build checks passed.",
+          "evidence": [
+            "frontend-production-build=passed"
+          ]
         },
         {
           "key": "qa",
@@ -342,7 +397,7 @@
           "status": "passed",
           "reason": "Previously delivered behavior passed the selected regression baseline.",
           "evidence": [
-            "protectedStories=#1,#2,#3,#4"
+            "protectedStories=#1,#2,#3,#4,#5"
           ]
         },
         {
@@ -350,29 +405,24 @@
           "label": "Commit",
           "required": true,
           "status": "pending",
-          "reason": "Story branch is committed, but delivery merge to the main project repository is still pending.",
-          "evidence": [
-            "c1a5048e10a14b4169095e5aba9fd729c1065c9f"
-          ]
+          "reason": "A verified delivery commit has not been recorded yet.",
+          "evidence": []
         }
       ],
-      "commit": "c1a5048e10a14b4169095e5aba9fd729c1065c9f"
+      "commit": null
     },
-    "commit": "c1a5048e10a14b4169095e5aba9fd729c1065c9f"
+    "codeReviewRejections": 3
   },
-  "currentDiff": "",
+  "currentDiff": "diff --git a/backend/main/main.ts b/backend/main/main.ts\nindex 9158825..ff94943 100644\n--- a/backend/main/main.ts\n+++ b/backend/main/main.ts\n@@ -2,13 +2,15 @@ import Fastify from \"fastify\";\n import { dependencyInjection } from \"./dependency-injection.js\";\n import { routes } from \"../infrastructure/incoming.js\";\n import { JsonSchemaToTsProvider } from \"@fastify/type-provider-json-schema-to-ts\";\n+import { loadBackendRuntimeConfig } from \"./runtime-config.js\";\n \n const app = Fastify({ logger: true }).withTypeProvider<JsonSchemaToTsProvider>();\n+const runtimeConfig = loadBackendRuntimeConfig();\n \n app.register(dependencyInjection, { routes });\n \n try {\n-    const address = await app.listen({ port: 8001 });\n+    const address = await app.listen(runtimeConfig);\n     app.log.info(`⚡️ Server started on ${address}`);\n } catch (err) {\n     app.log.error(err);\ndiff --git a/frontend/vite.config.ts b/frontend/vite.config.ts\nindex 5e7b876..3e9d23a 100644\n--- a/frontend/vite.config.ts\n+++ b/frontend/vite.config.ts\n@@ -1,15 +1,20 @@\n /// <reference types=\"vitest\" />\n import { defineConfig } from \"vite\";\n import react from \"@vitejs/plugin-react\";\n+import { loadFrontendRuntimeConfig } from \"./runtime-config\";\n+\n+const runtimeConfig = loadFrontendRuntimeConfig();\n \n // https://vitejs.dev/config/\n export default defineConfig({\n     plugins: [react()],\n     server: {\n-        port: 3000,\n+        host: runtimeConfig.host,\n+        port: runtimeConfig.port,\n+        strictPort: true,\n         proxy: {\n             \"/api\": {\n-                target: \"http://localhost:8001\",\n+                target: runtimeConfig.proxyTarget,\n                 changeOrigin: true,\n             },\n         },",
   "currentQaPlan": {
     "profile": {
       "kind": "fullstack",
       "language": "TypeScript",
       "frameworks": [
-        "React",
-        "TanStack Query",
         "Fastify",
-        "Vitest",
-        "Testing Library",
-        "MSW",
-        "Vite"
+        "Vite",
+        "React",
+        "Vitest"
       ],
       "packageManager": "npm"
     },
@@ -385,7 +435,7 @@
         "workingDirectory": "/workspace",
         "timeoutMs": 180000,
         "source": "existing",
-        "reason": "Runs the mandatory non-interactive test gate across both workspaces. It covers creation with all three priorities, fresh frontend queries while backend state remains alive, legacy missing-priority normalization, filtering, completion, deletion, description validation, global counts, and the backend domain, repository, REST-contract, and HTTP lifecycle suites.",
+        "reason": "Runs both workspace suites non-interactively, including focused backend and frontend runtime-configuration tests for defaults, valid overrides, invalid inputs, and sanitized diagnostics. It also protects existing Todo REST and priority behavior.",
         "runtimeRequired": false
       },
       {
@@ -396,23 +446,45 @@
         "workingDirectory": "/workspace",
         "timeoutMs": 180000,
         "source": "existing",
-        "reason": "Runs the Story's explicit monorepo check gate: TypeScript validation in both workspaces and frontend ESLint. Separate lint and typecheck commands would duplicate this existing aggregate command.",
+        "reason": "Executes the acceptance gate covering TypeScript integration with Fastify and Vite plus the existing frontend ESLint validation.",
         "runtimeRequired": false
+      },
+      {
+        "id": "frontend-production-build",
+        "layer": "build",
+        "required": true,
+        "command": "npm run build -w frontend",
+        "workingDirectory": "/workspace",
+        "timeoutMs": 120000,
+        "source": "existing",
+        "reason": "Loads the changed Vite configuration and verifies compatibility with production compilation and bundling.",
+        "runtimeRequired": false
+      },
+      {
+        "id": "external-runtime-smoke",
+        "layer": "smoke",
+        "required": true,
+        "command": "bash -c 'set -euo pipefail; backend_pid=\"\"; frontend_pid=\"\"; cleanup() { if [ -n \"$frontend_pid\" ]; then kill \"$frontend_pid\" 2>/dev/null || true; fi; if [ -n \"$backend_pid\" ]; then kill \"$backend_pid\" 2>/dev/null || true; fi; wait 2>/dev/null || true; }; trap cleanup EXIT; BACKEND_HOST=127.0.0.1 BACKEND_PORT=18001 npm run start -w backend >/tmp/todo-backend-smoke.log 2>&1 & backend_pid=$!; FRONTEND_HOST=127.0.0.1 FRONTEND_PORT=13000 FRONTEND_PROXY_TARGET=http://127.0.0.1:18001 npm run start -w frontend >/tmp/todo-frontend-smoke.log 2>&1 & frontend_pid=$!; node -e \"const urls=['http://127.0.0.1:13000/','http://127.0.0.1:13000/api/todos']; const end=Date.now()+30000; async function run(){for(;;){try{for(const url of urls){const response=await fetch(url);if(!response.ok)throw new Error(String(response.status));}return;}catch(error){if(Date.now()>=end)throw error;await new Promise(resolve=>setTimeout(resolve,250));}}}run();\"'",
+        "workingDirectory": "/workspace",
+        "timeoutMs": 60000,
+        "source": "generated",
+        "reason": "Starts both existing npm processes on isolated externally configured ports and verifies the Vite root and a relative `/api` request through the configured proxy to Fastify.",
+        "runtimeRequired": true
       },
       {
         "id": "changed-files-secret-scan",
         "layer": "security",
         "required": true,
-        "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg -e \"^\\\\+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg -e \"${secret_pattern}\"; then exit 1; fi",
+        "command": "bash -c 'set -euo pipefail; pattern='\"'\"'BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'\"'\"'\"'][^\"'\"'\"'\"'\"']+[\"'\"'\"'\"'\"']'\"'\"'; additions=\"$(git diff --unified=0 -- . '\"'\"':(exclude).factory/**'\"'\"')\"; if printf '\"'\"'%s\\n'\"'\"' \"$additions\" | rg -e \"^\\\\+.*(${pattern})\"; then exit 1; fi; untracked=\"$(git ls-files --others --exclude-standard -- . '\"'\"':(exclude).factory/**'\"'\"')\"; if [ -n \"$untracked\" ] && printf '\"'\"'%s\\n'\"'\"' \"$untracked\" | xargs -r rg -e \"$pattern\"; then exit 1; fi'",
         "workingDirectory": "/workspace",
         "timeoutMs": 30000,
         "source": "generated",
-        "reason": "Enforces the Constitution and acceptance criterion requiring inspection of added tracked lines and untracked product files for recognizable credentials, tokens, private keys, passwords, and API secrets.",
+        "reason": "Enforces the binding no-secrets-in-git rule across added tracked lines and untracked product files without printing environment values or requiring an external service.",
         "runtimeRequired": false
       }
     ],
     "provisioning": [],
-    "rationale": "The implementation changes only deterministic frontend test infrastructure and integrated regression coverage. The smallest sufficient plan is the two repository-wide gates explicitly required by the Story plus the mandatory secret inspection. `npm run test:ci` already includes the frontend/MSW lifecycle and complete backend suite, so separate unit, API, and E2E commands would duplicate coverage. `npm run check` already combines workspace typechecking and frontend linting. A production build is unnecessary because no product or bundling code changed. Browser provisioning and smoke testing are also unnecessary: the user-visible lifecycle is covered through React, TanStack Query, Testing Library, and MSW, while backend HTTP behavior is covered by the existing Vitest suite; persistence across backend process restarts is explicitly outside scope."
+    "rationale": "The Story changes TypeScript startup boundaries for Fastify and Vite, not React behavior or Todo contracts. The smallest sufficient plan uses the explicitly required repository-wide test and check gates, a frontend production build because Vite configuration changed, one live smoke check proving external bindings and relative proxy routing, and the constitution-mandated secret inspection. The aggregate test gate already covers focused configuration tests and historical REST/priority regressions, so separate unit and API invocations would duplicate coverage. Browser E2E is unnecessary because no user-visible interaction changed, and no temporary dependencies or external services are needed."
   },
   "completedStories": [
     {
@@ -1353,6 +1425,213 @@
         ],
         "commit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576"
       }
+    },
+    {
+      "id": "405ac8a4-546a-4aff-b5b3-fe0f5a9e183a",
+      "seq": 5,
+      "title": "Validar a evolução de prioridade ponta a ponta",
+      "description": "Consolidar a regressão integrada e executar os gates do monorepo para demonstrar criação, persistência durante a vida do backend, nova consulta após recarga do frontend, exibição, filtragem, conclusão e exclusão sem regressões. A validação deve respeitar que InMemoryTodoRepository não sobrevive ao reinício do processo.",
+      "commit": "4e2b7fc2a89a5e9a4021520e6899bc671861c7d7",
+      "acceptanceCriteria": [
+        "Um fluxo integrado cria tarefas nas três prioridades e confirma a mesma prioridade em consultas posteriores.",
+        "Uma nova consulta ou recarga do frontend, mantendo o processo backend ativo, continua exibindo a prioridade persistida.",
+        "Uma tarefa legada sem prioridade é exibida e filtrada como Média e continua podendo ser concluída e excluída.",
+        "Os fluxos existentes de criação, conclusão, exclusão, validação de descrição e contagem continuam aprovados.",
+        "`npm run test:ci` é executado sem falhas em todos os workspaces.",
+        "`npm run check` é executado sem falhas em todos os workspaces.",
+        "A inspeção da mudança confirma ausência de credenciais, tokens, chaves privadas, senhas ou outros segredos versionados."
+      ],
+      "qaPlan": {
+        "profile": {
+          "kind": "fullstack",
+          "language": "TypeScript",
+          "frameworks": [
+            "React",
+            "TanStack Query",
+            "Fastify",
+            "Vitest",
+            "Testing Library",
+            "MSW",
+            "Vite"
+          ],
+          "packageManager": "npm"
+        },
+        "checks": [
+          {
+            "id": "monorepo-test-ci",
+            "layer": "integration",
+            "required": true,
+            "command": "npm run test:ci",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 180000,
+            "source": "existing",
+            "reason": "Runs the mandatory non-interactive test gate across both workspaces. It covers creation with all three priorities, fresh frontend queries while backend state remains alive, legacy missing-priority normalization, filtering, completion, deletion, description validation, global counts, and the backend domain, repository, REST-contract, and HTTP lifecycle suites.",
+            "runtimeRequired": false
+          },
+          {
+            "id": "monorepo-check",
+            "layer": "typecheck",
+            "required": true,
+            "command": "npm run check",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 180000,
+            "source": "existing",
+            "reason": "Runs the Story's explicit monorepo check gate: TypeScript validation in both workspaces and frontend ESLint. Separate lint and typecheck commands would duplicate this existing aggregate command.",
+            "runtimeRequired": false
+          },
+          {
+            "id": "changed-files-secret-scan",
+            "layer": "security",
+            "required": true,
+            "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg -e \"^\\\\+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg -e \"${secret_pattern}\"; then exit 1; fi",
+            "workingDirectory": "/workspace",
+            "timeoutMs": 30000,
+            "source": "generated",
+            "reason": "Enforces the Constitution and acceptance criterion requiring inspection of added tracked lines and untracked product files for recognizable credentials, tokens, private keys, passwords, and API secrets.",
+            "runtimeRequired": false
+          }
+        ],
+        "provisioning": [],
+        "rationale": "The implementation changes only deterministic frontend test infrastructure and integrated regression coverage. The smallest sufficient plan is the two repository-wide gates explicitly required by the Story plus the mandatory secret inspection. `npm run test:ci` already includes the frontend/MSW lifecycle and complete backend suite, so separate unit, API, and E2E commands would duplicate coverage. `npm run check` already combines workspace typechecking and frontend linting. A production build is unnecessary because no product or bundling code changed. Browser provisioning and smoke testing are also unnecessary: the user-visible lifecycle is covered through React, TanStack Query, Testing Library, and MSW, while backend HTTP behavior is covered by the existing Vitest suite; persistence across backend process restarts is explicitly outside scope."
+      },
+      "qaResults": [
+        {
+          "id": "monorepo-test-ci",
+          "layer": "integration",
+          "status": "passed",
+          "command": "npm run test:ci",
+          "summary": "All frontend and backend tests passed, covering the complete priority lifecycle and existing regressions.",
+          "evidence": [
+            "Exit code 0.",
+            "Frontend: 7 test files and 27 tests passed.",
+            "Backend: 9 test files and 51 tests passed.",
+            "Integrated App tests covered all three priorities across a fresh frontend query with backend state retained.",
+            "Legacy missing priority was normalized to Medium, filtered, completed, and deleted.",
+            "Existing creation, description validation, completion, deletion, counts, REST contract, and HTTP lifecycle tests passed."
+          ]
+        },
+        {
+          "id": "monorepo-check",
+          "layer": "typecheck",
+          "status": "passed",
+          "command": "npm run check",
+          "summary": "TypeScript and frontend ESLint checks passed across both workspaces.",
+          "evidence": [
+            "Exit code 0.",
+            "Frontend TypeScript and ESLint reported zero errors.",
+            "Backend TypeScript completed without diagnostics.",
+            "One non-failing React Refresh warning remains in frontend/src/test-lib/test-utils.tsx."
+          ]
+        },
+        {
+          "id": "changed-files-secret-scan",
+          "layer": "security",
+          "status": "passed",
+          "command": "Equivalent robust changed-line and untracked-product-file secret scan",
+          "summary": "No recognizable credentials, tokens, private keys, passwords, API keys, or access tokens were found.",
+          "evidence": [
+            "The planned generated command returned status 1 with no output due to no-match status propagation from its final rg/xargs pipeline.",
+            "The equivalent scan explicitly distinguished rg no-match status from execution errors.",
+            "Changed added-line scan returned rg status 1: no matches.",
+            "No untracked product files existed outside .factory.",
+            "Equivalent scan exited 0."
+          ]
+        }
+      ],
+      "dod": {
+        "version": 1,
+        "satisfied": true,
+        "evaluatedAt": "2026-08-31T12:01:51.350Z",
+        "gates": [
+          {
+            "key": "story_review",
+            "label": "Story Review",
+            "required": true,
+            "status": "passed",
+            "reason": "Story was approved before implementation.",
+            "evidence": [
+              "status=approved"
+            ]
+          },
+          {
+            "key": "developer",
+            "label": "Developer",
+            "required": true,
+            "status": "passed",
+            "reason": "Developer produced an implementation.",
+            "evidence": [
+              "status=implemented",
+              "developer-test: npm ci — passed",
+              "developer-test: npm run test -w frontend -- run src/app.test.tsx — passed (3 tests)",
+              "developer-test: npm run test:ci — passed (27 frontend tests, 51 backend tests)",
+              "developer-test: npm run check — passed; one existing non-failing React Refresh warning",
+              "developer-test: git diff --check — passed",
+              "developer-test: Changed product-file secret scan — passed; no matches"
+            ]
+          },
+          {
+            "key": "code_review",
+            "label": "Code Review",
+            "required": true,
+            "status": "passed",
+            "reason": "Code Review approved the implementation.",
+            "evidence": [
+              "status=approved"
+            ]
+          },
+          {
+            "key": "tests",
+            "label": "Tests / checks",
+            "required": true,
+            "status": "passed",
+            "reason": "All required non-build QA checks passed.",
+            "evidence": [
+              "integration:monorepo-test-ci=passed",
+              "typecheck:monorepo-check=passed",
+              "security:changed-files-secret-scan=passed"
+            ]
+          },
+          {
+            "key": "build",
+            "label": "Build",
+            "required": false,
+            "status": "not_applicable",
+            "reason": "QA Strategy did not require a build for this Story.",
+            "evidence": []
+          },
+          {
+            "key": "qa",
+            "label": "QA",
+            "required": true,
+            "status": "passed",
+            "reason": "Layered QA passed.",
+            "evidence": [
+              "status=passed"
+            ]
+          },
+          {
+            "key": "regression",
+            "label": "Regression",
+            "required": true,
+            "status": "passed",
+            "reason": "Previously delivered behavior passed the selected regression baseline after integration.",
+            "evidence": [
+              "protectedStories=#1,#2,#3,#4"
+            ]
+          },
+          {
+            "key": "commit",
+            "label": "Commit",
+            "required": true,
+            "status": "passed",
+            "reason": "Git commit exists and is the current delivered HEAD.",
+            "evidence": [
+              "4e2b7fc2a89a5e9a4021520e6899bc671861c7d7"
+            ]
+          }
+        ],
+        "commit": "4e2b7fc2a89a5e9a4021520e6899bc671861c7d7"
+      }
     }
   ],
   "constitution": {
@@ -1402,6 +1681,448 @@
     "updatedAt": "2026-08-30T13:46:52.025Z"
   },
   "architectureBriefs": [
+    {
+      "id": "5f278552-da42-4f68-af45-ee0a77e923a0",
+      "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+      "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
+      "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+      "evolutionId": "1be7041b-3c77-449e-af33-00a236a2e5d3",
+      "triggerEventIds": [],
+      "triggerReason": "Evolution requires architectural design before replanning: Adicionar ambiente conteinerizado para execução e testes",
+      "repositoryCommit": "34e3ae9",
+      "createdAt": "2026-08-31T19:19:05.524Z",
+      "summary": "Adicionar Docker Compose como runtime local complementar para frontend React/Vite e backend Fastify, preservando integralmente o fluxo Node.js nativo. A evolução autoriza uma transição deliberada do ADR 5: a containerização deixa de ser proibida, mas o runtime nativo, Node.js 20.9.0, as portas internas 3000/8001 e os contratos funcionais permanecem. O Compose deve publicar somente o frontend, conectar serviços por rede interna, verificar a prontidão do backend, construir com `npm ci` e manter a persistência volátil já existente.",
+      "changeScope": [
+        "Adicionar construção reproduzível e com targets separados para frontend, backend e testes.",
+        "Adicionar orquestração Compose para iniciar todo o ambiente com um comando, consultar logs e encerrá-lo.",
+        "Externalizar host, porta e destino do proxy somente onde necessário, preservando os defaults nativos atuais.",
+        "Adicionar healthchecks e ordenação por prontidão entre backend e frontend.",
+        "Excluir do contexto de build dependências instaladas, artefatos gerados, metadados Git, arquivos locais e possíveis segredos.",
+        "Documentar pré-requisitos, configuração, build/start, acesso, testes, logs, encerramento e remoção explícita de recursos.",
+        "Preservar os contratos REST, regras de prioridade, filtros locais e persistência em memória existentes.",
+        "Adicionar verificações reproduzíveis de build, inicialização, saúde, fluxo funcional, encerramento e ausência de segredos."
+      ],
+      "moduleBoundaries": [
+        {
+          "name": "Construção de imagens",
+          "responsibility": "Produzir ambientes Node.js reproduzíveis para frontend, backend e execução da suíte a partir do lockfile do monorepo.",
+          "owns": [
+            "Dockerfile e seus targets",
+            "Instalação por npm ci",
+            "Seleção dos arquivos incluídos nas imagens",
+            "Processos principais e sinais de encerramento"
+          ],
+          "mayDependOn": [
+            "package.json raiz",
+            "package-lock.json",
+            "Workspaces frontend e backend",
+            "Imagem-base Node.js compatível com 20.9.0"
+          ],
+          "mustNotDependOn": [
+            "node_modules do host",
+            "frontend/dist do host",
+            "Credenciais do host",
+            "Arquivos locais não documentados",
+            "Serviços externos não declarados"
+          ],
+          "publicSurface": [
+            "Targets de imagem frontend, backend e test",
+            "Comandos de inicialização sem shell intermediário desnecessário",
+            "Build reproduzível a partir de cópia limpa"
+          ]
+        },
+        {
+          "name": "Orquestração local Compose",
+          "responsibility": "Construir, conectar, iniciar, observar e encerrar todos os componentes necessários ao ambiente local.",
+          "owns": [
+            "compose.yaml",
+            "Rede interna do projeto",
+            "Publicação da porta do frontend",
+            "Healthchecks",
+            "Dependências condicionadas à saúde",
+            "Comandos operacionais documentados"
+          ],
+          "mayDependOn": [
+            "Construção de imagens",
+            "Configuração local não sensível",
+            "Health endpoints existentes"
+          ],
+          "mustNotDependOn": [
+            "Endereços específicos da máquina hospedeira para comunicação interna",
+            "Banco, fila ou cache inexistentes",
+            "Credenciais incorporadas",
+            "Metadados runtime da Factory"
+          ],
+          "publicSurface": [
+            "Comando único de build e inicialização",
+            "URL do frontend no host",
+            "Comando de logs",
+            "Comando de encerramento",
+            "Comando explícito de remoção de volumes, caso existam"
+          ]
+        },
+        {
+          "name": "Runtime backend Fastify",
+          "responsibility": "Expor a API Todo nas interfaces e porta definidas pelo ambiente sem alterar seus contratos funcionais.",
+          "owns": [
+            "Binding de host e porta do Fastify",
+            "Ciclo de vida do processo HTTP",
+            "Logs estruturados já fornecidos pelo Fastify"
+          ],
+          "mayDependOn": [
+            "Variáveis de ambiente validadas com defaults locais",
+            "Aplicação backend",
+            "API REST Fastify"
+          ],
+          "mustNotDependOn": [
+            "Nome do serviço frontend",
+            "Docker SDK",
+            "Rede ou endereço do host",
+            "Configuração específica de produção"
+          ],
+          "publicSurface": [
+            "Servidor HTTP interno",
+            "GET /api/todos como leitura e verificação de disponibilidade",
+            "Defaults nativos 127.0.0.1/porta 8001"
+          ]
+        },
+        {
+          "name": "Runtime frontend Vite",
+          "responsibility": "Servir a interface no ambiente local e encaminhar /api ao backend correto para cada runtime.",
+          "owns": [
+            "Binding do servidor Vite",
+            "Porta do frontend",
+            "Destino do proxy /api"
+          ],
+          "mayDependOn": [
+            "Variáveis de ambiente não sensíveis",
+            "Serviço backend pela rede interna do Compose"
+          ],
+          "mustNotDependOn": [
+            "IP do contêiner",
+            "Porta backend publicada no host",
+            "Docker SDK",
+            "Alterações nos componentes React ou no cliente HTTP relativo"
+          ],
+          "publicSurface": [
+            "Interface HTTP na porta 3000",
+            "Proxy relativo /api",
+            "Defaults nativos localhost:8001 e binding local existente"
+          ]
+        },
+        {
+          "name": "Aplicação Todo existente",
+          "responsibility": "Manter criação, listagem, conclusão, exclusão, prioridade e filtros com os contratos já aceitos.",
+          "owns": [
+            "Domínio e casos de uso Todo",
+            "API REST",
+            "Repositório em memória",
+            "Cliente e interface React"
+          ],
+          "mayDependOn": [
+            "Runtime backend Fastify",
+            "Runtime frontend Vite"
+          ],
+          "mustNotDependOn": [
+            "Compose",
+            "Dockerfiles",
+            "Volumes",
+            "Configuração de infraestrutura"
+          ],
+          "publicSurface": [
+            "Contratos REST atuais",
+            "Priority low|medium|high",
+            "Filtros locais Todas/Baixa/Média/Alta"
+          ]
+        },
+        {
+          "name": "Validação do ambiente conteinerizado",
+          "responsibility": "Comprovar de forma automatizada ou reproduzível construção, prontidão, integração, regressão e encerramento.",
+          "owns": [
+            "Smoke checks do Compose",
+            "Fluxo funcional conteinerizado",
+            "Inspeções de portas e saúde",
+            "Gates de testes, checks e build"
+          ],
+          "mayDependOn": [
+            "Orquestração local Compose",
+            "API REST e frontend publicados",
+            "Suítes Vitest existentes"
+          ],
+          "mustNotDependOn": [
+            "Estado de execução anterior",
+            "Dados externos",
+            "Credenciais reais",
+            "Passos manuais não documentados"
+          ],
+          "publicSurface": [
+            "Comando documentado de validação",
+            "Status não zero em falha",
+            "Logs que identificam o serviço afetado"
+          ]
+        }
+      ],
+      "contracts": [
+        {
+          "name": "Container Build Contract",
+          "kind": "runtime",
+          "producer": "Construção de imagens",
+          "consumers": [
+            "Orquestração local Compose",
+            "Validação do ambiente conteinerizado"
+          ],
+          "description": "Uma cópia limpa constrói todos os targets com os manifests e lockfile versionados, instala dependências por npm ci e não consome node_modules ou dist do host.",
+          "compatibility": "Deve usar Node.js 20.9.0 ou variante explicitamente compatível com .nvmrc e não substituir os comandos nativos existentes."
+        },
+        {
+          "name": "Compose Lifecycle Contract",
+          "kind": "runtime",
+          "producer": "Orquestração local Compose",
+          "consumers": [
+            "Pessoa desenvolvedora",
+            "Validação do ambiente conteinerizado"
+          ],
+          "description": "Um comando documentado constrói e inicia frontend e backend; logs ficam disponíveis por serviço; o encerramento coordenado entrega sinais aos processos principais e remove contêineres e rede do projeto.",
+          "compatibility": "O fluxo nativo npm start continua disponível. Remoção de dados ou volumes, se aplicável, exige opção separada e explícita."
+        },
+        {
+          "name": "Internal Service Discovery Contract",
+          "kind": "runtime",
+          "producer": "Orquestração local Compose",
+          "consumers": [
+            "Runtime frontend Vite",
+            "Runtime backend Fastify"
+          ],
+          "description": "O frontend alcança o backend pelo nome estável do serviço e porta interna 8001 na rede do Compose; nenhum serviço usa localhost para comunicação entre contêineres.",
+          "compatibility": "Fora do Compose, o proxy mantém http://localhost:8001 como default."
+        },
+        {
+          "name": "Host Exposure Contract",
+          "kind": "security",
+          "producer": "Orquestração local Compose",
+          "consumers": [
+            "Navegador no host",
+            "Validação do ambiente conteinerizado"
+          ],
+          "description": "Somente a porta necessária para acessar a interface, por padrão 3000, é publicada. O backend permanece acessível ao frontend pela rede interna.",
+          "compatibility": "A URL local documentada permanece equivalente ao runtime atual; publicar diretamente 8001 não é necessário para uso normal."
+        },
+        {
+          "name": "Runtime Configuration Contract",
+          "kind": "module",
+          "producer": "Runtime backend Fastify e Runtime frontend Vite",
+          "consumers": [
+            "Runtime nativo",
+            "Orquestração local Compose"
+          ],
+          "description": "Host, portas e destino do proxy são lidos de configuração externa não sensível, validados e recebem defaults que reproduzem o comportamento nativo atual.",
+          "compatibility": "Sem variáveis, backend continua na porta 8001 e frontend na 3000 com proxy para localhost:8001. Valores inválidos devem falhar no startup sem revelar dados sensíveis."
+        },
+        {
+          "name": "Readiness Contract",
+          "kind": "runtime",
+          "producer": "Runtime backend Fastify e Runtime frontend Vite",
+          "consumers": [
+            "Orquestração local Compose",
+            "Validação do ambiente conteinerizado"
+          ],
+          "description": "O backend é saudável somente quando aceita uma leitura HTTP bem-sucedida; o frontend inicia ou é considerado disponível somente após essa condição e deve responder na raiz publicada.",
+          "compatibility": "Pode reutilizar GET /api/todos e GET /, evitando novo endpoint funcional. Healthchecks não podem modificar tarefas."
+        },
+        {
+          "name": "Todo Functional Compatibility Contract",
+          "kind": "api",
+          "producer": "Aplicação Todo existente",
+          "consumers": [
+            "Runtime nativo",
+            "Ambiente conteinerizado"
+          ],
+          "description": "Criar, listar, concluir e excluir tarefas, prioridades low/medium/high e filtros locais mantêm exatamente os contratos aceitos nos ADRs 1–4.",
+          "compatibility": "Nenhuma rota, schema, normalização legada, semântica de contagem ou regra de filtro é alterada pela containerização."
+        },
+        {
+          "name": "Volatile Persistence Contract",
+          "kind": "storage",
+          "producer": "Persistência em memória",
+          "consumers": [
+            "Aplicação Todo existente",
+            "Documentação operacional"
+          ],
+          "description": "Tarefas sobrevivem a consultas e reloads enquanto o processo backend permanece vivo, mas desaparecem quando ele é recriado ou reiniciado.",
+          "compatibility": "A condição de persistência após reinício da evolução não se aplica porque a arquitetura atual não oferece armazenamento durável. Não introduzir volume ou banco que sugira o contrário."
+        },
+        {
+          "name": "Container Test Gate Contract",
+          "kind": "runtime",
+          "producer": "Validação do ambiente conteinerizado",
+          "consumers": [
+            "Planner",
+            "Processo de entrega"
+          ],
+          "description": "A validação executa as suítes existentes, checks estáticos, build frontend, build das imagens, healthchecks e um ciclo funcional conteinerizado, falhando imediatamente quando qualquer camada falhar.",
+          "compatibility": "Deve preservar e executar os testes atuais; não pode depender de serviços externos ou de execução anterior."
+        },
+        {
+          "name": "Container Secret-Safety Contract",
+          "kind": "security",
+          "producer": "Construção de imagens e Orquestração local Compose",
+          "consumers": [
+            "Git",
+            "Imagens construídas",
+            "Processo de entrega"
+          ],
+          "description": "Contexto, Dockerfile, Compose, exemplos, camadas e imagens não contêm credenciais, chaves, tokens ou arquivos locais sensíveis. Configuração sensível futura é fornecida externamente sem defaults reais.",
+          "compatibility": "Regra constitucional permanente; arquivos de exemplo contêm somente valores locais não sensíveis ou placeholders."
+        }
+      ],
+      "dataArchitecture": [
+        {
+          "resource": "Tarefas Todo",
+          "owner": "InMemoryTodoRepository",
+          "storage": "Memória privada do processo backend.",
+          "change": "Nenhuma alteração de schema ou persistência; os contêineres apenas hospedam o mesmo processo.",
+          "migrationRequired": false,
+          "compatibility": "A recriação ou reinicialização do backend continua apagando tarefas. Não montar volume nem afirmar durabilidade inexistente."
+        },
+        {
+          "resource": "Configuração de runtime do backend",
+          "owner": "Runtime backend Fastify",
+          "storage": "Variáveis de ambiente do processo com defaults locais.",
+          "change": "Permitir host acessível na rede do contêiner e, se parametrizada, porta interna; validar antes de listen.",
+          "migrationRequired": true,
+          "compatibility": "Ausência de configuração preserva o binding e a porta usados no fluxo nativo atual."
+        },
+        {
+          "resource": "Configuração de runtime do frontend",
+          "owner": "Runtime frontend Vite",
+          "storage": "Variáveis de ambiente lidas pela configuração do Vite no startup.",
+          "change": "Permitir binding acessível ao contêiner e destino interno do proxy /api.",
+          "migrationRequired": true,
+          "compatibility": "Ausência de configuração preserva porta 3000 e proxy http://localhost:8001."
+        },
+        {
+          "resource": "Imagens de aplicação",
+          "owner": "Construção de imagens",
+          "storage": "Armazenamento local do mecanismo de contêineres.",
+          "change": "Novo artefato local reproduzível com dependências instaladas e somente arquivos necessários.",
+          "migrationRequired": false,
+          "compatibility": "Não publicar em registro e não incorporar dados de runtime, .env local, metadados Git, node_modules ou dist do host."
+        },
+        {
+          "resource": "Volumes Compose",
+          "owner": "Orquestração local Compose",
+          "storage": "Nenhum volume de dados de aplicação é necessário.",
+          "change": "Não criar volume para tarefas; volumes auxiliares futuros precisam de propósito explícito.",
+          "migrationRequired": false,
+          "compatibility": "O encerramento normal não precisa alegar preservação de tarefas. Qualquer remoção de volume deve usar comando explícito documentado."
+        }
+      ],
+      "crossCuttingRules": [
+        "A evolução constitui transição deliberada do ADR 5: permitir Compose como runtime local adicional sem remover o runtime Node.js nativo.",
+        "Os ADRs 1–4 permanecem vinculantes; containerização não altera prioridade, REST, normalização legada ou filtragem local.",
+        "Toda mudança funcional ou operacional observável deve incluir testes automatizados ou verificações reproduzíveis e todos os gates relevantes devem ser executados antes da conclusão.",
+        "Nenhum segredo real pode estar no Git, contexto de build, cache, camadas, imagens, Compose, documentação ou arquivos de exemplo.",
+        "Usar versões e dependências travadas pelo package-lock.json; builds não devem depender de node_modules ou frontend/dist preexistentes.",
+        "Executar processos Node como processo principal capaz de receber SIGTERM; evitar wrappers que impeçam propagação de sinais.",
+        "Healthchecks devem ser locais, determinísticos, sem efeitos colaterais e refletir prontidão real, não apenas existência do processo.",
+        "Frontend e backend comunicam-se exclusivamente pela rede interna e nome do serviço; apenas o frontend precisa de porta publicada.",
+        "Configuração variável deve ser mínima, validada e não sensível. Não introduzir autenticação, tenancy, banco, cache, fila ou integração externa.",
+        "A fronteira de concorrência e transação permanece a instância única do InMemoryTodoRepository; múltiplas réplicas do backend não são suportadas porque divergiriam em estado.",
+        "O ambiente é exclusivamente local/de teste; não declarar garantias de produção, alta disponibilidade, TLS ou persistência durável.",
+        "Arquivos .factory são metadados do orquestrador e não fazem parte da implementação de containerização do produto."
+      ],
+      "migrationStrategy": [
+        "Introduzir primeiro configuração de host, porta e proxy com defaults idênticos aos atuais e proteger o runtime nativo por testes/smoke checks.",
+        "Adicionar .dockerignore e targets de imagem reproduzíveis usando npm ci e o lockfile raiz.",
+        "Adicionar Compose com backend interno, frontend publicado, rede privada, healthchecks e dependência condicionada à saúde.",
+        "Validar o fluxo nativo antes de ativar o Compose como opção documentada; ambos permanecem suportados durante toda a janela de compatibilidade.",
+        "Documentar o Compose como ambiente adicional de desenvolvimento/teste, incluindo a natureza volátil das tarefas.",
+        "Executar build limpo, testes em contêiner, subida saudável, ciclo funcional completo, logs e encerramento coordenado.",
+        "Rollback consiste em remover ou deixar de usar os artefatos Compose e retornar aos defaults nativos; como não há migração de dados ou schema, não existe rollback de dados.",
+        "Após entrega efetiva, o ADR Curator deve superseder o trecho do ADR 5 que proíbe containerização, registrando runtime duplo: nativo canônico preservado e Compose local adicional."
+      ],
+      "implementationSequence": [
+        "Estabelecer e testar a configuração backward-compatible dos bindings Fastify/Vite e do proxy.",
+        "Definir o limite do contexto com .dockerignore antes de construir imagens.",
+        "Criar targets de imagem para backend, frontend e testes, mantendo Node.js 20.9.0 e npm ci.",
+        "Definir Compose com rede interna, somente frontend publicado, healthchecks e dependência por prontidão.",
+        "Adicionar validação reproduzível de build, startup, saúde, fluxo Todo completo, prioridades/filtros e shutdown.",
+        "Atualizar a documentação canônica e eliminar contradições com documentação secundária.",
+        "Executar testes de ambos os workspaces, checks estáticos, build frontend, builds de imagem e smoke/E2E do Compose.",
+        "Somente após entrega validada, encaminhar a decisão de runtime complementar para curadoria de ADR e atualização operacional pela Factory."
+      ],
+      "plannerGuidance": [
+        "Codificar a parametrização backward-compatible de runtime como pré-requisito dos serviços Compose.",
+        "Garantir que exclusões de contexto e construção reproduzível precedam a orquestração e os testes de imagem.",
+        "Preservar o runtime nativo como gate explícito; a DAG não deve substituir npm start pelo Compose.",
+        "Planejar backend saudável antes do frontend disponível e testar falha identificável quando o backend não inicia.",
+        "Não planejar banco, volume para tarefas, migração de dados, registry, CI/CD ou configuração de produção.",
+        "Exigir ciclo conteinerizado que crie, liste, conclua e exclua tarefas nas três prioridades e valide os filtros existentes.",
+        "Exigir verificação de que apenas a porta do frontend é publicada e que /api atravessa o proxy pela rede interna.",
+        "Exigir testes de propagação de encerramento e comprovação de que nenhum contêiner do projeto permanece após o comando documentado.",
+        "Exigir inspeção de arquivos/contexto/imagens para segredos e dependências indevidas do host.",
+        "Tratar documentação e verificações reproduzíveis como parte obrigatória da entrega, não como acompanhamento opcional.",
+        "Não criar trabalho para editar ADR diretamente; após implementação entregue, sinalizar ao ADR Curator a substituição parcial do ADR 5."
+      ],
+      "adrRecommendations": [
+        "Após a implementação, superseder ou alterar o ADR 5 para registrar Docker Compose como runtime local/de teste adicional, preservando Node.js nativo e os defaults atuais.",
+        "Registrar, se demonstrado durável pela implementação, a decisão de separar frontend e backend em serviços com rede interna, publicação somente do frontend e prontidão condicionada ao backend.",
+        "Registrar explicitamente que a containerização não introduz persistência durável: InMemoryTodoRepository continua limitado à vida do processo e não possui volume de dados.",
+        "Não registrar ADR de produção, registry, banco de dados ou CI/CD, pois permanecem fora do escopo."
+      ],
+      "risks": [
+        {
+          "level": "high",
+          "description": "Implementar Compose sem tratar o ADR 5 criaria contradição silenciosa com a arquitetura aceita.",
+          "mitigation": "Tratar esta evolução como transição deliberada, preservar o runtime nativo e encaminhar a supersessão parcial do ADR somente após entrega."
+        },
+        {
+          "level": "high",
+          "description": "Usar localhost no proxy dentro do frontend faria chamadas /api procurarem um backend no próprio contêiner.",
+          "mitigation": "Configurar o destino pelo nome do serviço backend na rede Compose, mantendo localhost apenas como default nativo."
+        },
+        {
+          "level": "medium",
+          "description": "Fastify ou Vite vinculados somente ao loopback não seriam acessíveis pela rede do contêiner ou pelo host.",
+          "mitigation": "Externalizar o host de binding e usar 0.0.0.0 no Compose, com defaults nativos preservados."
+        },
+        {
+          "level": "medium",
+          "description": "Healthcheck apenas do frontend pode marcar o ambiente pronto enquanto o backend ainda falha.",
+          "mitigation": "Adicionar healthcheck HTTP do backend e condicionar a disponibilidade/startup do frontend à saúde do backend."
+        },
+        {
+          "level": "medium",
+          "description": "Watch mode e wrappers de processo podem atrasar ou impedir encerramento limpo.",
+          "mitigation": "Usar comandos diretos adequados ao contêiner, processo Node como PID principal e teste de SIGTERM/shutdown."
+        },
+        {
+          "level": "medium",
+          "description": "O contexto de build pode incorporar node_modules, dist, .git, .env ou outros arquivos locais e sensíveis.",
+          "mitigation": "Aplicar .dockerignore restritivo e verificar contexto/camadas/imagens nos gates."
+        },
+        {
+          "level": "medium",
+          "description": "A documentação pode prometer persistência após reinício que o repositório em memória não oferece.",
+          "mitigation": "Documentar claramente volatilidade e não adicionar volume sem um armazenamento durável projetado."
+        },
+        {
+          "level": "medium",
+          "description": "Uma imagem única que inicia dois processos reduziria isolamento, diagnóstico e healthchecks.",
+          "mitigation": "Manter frontend e backend como serviços separados, ainda que compartilhem um Dockerfile multi-target."
+        },
+        {
+          "level": "low",
+          "description": "A parametrização para contêiner pode quebrar portas e proxy do desenvolvimento nativo.",
+          "mitigation": "Preservar defaults existentes e validar npm start, frontend 3000, backend 8001 e proxy local como regressão."
+        },
+        {
+          "level": "low",
+          "description": "Testes Compose podem deixar contêineres, redes ou portas ocupados após falha.",
+          "mitigation": "Usar nomes de projeto isolados e cleanup garantido no fluxo de validação, sem remoção implícita de dados persistentes."
+        }
+      ]
+    },
     {
       "id": "1b9e67c1-6d55-4617-84cb-38c7b7394462",
       "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
@@ -1975,18 +2696,70 @@
       "supersededBy": null,
       "createdAt": "2026-08-31T03:28:22.764Z",
       "updatedAt": "2026-08-31T03:28:22.764Z"
+    },
+    {
+      "id": "1fb49916-41cc-496f-bc7b-0025c9be5f3a",
+      "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+      "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+      "number": 5,
+      "title": "Executar frontend e backend como processos Node.js nativos locais",
+      "status": "accepted",
+      "context": "A configuração de runtime precisava tornar o monorepo React + Fastify executável e observável sem introduzir infraestrutura inexistente. O projeto possui dois processos de desenvolvimento, portas codificadas no repositório e nenhuma dependência de banco, fila, cache, credenciais ou containers.",
+      "decision": "Adotar runtime nativo com Node.js 20.9.0, instalado por `npm ci`. O comando raiz `npm start` inicia simultaneamente o frontend Vite na porta 3000 e o backend Fastify na porta 8001. A raiz do frontend em `http://127.0.0.1:3000/` é o healthcheck do runtime. As portas não são parametrizadas por variável de ambiente e a containerização permanece desabilitada.",
+      "rationale": "A configuração corresponde aos scripts, à versão Node e às portas efetivamente implementadas no repositório. Ela preserva a arquitetura leve existente e evita declarar containers ou serviços externos que o produto não utiliza.",
+      "consequences": [
+        "A execução completa depende de ambos os processos iniciados pelo script raiz.",
+        "As portas 3000 e 8001 precisam estar disponíveis no host.",
+        "Alterar portas ou torná-las configuráveis exige mudança coordenada no Vite, no proxy frontend, no backend e na configuração de runtime.",
+        "O healthcheck confirma a disponibilidade do frontend, enquanto chamadas `/api` dependem adicionalmente do backend na porta 8001.",
+        "A persistência continua limitada à vida do processo backend; reiniciá-lo remove as tarefas em memória.",
+        "Uma futura adoção de containers ou serviços externos constitui uma mudança arquitetural separada."
+      ],
+      "scope": [
+        "runtime configuration",
+        "root npm workspace scripts",
+        "frontend Vite runtime",
+        "backend Fastify runtime",
+        "development healthcheck"
+      ],
+      "tags": [
+        "runtime",
+        "nodejs",
+        "native-runner",
+        "vite",
+        "fastify",
+        "fixed-ports",
+        "no-container"
+      ],
+      "source": {
+        "agent": "project_configurator",
+        "storyId": null,
+        "evolutionId": null,
+        "decisionId": null,
+        "commit": "4e2b7fc"
+      },
+      "supersedes": null,
+      "supersededBy": null,
+      "createdAt": "2026-08-31T12:14:56.246Z",
+      "updatedAt": "2026-08-31T12:14:56.246Z"
     }
   ],
   "repository": {
-    "status": "?? .factory/adr-context.json\n?? .factory/adr-curation.json\n?? .factory/architect-context.json\n?? .factory/architecture-brief.json\n?? .factory/capability-context.json\n?? .factory/capability-curation.json\n?? .factory/impact-analysis.json\n?? .factory/impact-context.json\n?? .factory/repository-provenance.json",
-    "log": "4e2b7fc merge workspace factory/story-0f0a6afa-5-405ac8a4\nd6b789f story 5: Validar a evolução de prioridade ponta a ponta\n7e80423 merge workspace factory/story-0f0a6afa-4-4d5aa218\n81e0820 story 4: Exibir e filtrar tarefas por prioridade\n3bc30f3 merge workspace factory/story-0f0a6afa-3-a87a801e\nf387dc8 story 3: Permitir selecionar prioridade ao criar tarefas\n4485329 merge workspace factory/story-0f0a6afa-2-02981016\n9bb9c2b story 2: Expandir o contrato REST de tarefas com prioridade compatível",
+    "status": "M .factory/adrs.json\n M .factory/architecture-briefs.json\n M .factory/capabilities.json\n M .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-item/index.tsx\n M .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-list/index.tsx\n M .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/lib/api.ts\n M .factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/test-lib/test-server.ts\n M .factory/capability-sources/manifest.json\n M .factory/code-review.json\n M .factory/completed-stories.json\n M .factory/developer-result.json\n M .factory/epic.json\n M .factory/git-autonomy.json\n M .factory/git-diff.txt.json\n M .factory/qa-plan.json\n M .factory/qa.json\n M .factory/repo-summary.json\n M .factory/requirement.json\n M .factory/story.json\n M backend/main/main.ts\n M frontend/vite.config.ts\n?? backend/main/runtime-config.test.ts\n?? backend/main/runtime-config.ts\n?? frontend/runtime-config.test.ts\n?? frontend/runtime-config.ts",
+    "log": "34e3ae9 branco\n4e2b7fc merge workspace factory/story-0f0a6afa-5-405ac8a4\nd6b789f story 5: Validar a evolução de prioridade ponta a ponta\n7e80423 merge workspace factory/story-0f0a6afa-4-4d5aa218\n81e0820 story 4: Exibir e filtrar tarefas por prioridade\n3bc30f3 merge workspace factory/story-0f0a6afa-3-a87a801e\nf387dc8 story 3: Permitir selecionar prioridade ao criar tarefas\n4485329 merge workspace factory/story-0f0a6afa-2-02981016",
     "files": [
       ".devcontainer/devcontainer.json",
       ".editorconfig",
+      ".factory/adr-context.json",
+      ".factory/adr-curation.json",
       ".factory/adrs.json",
+      ".factory/architect-context.json",
+      ".factory/architecture-brief.json",
       ".factory/architecture-briefs.json",
       ".factory/attachments.json",
       ".factory/capabilities.json",
+      ".factory/capability-context.json",
+      ".factory/capability-curation.json",
       ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-item/index.tsx",
       ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-list/index.tsx",
       ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/lib/api.ts",
@@ -2028,14 +2801,21 @@
       ".factory/epic.json",
       ".factory/git-autonomy.json",
       ".factory/git-diff.txt.json",
+      ".factory/impact-analysis.json",
+      ".factory/impact-context.json",
+      ".factory/project-config.json",
       ".factory/qa-plan.json",
       ".factory/qa.json",
       ".factory/regression-context.json",
       ".factory/regression-plan.json",
       ".factory/regression.json",
       ".factory/repo-summary.json",
+      ".factory/repository-provenance.json",
       ".factory/requirement.json",
       ".factory/story.json",
+      ".factory/template-context.json",
+      ".factory/template-curation.json",
+      ".factory/templates.json",
       ".gitignore",
       ".nvmrc",
       ".vscode/launch.json",
@@ -2077,8 +2857,8 @@
       "frontend/dist/assets/background-a14976f3.jpg",
       "frontend/dist/assets/broken-ec79b0f3.svg",
       "frontend/dist/assets/empty-state-85b45759.svg",
-      "frontend/dist/assets/index-35867bf7.js",
-      "frontend/dist/assets/index-b17a89fa.css",
+      "frontend/dist/assets/index-102a2212.js",
+      "frontend/dist/assets/index-74a700e2.css",
       "frontend/dist/assets/inter-italic.var-d1401419.woff2",
       "frontend/dist/assets/inter-roman.var-17fe38ab.woff2",
       "frontend/dist/index.html",

@@ -1,5 +1,447 @@
 [
   {
+    "id": "5f278552-da42-4f68-af45-ee0a77e923a0",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "evolutionId": "1be7041b-3c77-449e-af33-00a236a2e5d3",
+    "triggerEventIds": [],
+    "triggerReason": "Evolution requires architectural design before replanning: Adicionar ambiente conteinerizado para execução e testes",
+    "repositoryCommit": "34e3ae9",
+    "createdAt": "2026-08-31T19:19:05.524Z",
+    "summary": "Adicionar Docker Compose como runtime local complementar para frontend React/Vite e backend Fastify, preservando integralmente o fluxo Node.js nativo. A evolução autoriza uma transição deliberada do ADR 5: a containerização deixa de ser proibida, mas o runtime nativo, Node.js 20.9.0, as portas internas 3000/8001 e os contratos funcionais permanecem. O Compose deve publicar somente o frontend, conectar serviços por rede interna, verificar a prontidão do backend, construir com `npm ci` e manter a persistência volátil já existente.",
+    "changeScope": [
+      "Adicionar construção reproduzível e com targets separados para frontend, backend e testes.",
+      "Adicionar orquestração Compose para iniciar todo o ambiente com um comando, consultar logs e encerrá-lo.",
+      "Externalizar host, porta e destino do proxy somente onde necessário, preservando os defaults nativos atuais.",
+      "Adicionar healthchecks e ordenação por prontidão entre backend e frontend.",
+      "Excluir do contexto de build dependências instaladas, artefatos gerados, metadados Git, arquivos locais e possíveis segredos.",
+      "Documentar pré-requisitos, configuração, build/start, acesso, testes, logs, encerramento e remoção explícita de recursos.",
+      "Preservar os contratos REST, regras de prioridade, filtros locais e persistência em memória existentes.",
+      "Adicionar verificações reproduzíveis de build, inicialização, saúde, fluxo funcional, encerramento e ausência de segredos."
+    ],
+    "moduleBoundaries": [
+      {
+        "name": "Construção de imagens",
+        "responsibility": "Produzir ambientes Node.js reproduzíveis para frontend, backend e execução da suíte a partir do lockfile do monorepo.",
+        "owns": [
+          "Dockerfile e seus targets",
+          "Instalação por npm ci",
+          "Seleção dos arquivos incluídos nas imagens",
+          "Processos principais e sinais de encerramento"
+        ],
+        "mayDependOn": [
+          "package.json raiz",
+          "package-lock.json",
+          "Workspaces frontend e backend",
+          "Imagem-base Node.js compatível com 20.9.0"
+        ],
+        "mustNotDependOn": [
+          "node_modules do host",
+          "frontend/dist do host",
+          "Credenciais do host",
+          "Arquivos locais não documentados",
+          "Serviços externos não declarados"
+        ],
+        "publicSurface": [
+          "Targets de imagem frontend, backend e test",
+          "Comandos de inicialização sem shell intermediário desnecessário",
+          "Build reproduzível a partir de cópia limpa"
+        ]
+      },
+      {
+        "name": "Orquestração local Compose",
+        "responsibility": "Construir, conectar, iniciar, observar e encerrar todos os componentes necessários ao ambiente local.",
+        "owns": [
+          "compose.yaml",
+          "Rede interna do projeto",
+          "Publicação da porta do frontend",
+          "Healthchecks",
+          "Dependências condicionadas à saúde",
+          "Comandos operacionais documentados"
+        ],
+        "mayDependOn": [
+          "Construção de imagens",
+          "Configuração local não sensível",
+          "Health endpoints existentes"
+        ],
+        "mustNotDependOn": [
+          "Endereços específicos da máquina hospedeira para comunicação interna",
+          "Banco, fila ou cache inexistentes",
+          "Credenciais incorporadas",
+          "Metadados runtime da Factory"
+        ],
+        "publicSurface": [
+          "Comando único de build e inicialização",
+          "URL do frontend no host",
+          "Comando de logs",
+          "Comando de encerramento",
+          "Comando explícito de remoção de volumes, caso existam"
+        ]
+      },
+      {
+        "name": "Runtime backend Fastify",
+        "responsibility": "Expor a API Todo nas interfaces e porta definidas pelo ambiente sem alterar seus contratos funcionais.",
+        "owns": [
+          "Binding de host e porta do Fastify",
+          "Ciclo de vida do processo HTTP",
+          "Logs estruturados já fornecidos pelo Fastify"
+        ],
+        "mayDependOn": [
+          "Variáveis de ambiente validadas com defaults locais",
+          "Aplicação backend",
+          "API REST Fastify"
+        ],
+        "mustNotDependOn": [
+          "Nome do serviço frontend",
+          "Docker SDK",
+          "Rede ou endereço do host",
+          "Configuração específica de produção"
+        ],
+        "publicSurface": [
+          "Servidor HTTP interno",
+          "GET /api/todos como leitura e verificação de disponibilidade",
+          "Defaults nativos 127.0.0.1/porta 8001"
+        ]
+      },
+      {
+        "name": "Runtime frontend Vite",
+        "responsibility": "Servir a interface no ambiente local e encaminhar /api ao backend correto para cada runtime.",
+        "owns": [
+          "Binding do servidor Vite",
+          "Porta do frontend",
+          "Destino do proxy /api"
+        ],
+        "mayDependOn": [
+          "Variáveis de ambiente não sensíveis",
+          "Serviço backend pela rede interna do Compose"
+        ],
+        "mustNotDependOn": [
+          "IP do contêiner",
+          "Porta backend publicada no host",
+          "Docker SDK",
+          "Alterações nos componentes React ou no cliente HTTP relativo"
+        ],
+        "publicSurface": [
+          "Interface HTTP na porta 3000",
+          "Proxy relativo /api",
+          "Defaults nativos localhost:8001 e binding local existente"
+        ]
+      },
+      {
+        "name": "Aplicação Todo existente",
+        "responsibility": "Manter criação, listagem, conclusão, exclusão, prioridade e filtros com os contratos já aceitos.",
+        "owns": [
+          "Domínio e casos de uso Todo",
+          "API REST",
+          "Repositório em memória",
+          "Cliente e interface React"
+        ],
+        "mayDependOn": [
+          "Runtime backend Fastify",
+          "Runtime frontend Vite"
+        ],
+        "mustNotDependOn": [
+          "Compose",
+          "Dockerfiles",
+          "Volumes",
+          "Configuração de infraestrutura"
+        ],
+        "publicSurface": [
+          "Contratos REST atuais",
+          "Priority low|medium|high",
+          "Filtros locais Todas/Baixa/Média/Alta"
+        ]
+      },
+      {
+        "name": "Validação do ambiente conteinerizado",
+        "responsibility": "Comprovar de forma automatizada ou reproduzível construção, prontidão, integração, regressão e encerramento.",
+        "owns": [
+          "Smoke checks do Compose",
+          "Fluxo funcional conteinerizado",
+          "Inspeções de portas e saúde",
+          "Gates de testes, checks e build"
+        ],
+        "mayDependOn": [
+          "Orquestração local Compose",
+          "API REST e frontend publicados",
+          "Suítes Vitest existentes"
+        ],
+        "mustNotDependOn": [
+          "Estado de execução anterior",
+          "Dados externos",
+          "Credenciais reais",
+          "Passos manuais não documentados"
+        ],
+        "publicSurface": [
+          "Comando documentado de validação",
+          "Status não zero em falha",
+          "Logs que identificam o serviço afetado"
+        ]
+      }
+    ],
+    "contracts": [
+      {
+        "name": "Container Build Contract",
+        "kind": "runtime",
+        "producer": "Construção de imagens",
+        "consumers": [
+          "Orquestração local Compose",
+          "Validação do ambiente conteinerizado"
+        ],
+        "description": "Uma cópia limpa constrói todos os targets com os manifests e lockfile versionados, instala dependências por npm ci e não consome node_modules ou dist do host.",
+        "compatibility": "Deve usar Node.js 20.9.0 ou variante explicitamente compatível com .nvmrc e não substituir os comandos nativos existentes."
+      },
+      {
+        "name": "Compose Lifecycle Contract",
+        "kind": "runtime",
+        "producer": "Orquestração local Compose",
+        "consumers": [
+          "Pessoa desenvolvedora",
+          "Validação do ambiente conteinerizado"
+        ],
+        "description": "Um comando documentado constrói e inicia frontend e backend; logs ficam disponíveis por serviço; o encerramento coordenado entrega sinais aos processos principais e remove contêineres e rede do projeto.",
+        "compatibility": "O fluxo nativo npm start continua disponível. Remoção de dados ou volumes, se aplicável, exige opção separada e explícita."
+      },
+      {
+        "name": "Internal Service Discovery Contract",
+        "kind": "runtime",
+        "producer": "Orquestração local Compose",
+        "consumers": [
+          "Runtime frontend Vite",
+          "Runtime backend Fastify"
+        ],
+        "description": "O frontend alcança o backend pelo nome estável do serviço e porta interna 8001 na rede do Compose; nenhum serviço usa localhost para comunicação entre contêineres.",
+        "compatibility": "Fora do Compose, o proxy mantém http://localhost:8001 como default."
+      },
+      {
+        "name": "Host Exposure Contract",
+        "kind": "security",
+        "producer": "Orquestração local Compose",
+        "consumers": [
+          "Navegador no host",
+          "Validação do ambiente conteinerizado"
+        ],
+        "description": "Somente a porta necessária para acessar a interface, por padrão 3000, é publicada. O backend permanece acessível ao frontend pela rede interna.",
+        "compatibility": "A URL local documentada permanece equivalente ao runtime atual; publicar diretamente 8001 não é necessário para uso normal."
+      },
+      {
+        "name": "Runtime Configuration Contract",
+        "kind": "module",
+        "producer": "Runtime backend Fastify e Runtime frontend Vite",
+        "consumers": [
+          "Runtime nativo",
+          "Orquestração local Compose"
+        ],
+        "description": "Host, portas e destino do proxy são lidos de configuração externa não sensível, validados e recebem defaults que reproduzem o comportamento nativo atual.",
+        "compatibility": "Sem variáveis, backend continua na porta 8001 e frontend na 3000 com proxy para localhost:8001. Valores inválidos devem falhar no startup sem revelar dados sensíveis."
+      },
+      {
+        "name": "Readiness Contract",
+        "kind": "runtime",
+        "producer": "Runtime backend Fastify e Runtime frontend Vite",
+        "consumers": [
+          "Orquestração local Compose",
+          "Validação do ambiente conteinerizado"
+        ],
+        "description": "O backend é saudável somente quando aceita uma leitura HTTP bem-sucedida; o frontend inicia ou é considerado disponível somente após essa condição e deve responder na raiz publicada.",
+        "compatibility": "Pode reutilizar GET /api/todos e GET /, evitando novo endpoint funcional. Healthchecks não podem modificar tarefas."
+      },
+      {
+        "name": "Todo Functional Compatibility Contract",
+        "kind": "api",
+        "producer": "Aplicação Todo existente",
+        "consumers": [
+          "Runtime nativo",
+          "Ambiente conteinerizado"
+        ],
+        "description": "Criar, listar, concluir e excluir tarefas, prioridades low/medium/high e filtros locais mantêm exatamente os contratos aceitos nos ADRs 1–4.",
+        "compatibility": "Nenhuma rota, schema, normalização legada, semântica de contagem ou regra de filtro é alterada pela containerização."
+      },
+      {
+        "name": "Volatile Persistence Contract",
+        "kind": "storage",
+        "producer": "Persistência em memória",
+        "consumers": [
+          "Aplicação Todo existente",
+          "Documentação operacional"
+        ],
+        "description": "Tarefas sobrevivem a consultas e reloads enquanto o processo backend permanece vivo, mas desaparecem quando ele é recriado ou reiniciado.",
+        "compatibility": "A condição de persistência após reinício da evolução não se aplica porque a arquitetura atual não oferece armazenamento durável. Não introduzir volume ou banco que sugira o contrário."
+      },
+      {
+        "name": "Container Test Gate Contract",
+        "kind": "runtime",
+        "producer": "Validação do ambiente conteinerizado",
+        "consumers": [
+          "Planner",
+          "Processo de entrega"
+        ],
+        "description": "A validação executa as suítes existentes, checks estáticos, build frontend, build das imagens, healthchecks e um ciclo funcional conteinerizado, falhando imediatamente quando qualquer camada falhar.",
+        "compatibility": "Deve preservar e executar os testes atuais; não pode depender de serviços externos ou de execução anterior."
+      },
+      {
+        "name": "Container Secret-Safety Contract",
+        "kind": "security",
+        "producer": "Construção de imagens e Orquestração local Compose",
+        "consumers": [
+          "Git",
+          "Imagens construídas",
+          "Processo de entrega"
+        ],
+        "description": "Contexto, Dockerfile, Compose, exemplos, camadas e imagens não contêm credenciais, chaves, tokens ou arquivos locais sensíveis. Configuração sensível futura é fornecida externamente sem defaults reais.",
+        "compatibility": "Regra constitucional permanente; arquivos de exemplo contêm somente valores locais não sensíveis ou placeholders."
+      }
+    ],
+    "dataArchitecture": [
+      {
+        "resource": "Tarefas Todo",
+        "owner": "InMemoryTodoRepository",
+        "storage": "Memória privada do processo backend.",
+        "change": "Nenhuma alteração de schema ou persistência; os contêineres apenas hospedam o mesmo processo.",
+        "migrationRequired": false,
+        "compatibility": "A recriação ou reinicialização do backend continua apagando tarefas. Não montar volume nem afirmar durabilidade inexistente."
+      },
+      {
+        "resource": "Configuração de runtime do backend",
+        "owner": "Runtime backend Fastify",
+        "storage": "Variáveis de ambiente do processo com defaults locais.",
+        "change": "Permitir host acessível na rede do contêiner e, se parametrizada, porta interna; validar antes de listen.",
+        "migrationRequired": true,
+        "compatibility": "Ausência de configuração preserva o binding e a porta usados no fluxo nativo atual."
+      },
+      {
+        "resource": "Configuração de runtime do frontend",
+        "owner": "Runtime frontend Vite",
+        "storage": "Variáveis de ambiente lidas pela configuração do Vite no startup.",
+        "change": "Permitir binding acessível ao contêiner e destino interno do proxy /api.",
+        "migrationRequired": true,
+        "compatibility": "Ausência de configuração preserva porta 3000 e proxy http://localhost:8001."
+      },
+      {
+        "resource": "Imagens de aplicação",
+        "owner": "Construção de imagens",
+        "storage": "Armazenamento local do mecanismo de contêineres.",
+        "change": "Novo artefato local reproduzível com dependências instaladas e somente arquivos necessários.",
+        "migrationRequired": false,
+        "compatibility": "Não publicar em registro e não incorporar dados de runtime, .env local, metadados Git, node_modules ou dist do host."
+      },
+      {
+        "resource": "Volumes Compose",
+        "owner": "Orquestração local Compose",
+        "storage": "Nenhum volume de dados de aplicação é necessário.",
+        "change": "Não criar volume para tarefas; volumes auxiliares futuros precisam de propósito explícito.",
+        "migrationRequired": false,
+        "compatibility": "O encerramento normal não precisa alegar preservação de tarefas. Qualquer remoção de volume deve usar comando explícito documentado."
+      }
+    ],
+    "crossCuttingRules": [
+      "A evolução constitui transição deliberada do ADR 5: permitir Compose como runtime local adicional sem remover o runtime Node.js nativo.",
+      "Os ADRs 1–4 permanecem vinculantes; containerização não altera prioridade, REST, normalização legada ou filtragem local.",
+      "Toda mudança funcional ou operacional observável deve incluir testes automatizados ou verificações reproduzíveis e todos os gates relevantes devem ser executados antes da conclusão.",
+      "Nenhum segredo real pode estar no Git, contexto de build, cache, camadas, imagens, Compose, documentação ou arquivos de exemplo.",
+      "Usar versões e dependências travadas pelo package-lock.json; builds não devem depender de node_modules ou frontend/dist preexistentes.",
+      "Executar processos Node como processo principal capaz de receber SIGTERM; evitar wrappers que impeçam propagação de sinais.",
+      "Healthchecks devem ser locais, determinísticos, sem efeitos colaterais e refletir prontidão real, não apenas existência do processo.",
+      "Frontend e backend comunicam-se exclusivamente pela rede interna e nome do serviço; apenas o frontend precisa de porta publicada.",
+      "Configuração variável deve ser mínima, validada e não sensível. Não introduzir autenticação, tenancy, banco, cache, fila ou integração externa.",
+      "A fronteira de concorrência e transação permanece a instância única do InMemoryTodoRepository; múltiplas réplicas do backend não são suportadas porque divergiriam em estado.",
+      "O ambiente é exclusivamente local/de teste; não declarar garantias de produção, alta disponibilidade, TLS ou persistência durável.",
+      "Arquivos .factory são metadados do orquestrador e não fazem parte da implementação de containerização do produto."
+    ],
+    "migrationStrategy": [
+      "Introduzir primeiro configuração de host, porta e proxy com defaults idênticos aos atuais e proteger o runtime nativo por testes/smoke checks.",
+      "Adicionar .dockerignore e targets de imagem reproduzíveis usando npm ci e o lockfile raiz.",
+      "Adicionar Compose com backend interno, frontend publicado, rede privada, healthchecks e dependência condicionada à saúde.",
+      "Validar o fluxo nativo antes de ativar o Compose como opção documentada; ambos permanecem suportados durante toda a janela de compatibilidade.",
+      "Documentar o Compose como ambiente adicional de desenvolvimento/teste, incluindo a natureza volátil das tarefas.",
+      "Executar build limpo, testes em contêiner, subida saudável, ciclo funcional completo, logs e encerramento coordenado.",
+      "Rollback consiste em remover ou deixar de usar os artefatos Compose e retornar aos defaults nativos; como não há migração de dados ou schema, não existe rollback de dados.",
+      "Após entrega efetiva, o ADR Curator deve superseder o trecho do ADR 5 que proíbe containerização, registrando runtime duplo: nativo canônico preservado e Compose local adicional."
+    ],
+    "implementationSequence": [
+      "Estabelecer e testar a configuração backward-compatible dos bindings Fastify/Vite e do proxy.",
+      "Definir o limite do contexto com .dockerignore antes de construir imagens.",
+      "Criar targets de imagem para backend, frontend e testes, mantendo Node.js 20.9.0 e npm ci.",
+      "Definir Compose com rede interna, somente frontend publicado, healthchecks e dependência por prontidão.",
+      "Adicionar validação reproduzível de build, startup, saúde, fluxo Todo completo, prioridades/filtros e shutdown.",
+      "Atualizar a documentação canônica e eliminar contradições com documentação secundária.",
+      "Executar testes de ambos os workspaces, checks estáticos, build frontend, builds de imagem e smoke/E2E do Compose.",
+      "Somente após entrega validada, encaminhar a decisão de runtime complementar para curadoria de ADR e atualização operacional pela Factory."
+    ],
+    "plannerGuidance": [
+      "Codificar a parametrização backward-compatible de runtime como pré-requisito dos serviços Compose.",
+      "Garantir que exclusões de contexto e construção reproduzível precedam a orquestração e os testes de imagem.",
+      "Preservar o runtime nativo como gate explícito; a DAG não deve substituir npm start pelo Compose.",
+      "Planejar backend saudável antes do frontend disponível e testar falha identificável quando o backend não inicia.",
+      "Não planejar banco, volume para tarefas, migração de dados, registry, CI/CD ou configuração de produção.",
+      "Exigir ciclo conteinerizado que crie, liste, conclua e exclua tarefas nas três prioridades e valide os filtros existentes.",
+      "Exigir verificação de que apenas a porta do frontend é publicada e que /api atravessa o proxy pela rede interna.",
+      "Exigir testes de propagação de encerramento e comprovação de que nenhum contêiner do projeto permanece após o comando documentado.",
+      "Exigir inspeção de arquivos/contexto/imagens para segredos e dependências indevidas do host.",
+      "Tratar documentação e verificações reproduzíveis como parte obrigatória da entrega, não como acompanhamento opcional.",
+      "Não criar trabalho para editar ADR diretamente; após implementação entregue, sinalizar ao ADR Curator a substituição parcial do ADR 5."
+    ],
+    "adrRecommendations": [
+      "Após a implementação, superseder ou alterar o ADR 5 para registrar Docker Compose como runtime local/de teste adicional, preservando Node.js nativo e os defaults atuais.",
+      "Registrar, se demonstrado durável pela implementação, a decisão de separar frontend e backend em serviços com rede interna, publicação somente do frontend e prontidão condicionada ao backend.",
+      "Registrar explicitamente que a containerização não introduz persistência durável: InMemoryTodoRepository continua limitado à vida do processo e não possui volume de dados.",
+      "Não registrar ADR de produção, registry, banco de dados ou CI/CD, pois permanecem fora do escopo."
+    ],
+    "risks": [
+      {
+        "level": "high",
+        "description": "Implementar Compose sem tratar o ADR 5 criaria contradição silenciosa com a arquitetura aceita.",
+        "mitigation": "Tratar esta evolução como transição deliberada, preservar o runtime nativo e encaminhar a supersessão parcial do ADR somente após entrega."
+      },
+      {
+        "level": "high",
+        "description": "Usar localhost no proxy dentro do frontend faria chamadas /api procurarem um backend no próprio contêiner.",
+        "mitigation": "Configurar o destino pelo nome do serviço backend na rede Compose, mantendo localhost apenas como default nativo."
+      },
+      {
+        "level": "medium",
+        "description": "Fastify ou Vite vinculados somente ao loopback não seriam acessíveis pela rede do contêiner ou pelo host.",
+        "mitigation": "Externalizar o host de binding e usar 0.0.0.0 no Compose, com defaults nativos preservados."
+      },
+      {
+        "level": "medium",
+        "description": "Healthcheck apenas do frontend pode marcar o ambiente pronto enquanto o backend ainda falha.",
+        "mitigation": "Adicionar healthcheck HTTP do backend e condicionar a disponibilidade/startup do frontend à saúde do backend."
+      },
+      {
+        "level": "medium",
+        "description": "Watch mode e wrappers de processo podem atrasar ou impedir encerramento limpo.",
+        "mitigation": "Usar comandos diretos adequados ao contêiner, processo Node como PID principal e teste de SIGTERM/shutdown."
+      },
+      {
+        "level": "medium",
+        "description": "O contexto de build pode incorporar node_modules, dist, .git, .env ou outros arquivos locais e sensíveis.",
+        "mitigation": "Aplicar .dockerignore restritivo e verificar contexto/camadas/imagens nos gates."
+      },
+      {
+        "level": "medium",
+        "description": "A documentação pode prometer persistência após reinício que o repositório em memória não oferece.",
+        "mitigation": "Documentar claramente volatilidade e não adicionar volume sem um armazenamento durável projetado."
+      },
+      {
+        "level": "medium",
+        "description": "Uma imagem única que inicia dois processos reduziria isolamento, diagnóstico e healthchecks.",
+        "mitigation": "Manter frontend e backend como serviços separados, ainda que compartilhem um Dockerfile multi-target."
+      },
+      {
+        "level": "low",
+        "description": "A parametrização para contêiner pode quebrar portas e proxy do desenvolvimento nativo.",
+        "mitigation": "Preservar defaults existentes e validar npm start, frontend 3000, backend 8001 e proxy local como regressão."
+      },
+      {
+        "level": "low",
+        "description": "Testes Compose podem deixar contêineres, redes ou portas ocupados após falha.",
+        "mitigation": "Usar nomes de projeto isolados e cleanup garantido no fluxo de validação, sem remoção implícita de dados persistentes."
+      }
+    ]
+  },
+  {
     "id": "1b9e67c1-6d55-4617-84cb-38c7b7394462",
     "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
     "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
