@@ -90,6 +90,116 @@
     "localPath": ".factory/capability-sources/static-client-only-web-runtime/README.md"
   },
   {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/domain/todo.ts",
+      "kind": "source",
+      "purpose": "Defines the canonical closed-value set, derived type, deterministic default, complete domain resource, and repository boundary."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/domain/todo.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/application/create-todo.ts",
+      "kind": "source",
+      "purpose": "Demonstrates legacy-compatible command input and default materialization before persistence."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/create-todo.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/infrastructure/outgoing.ts",
+      "kind": "source",
+      "purpose": "Separates optional stored records from complete domain objects and materializes legacy records on every read."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/infrastructure/incoming.ts",
+      "kind": "source",
+      "purpose": "Implements optional request input, closed-value runtime validation, and required effective response schemas."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/main/main.e2e.test.ts",
+      "kind": "test",
+      "purpose": "Validates the real HTTP lifecycle, including legacy creation, categorical values, subsequent queries, updates, and deletion."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/main/main.e2e.test.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/lib/api.ts",
+      "kind": "source",
+      "purpose": "Validates and materializes legacy single-resource and collection responses before UI consumption."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/lib/api.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/components/todo-list/index.tsx",
+      "kind": "source",
+      "purpose": "Demonstrates immutable filtering, accessible active controls, and preservation of global aggregate semantics."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-list/index.tsx"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/components/todo-item/index.tsx",
+      "kind": "source",
+      "purpose": "Maps canonical values to readable labels while retaining identity-based item actions."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-item/index.tsx"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/components/todo-list/todo-list.test.tsx",
+      "kind": "test",
+      "purpose": "Covers filters, accessibility, frozen legacy input, global counts, field preservation, and actions under an active filter."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-list/todo-list.test.tsx"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/test-lib/test-server.ts",
+      "kind": "test",
+      "purpose": "Provides an MSW-backed process-lifetime repository boundary for integrated frontend query and mutation tests."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/test-lib/test-server.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/app.test.tsx",
+      "kind": "test",
+      "purpose": "Validates all canonical values across a fresh frontend query and the complete normalize-filter-complete-delete lifecycle for a legacy record."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/app.test.tsx"
+  },
+  {
     "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
     "key": "layered-static-web-release-validation",
     "asset": {
@@ -228,46 +338,6 @@
       "purpose": "Shows guarded browser bootstrap of the controller against a stable application root."
     },
     "localPath": ".factory/capability-sources/volatile-last-success-form-controller/src/main.js"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "frontend/src/lib/api.ts",
-      "kind": "source",
-      "purpose": "Materializes legacy single-resource and collection responses into the effective frontend representation."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/lib/api.ts"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "frontend/src/components/todo-list/index.tsx",
-      "kind": "source",
-      "purpose": "Demonstrates typed local filter state, immutable collection projection, accessible pressed-state controls, and global aggregate preservation."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-list/index.tsx"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "frontend/src/components/todo-item/index.tsx",
-      "kind": "source",
-      "purpose": "Maps canonical values to readable labels while retaining identity-based completion and deletion actions."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-item/index.tsx"
-  },
-  {
-    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
-    "key": "backward-compatible-required-field-materialization",
-    "asset": {
-      "path": "frontend/src/test-lib/test-server.ts",
-      "kind": "test",
-      "purpose": "Provides the reusable MSW-backed HTTP boundary for collection and mutation integration tests."
-    },
-    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/test-lib/test-server.ts"
   },
   {
     "capabilityId": "a18d7438-565a-4696-8eff-42e99790018a",

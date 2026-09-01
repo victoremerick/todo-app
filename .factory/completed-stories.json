@@ -1250,5 +1250,334 @@
       "commit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576"
     },
     "commit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576"
+  },
+  {
+    "id": "405ac8a4-546a-4aff-b5b3-fe0f5a9e183a",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
+    "seq": 5,
+    "title": "Validar a evolução de prioridade ponta a ponta",
+    "description": "Consolidar a regressão integrada e executar os gates do monorepo para demonstrar criação, persistência durante a vida do backend, nova consulta após recarga do frontend, exibição, filtragem, conclusão e exclusão sem regressões. A validação deve respeitar que InMemoryTodoRepository não sobrevive ao reinício do processo.",
+    "status": "done",
+    "dependsOn": [
+      "4d5aa218-79dc-4836-b167-001de771f2bc"
+    ],
+    "acceptanceCriteria": [
+      "Um fluxo integrado cria tarefas nas três prioridades e confirma a mesma prioridade em consultas posteriores.",
+      "Uma nova consulta ou recarga do frontend, mantendo o processo backend ativo, continua exibindo a prioridade persistida.",
+      "Uma tarefa legada sem prioridade é exibida e filtrada como Média e continua podendo ser concluída e excluída.",
+      "Os fluxos existentes de criação, conclusão, exclusão, validação de descrição e contagem continuam aprovados.",
+      "`npm run test:ci` é executado sem falhas em todos os workspaces.",
+      "`npm run check` é executado sem falhas em todos os workspaces.",
+      "A inspeção da mudança confirma ausência de credenciais, tokens, chaves privadas, senhas ou outros segredos versionados."
+    ],
+    "priority": 5,
+    "iteration": 1,
+    "canRunInParallel": false,
+    "executionGroup": "release-validation",
+    "createdBy": "planner",
+    "createdAt": "2026-08-30T13:51:54.008Z",
+    "updatedAt": "2026-08-31T12:01:51.351Z",
+    "error": null,
+    "qaAttempts": 1,
+    "reusedCapabilityIds": [
+      "69c4ffa4-a1e4-4f00-8266-bcfe377e2841"
+    ],
+    "codeReviewRejections": 1,
+    "latestQaPlan": {
+      "profile": {
+        "kind": "fullstack",
+        "language": "TypeScript",
+        "frameworks": [
+          "React",
+          "TanStack Query",
+          "Fastify",
+          "Vitest",
+          "Testing Library",
+          "MSW",
+          "Vite"
+        ],
+        "packageManager": "npm"
+      },
+      "checks": [
+        {
+          "id": "monorepo-test-ci",
+          "layer": "integration",
+          "required": true,
+          "command": "npm run test:ci",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 180000,
+          "source": "existing",
+          "reason": "Runs the mandatory non-interactive test gate across both workspaces. It covers creation with all three priorities, fresh frontend queries while backend state remains alive, legacy missing-priority normalization, filtering, completion, deletion, description validation, global counts, and the backend domain, repository, REST-contract, and HTTP lifecycle suites.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "monorepo-check",
+          "layer": "typecheck",
+          "required": true,
+          "command": "npm run check",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 180000,
+          "source": "existing",
+          "reason": "Runs the Story's explicit monorepo check gate: TypeScript validation in both workspaces and frontend ESLint. Separate lint and typecheck commands would duplicate this existing aggregate command.",
+          "runtimeRequired": false
+        },
+        {
+          "id": "changed-files-secret-scan",
+          "layer": "security",
+          "required": true,
+          "command": "secret_pattern='BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY|AKIA[0-9A-Z]{16}|(password|passwd|secret|api[_-]?key|access[_-]?token)[[:space:]]*[:=][[:space:]]*[\"'\"'][^\"'\"']+[\"'\"']'; if git diff --unified=0 -- . ':(exclude).factory/**' | rg -e \"^\\\\+.*(${secret_pattern})\"; then exit 1; fi; if git ls-files --others --exclude-standard -z -- . ':(exclude).factory/**' | xargs -0 -r rg -e \"${secret_pattern}\"; then exit 1; fi",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 30000,
+          "source": "generated",
+          "reason": "Enforces the Constitution and acceptance criterion requiring inspection of added tracked lines and untracked product files for recognizable credentials, tokens, private keys, passwords, and API secrets.",
+          "runtimeRequired": false
+        }
+      ],
+      "provisioning": [],
+      "rationale": "The implementation changes only deterministic frontend test infrastructure and integrated regression coverage. The smallest sufficient plan is the two repository-wide gates explicitly required by the Story plus the mandatory secret inspection. `npm run test:ci` already includes the frontend/MSW lifecycle and complete backend suite, so separate unit, API, and E2E commands would duplicate coverage. `npm run check` already combines workspace typechecking and frontend linting. A production build is unnecessary because no product or bundling code changed. Browser provisioning and smoke testing are also unnecessary: the user-visible lifecycle is covered through React, TanStack Query, Testing Library, and MSW, while backend HTTP behavior is covered by the existing Vitest suite; persistence across backend process restarts is explicitly outside scope."
+    },
+    "latestQaResults": [
+      {
+        "id": "monorepo-test-ci",
+        "layer": "integration",
+        "status": "passed",
+        "command": "npm run test:ci",
+        "summary": "All frontend and backend tests passed, covering the complete priority lifecycle and existing regressions.",
+        "evidence": [
+          "Exit code 0.",
+          "Frontend: 7 test files and 27 tests passed.",
+          "Backend: 9 test files and 51 tests passed.",
+          "Integrated App tests covered all three priorities across a fresh frontend query with backend state retained.",
+          "Legacy missing priority was normalized to Medium, filtered, completed, and deleted.",
+          "Existing creation, description validation, completion, deletion, counts, REST contract, and HTTP lifecycle tests passed."
+        ]
+      },
+      {
+        "id": "monorepo-check",
+        "layer": "typecheck",
+        "status": "passed",
+        "command": "npm run check",
+        "summary": "TypeScript and frontend ESLint checks passed across both workspaces.",
+        "evidence": [
+          "Exit code 0.",
+          "Frontend TypeScript and ESLint reported zero errors.",
+          "Backend TypeScript completed without diagnostics.",
+          "One non-failing React Refresh warning remains in frontend/src/test-lib/test-utils.tsx."
+        ]
+      },
+      {
+        "id": "changed-files-secret-scan",
+        "layer": "security",
+        "status": "passed",
+        "command": "Equivalent robust changed-line and untracked-product-file secret scan",
+        "summary": "No recognizable credentials, tokens, private keys, passwords, API keys, or access tokens were found.",
+        "evidence": [
+          "The planned generated command returned status 1 with no output due to no-match status propagation from its final rg/xargs pipeline.",
+          "The equivalent scan explicitly distinguished rg no-match status from execution errors.",
+          "Changed added-line scan returned rg status 1: no matches.",
+          "No untracked product files existed outside .factory.",
+          "Equivalent scan exited 0."
+        ]
+      }
+    ],
+    "latestRegressionPlan": {
+      "strategy": "Use the repository-wide non-interactive test gate as the single regression check. It runs both workspace suites and subsumes the previously successful focused domain, repository, REST contract, backend E2E, frontend client, creation-form, filtering, counting, completion, deletion, validation, and legacy-compatibility checks.",
+      "protectedStories": [
+        {
+          "storyId": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+          "seq": 1,
+          "title": "Adicionar prioridade ao domínio e à persistência em memória",
+          "commit": "28e0de8b1632c004587533c189f3bca6eac354ee",
+          "acceptanceCriteria": [
+            "Todo materializado pelo backend possui prioridade efetiva `low`, `medium` ou `high`.",
+            "CreateTodo persiste cada um dos três valores e usa `medium` quando a prioridade é omitida por um cliente legado.",
+            "GetTodo e GetAllTodos retornam `medium` para registros legados sem prioridade.",
+            "MarkTodoStatus altera somente `done` e preserva id, descrição e prioridade, inclusive para registros legados normalizados.",
+            "Testes automatizados de domínio, casos de uso e repositório em memória cobrem os três valores, o default legado e a preservação durante conclusão.",
+            "Os testes backend afetados são executados com sucesso e nenhum segredo ou serviço externo é introduzido."
+          ]
+        },
+        {
+          "storyId": "02981016-0d0b-4312-94ca-deaefa07738c",
+          "seq": 2,
+          "title": "Expandir o contrato REST de tarefas com prioridade compatível",
+          "commit": "44853290d38f8dc38d1d785e22b8f4ddae2ba010",
+          "acceptanceCriteria": [
+            "POST /api/todos aceita `low`, `medium` e `high`, persiste o valor e o devolve na resposta.",
+            "POST legado contendo somente description continua válido e cria a tarefa com prioridade `medium`.",
+            "Valor explícito fora do enum é rejeitado com HTTP 400 sem persistir uma tarefa.",
+            "Respostas de POST, GET /api/todos e GET /api/todos/:id incluem prioridade efetiva.",
+            "O fluxo backend cria e consulta novamente tarefas nas três prioridades, preserva prioridade após conclusão e continua permitindo exclusão.",
+            "Testes de contrato, integração e E2E do backend são atualizados e executados com sucesso."
+          ]
+        },
+        {
+          "storyId": "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
+          "seq": 3,
+          "title": "Permitir selecionar prioridade ao criar tarefas",
+          "commit": "3bc30f319b576072e3e7139252ee3ede5a7c2e12",
+          "acceptanceCriteria": [
+            "O cliente frontend expõe TodoTO com prioridade efetiva e normaliza respostas legadas sem o campo para `medium`.",
+            "O formulário apresenta exatamente as opções Baixa, Média e Alta com nomes acessíveis.",
+            "Média está selecionada inicialmente e o usuário pode escolher qualquer prioridade antes de enviar.",
+            "O POST de criação contém o valor canônico correspondente à seleção do usuário.",
+            "Após criação bem-sucedida, a tarefa é consultável com a prioridade escolhida e o formulário retorna ao estado esperado, incluindo prioridade Média.",
+            "Validações existentes de descrição permanecem funcionais.",
+            "Testes de componente e cliente cobrem as três opções, seleção inicial, payload, fallback legado e reset, e são executados com sucesso."
+          ]
+        },
+        {
+          "storyId": "4d5aa218-79dc-4836-b167-001de771f2bc",
+          "seq": 4,
+          "title": "Exibir e filtrar tarefas por prioridade",
+          "commit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576",
+          "acceptanceCriteria": [
+            "Cada tarefa mostra Baixa, Média ou Alta em texto legível, sem depender exclusivamente de cor.",
+            "O controle de filtro oferece Todas, Baixa, Média e Alta; Todas inicia ativa e seu estado ativo é indicado visual e programaticamente.",
+            "Cada filtro mostra somente tarefas com a prioridade efetiva correspondente; tarefas legadas aparecem em Média.",
+            "A filtragem não muta a coleção consultada nem cria, conclui ou exclui tarefas.",
+            "A contagem do rodapé mantém a semântica global sobre a coleção completa, independentemente do filtro ativo.",
+            "Concluir preserva a prioridade e excluir remove a tarefa mesmo com filtro ativo.",
+            "Testes de componente e integração cobrem todos os filtros, acessibilidade, dados legados, ausência de mutação, contagem e ações sob filtro, e são executados com sucesso."
+          ]
+        }
+      ],
+      "checks": [
+        {
+          "id": "historical-monorepo-test-ci",
+          "layer": "integration",
+          "required": true,
+          "command": "npm run test:ci",
+          "workingDirectory": "/workspace",
+          "timeoutMs": 180000,
+          "sourceStoryIds": [
+            "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+            "02981016-0d0b-4312-94ca-deaefa07738c",
+            "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
+            "4d5aa218-79dc-4836-b167-001de771f2bc"
+          ],
+          "reason": "Runs all frontend and backend Vitest suites in CI mode. This one command covers canonical priority defaults and status preservation, REST validation and HTTP lifecycle behavior, frontend legacy normalization and priority creation, and accessible filtering with global counts and completion/deletion actions."
+        }
+      ],
+      "omittedStoryIds": [],
+      "rationale": "All four DONE Stories contain meaningful behavior and are protected. `npm run test:ci` is the smallest sufficient suite because the root script executes the complete current test suites in both workspaces, including every focused command previously used as behavioral QA evidence. Separate backend, API, E2E, frontend unit, and component commands would duplicate that coverage. Typecheck, lint, build, and secret scans are omitted from this historical regression plan because they do not independently protect the delivered runtime compatibility properties; the current Story QA plan owns its required check and security gates."
+    },
+    "latestRegressionResults": [
+      {
+        "id": "historical-monorepo-test-ci",
+        "layer": "integration",
+        "status": "passed",
+        "command": "npm run test:ci",
+        "sourceStoryIds": [
+          "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+          "02981016-0d0b-4312-94ca-deaefa07738c",
+          "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
+          "4d5aa218-79dc-4836-b167-001de771f2bc"
+        ],
+        "summary": "Complete frontend and backend Vitest suites passed with exit code 0.",
+        "evidence": [
+          "Command executed from /workspace and exited with code 0.",
+          "Frontend: 7 test files passed; 27 tests passed.",
+          "Backend: 9 test files passed; 51 tests passed.",
+          "No dependency provisioning was required."
+        ]
+      }
+    ],
+    "latestDoD": {
+      "version": 1,
+      "satisfied": true,
+      "evaluatedAt": "2026-08-31T12:01:51.350Z",
+      "gates": [
+        {
+          "key": "story_review",
+          "label": "Story Review",
+          "required": true,
+          "status": "passed",
+          "reason": "Story was approved before implementation.",
+          "evidence": [
+            "status=approved"
+          ]
+        },
+        {
+          "key": "developer",
+          "label": "Developer",
+          "required": true,
+          "status": "passed",
+          "reason": "Developer produced an implementation.",
+          "evidence": [
+            "status=implemented",
+            "developer-test: npm ci — passed",
+            "developer-test: npm run test -w frontend -- run src/app.test.tsx — passed (3 tests)",
+            "developer-test: npm run test:ci — passed (27 frontend tests, 51 backend tests)",
+            "developer-test: npm run check — passed; one existing non-failing React Refresh warning",
+            "developer-test: git diff --check — passed",
+            "developer-test: Changed product-file secret scan — passed; no matches"
+          ]
+        },
+        {
+          "key": "code_review",
+          "label": "Code Review",
+          "required": true,
+          "status": "passed",
+          "reason": "Code Review approved the implementation.",
+          "evidence": [
+            "status=approved"
+          ]
+        },
+        {
+          "key": "tests",
+          "label": "Tests / checks",
+          "required": true,
+          "status": "passed",
+          "reason": "All required non-build QA checks passed.",
+          "evidence": [
+            "integration:monorepo-test-ci=passed",
+            "typecheck:monorepo-check=passed",
+            "security:changed-files-secret-scan=passed"
+          ]
+        },
+        {
+          "key": "build",
+          "label": "Build",
+          "required": false,
+          "status": "not_applicable",
+          "reason": "QA Strategy did not require a build for this Story.",
+          "evidence": []
+        },
+        {
+          "key": "qa",
+          "label": "QA",
+          "required": true,
+          "status": "passed",
+          "reason": "Layered QA passed.",
+          "evidence": [
+            "status=passed"
+          ]
+        },
+        {
+          "key": "regression",
+          "label": "Regression",
+          "required": true,
+          "status": "passed",
+          "reason": "Previously delivered behavior passed the selected regression baseline after integration.",
+          "evidence": [
+            "protectedStories=#1,#2,#3,#4"
+          ]
+        },
+        {
+          "key": "commit",
+          "label": "Commit",
+          "required": true,
+          "status": "passed",
+          "reason": "Git commit exists and is the current delivered HEAD.",
+          "evidence": [
+            "4e2b7fc2a89a5e9a4021520e6899bc671861c7d7"
+          ]
+        }
+      ],
+      "commit": "4e2b7fc2a89a5e9a4021520e6899bc671861c7d7"
+    },
+    "commit": "4e2b7fc2a89a5e9a4021520e6899bc671861c7d7"
   }
 ]
