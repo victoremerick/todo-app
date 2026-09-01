@@ -1,5 +1,5 @@
 import { randomUUID } from "crypto";
-import { Todo, TodoRepository } from "../domain/todo.js";
+import { priorities, Todo, TodoRepository } from "../domain/todo.js";
 import { InMemoryTodoRepository } from "./outgoing.js";
 
 function aTodo(overrides: Partial<Todo> = {}): Todo {
@@ -7,6 +7,7 @@ function aTodo(overrides: Partial<Todo> = {}): Todo {
         id: randomUUID(),
         description: "go to gym",
         done: false,
+        priority: "medium",
         ...overrides,
     };
 }
@@ -15,6 +16,14 @@ describe("InMemoryTodoRepository", () => {
 
     beforeEach(() => {
         repository = new InMemoryTodoRepository();
+    });
+
+    it.each(priorities)("preserves %s priority", (priority) => {
+        const todo = aTodo({ priority });
+        repository.save(todo);
+
+        expect(repository.getAll()).toEqual([todo]);
+        expect(repository.findById(todo.id)).toEqual(todo);
     });
 
     it("should initially return an empty list of todos", () => {
@@ -39,6 +48,17 @@ describe("InMemoryTodoRepository", () => {
     it("should return null if id not found", () => {
         const result = repository.findById(randomUUID());
         expect(result).toBeNull();
+    });
+
+    it("materializes legacy todos with medium priority", () => {
+        const legacyTodo = { id: "legacy", description: "Old todo", done: false };
+        repository = new InMemoryTodoRepository([legacyTodo]);
+
+        expect(repository.getAll()).toEqual([{ ...legacyTodo, priority: "medium" }]);
+        expect(repository.findById(legacyTodo.id)).toEqual({
+            ...legacyTodo,
+            priority: "medium",
+        });
     });
 
     it("should update an existing todo if id exists", () => {

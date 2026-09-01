@@ -14,3 +14,26 @@
     list-style: none;
     padding: 0;
 }
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.filter,
+.activeFilter {
+    border: 1px solid var(--darkbrown);
+    border-radius: 999px;
+    padding: 4px 12px;
+    background: transparent;
+    color: var(--darkgray);
+    cursor: pointer;
+}
+
+.activeFilter {
+    background: var(--darkbrown);
+    color: var(--snowwhite);
+    font-weight: 600;
+}

@@ -2,15 +2,20 @@ import { FormEvent, useId, useState } from "react";
 import styles from "./add-todo.module.css";
 import { useAddTodo } from "./use-add-todo";
 import { isValid } from "./validate.ts";
+import { Priority } from "../../lib/api";
 
 export function AddTodoForm() {
     const id = useId();
     const [description, setDescription] = useState("");
+    const [priority, setPriority] = useState<Priority>("medium");
     const { mutate, error, isPending } = useAddTodo();
 
     const onSubmit = (event: FormEvent) => {
         event.preventDefault();
-        mutate({ description }, { onSuccess: () => setDescription("") });
+        mutate({ description, priority }, { onSuccess: () => {
+            setDescription("");
+            setPriority("medium");
+        } });
     };
 
     return (
@@ -38,6 +43,15 @@ export function AddTodoForm() {
                         </p>
                     )}
                 </div>
+            </div>
+            <div className={styles.priorityWrapper}>
+                <label className={styles.label} htmlFor={`priority-${id}`}>Prioridade</label>
+                <select id={`priority-${id}`} className={styles.prioritySelect} value={priority}
+                    onChange={(event) => setPriority(event.target.value as Priority)}>
+                    <option value="low">Baixa</option>
+                    <option value="medium">Média</option>
+                    <option value="high">Alta</option>
+                </select>
             </div>
             <button
                 type="submit"

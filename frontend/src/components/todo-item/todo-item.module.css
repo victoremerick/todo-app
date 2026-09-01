@@ -24,6 +24,12 @@
     cursor: pointer;
 }
 
+.priority {
+    flex: 0 0 auto;
+    font-size: var(--small-font-size);
+    color: var(--gray);
+}
+
 .deleteButton {
     visibility: hidden;
 }

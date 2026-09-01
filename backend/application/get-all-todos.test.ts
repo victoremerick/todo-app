@@ -16,11 +16,19 @@ describe("Get all todos", () => {
     });
 
     test("returns saved todos", () => {
-        const todo1 = { id: "1", description: "First", done: false };
-        const todo2 = { id: "2", description: "Second", done: true };
+        const todo1 = { id: "1", description: "First", done: false, priority: "low" as const };
+        const todo2 = { id: "2", description: "Second", done: true, priority: "high" as const };
         todoRepository.save(todo1);
         todoRepository.save(todo2);
 
         expect(getAllTodos()).toEqual([todo1, todo2]);
+    });
+
+    test("returns medium for a legacy todo without priority", () => {
+        const legacyTodo = { id: "legacy", description: "First", done: false };
+        todoRepository = new InMemoryTodoRepository([legacyTodo]);
+        getAllTodos = initGetAllTodos(todoRepository);
+
+        expect(getAllTodos()).toEqual([{ ...legacyTodo, priority: "medium" }]);
     });
 });

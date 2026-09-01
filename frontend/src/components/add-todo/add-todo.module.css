@@ -42,6 +42,18 @@
     color: var(--darkgray);
 }
 
+.priorityWrapper { margin-top: 12px; }
+
+.prioritySelect {
+    margin-top: 5px;
+    background-color: var(--snowwhite);
+    border: 1px solid var(--gray);
+    border-radius: 3px;
+    color: var(--darkgray);
+    font: inherit;
+    padding: 5px;
+}
+
 .submitButton {
     background: none;
     border-radius: 5px;

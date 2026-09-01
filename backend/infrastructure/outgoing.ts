@@ -1,14 +1,25 @@
-import { Todo, TodoRepository } from "../domain/todo.js";
+import { normalizePriority, Priority, Todo, TodoRepository } from "../domain/todo.js";
+
+type StoredTodo = Omit<Todo, "priority"> & { priority?: Priority };
 
 export class InMemoryTodoRepository implements TodoRepository {
-    private todos: Array<Todo> = [];
+    private todos: Array<StoredTodo>;
+
+    constructor(initialTodos: Array<StoredTodo> = []) {
+        this.todos = [...initialTodos];
+    }
+
+    private materialize(todo: StoredTodo): Todo {
+        return { ...todo, priority: normalizePriority(todo.priority) };
+    }
 
     getAll(): Array<Todo> {
-        return [...this.todos];
+        return this.todos.map((todo) => this.materialize(todo));
     }
 
     findById(id: string): Todo | null {
-        return this.todos.find((todo) => todo.id === id) ?? null;
+        const todo = this.todos.find((candidate) => candidate.id === id);
+        return todo ? this.materialize(todo) : null;
     }
 
     save(todo: Todo): void {

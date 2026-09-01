@@ -1,5 +1,7 @@
+import { Priority } from "../domain/todo.js";
+
 export type UseCase<C, R> = (command: C) => R;
-export type TodoTO = { id: string; description: string; done: boolean };
+export type TodoTO = { id: string; description: string; done: boolean; priority: Priority };
 
 export enum ErrorCode {
     TodoNotFound = "todo_not_found",

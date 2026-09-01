@@ -1,0 +1,225 @@
+[
+  {
+    "id": "d1522772-ac71-4c22-a660-e6101ca54721",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "number": 1,
+    "title": "Adotar contrato canônico de prioridade com compatibilidade para registros legados",
+    "status": "accepted",
+    "context": "O domínio Todo passou a exigir uma prioridade efetiva, mas clientes e registros em memória anteriores podem omitir esse campo. A implementação precisa manter compatibilidade sem introduzir um quarto estado de prioridade ou uma migração de dados.",
+    "decision": "Representar Priority pelos valores fechados `low`, `medium` e `high`. Todo materializado pelo backend deve sempre possuir um desses valores. Prioridade ausente em comandos ou registros legados é normalizada para `medium` pela regra canônica do domínio; o InMemoryTodoRepository aplica essa normalização na leitura. Alterações no estado de conclusão preservam a prioridade efetiva.",
+    "rationale": "A decisão estabelece um contrato estável entre domínio, casos de uso e porta de persistência, mantém clientes e registros legados funcionais e evita regras divergentes de default. Ela foi entregue no commit 28e0de8b1632c004587533c189f3bca6eac354ee e está coberta por testes automatizados.",
+    "consequences": [
+      "Novos valores ou renomeações de prioridade exigem análise explícita de compatibilidade.",
+      "Consumidores internos podem assumir que Todo materializado sempre possui prioridade efetiva.",
+      "A ausência de prioridade continua sendo aceita durante a janela de compatibilidade e significa `medium`; ela não constitui um valor adicional.",
+      "Não há backfill ou migração de banco, pois o armazenamento permanece volátil e em memória.",
+      "Atualizações de `done` devem preservar id, descrição e prioridade."
+    ],
+    "scope": [
+      "backend/domain",
+      "backend/application",
+      "backend/infrastructure/InMemoryTodoRepository",
+      "compatibilidade de dados legados"
+    ],
+    "tags": [
+      "todo",
+      "priority",
+      "domain-contract",
+      "backward-compatibility",
+      "in-memory-storage"
+    ],
+    "source": {
+      "agent": "developer",
+      "storyId": "d465fd2b-6dea-4a49-a723-58e6b6b4cebe",
+      "evolutionId": null,
+      "decisionId": null,
+      "commit": "28e0de8b1632c004587533c189f3bca6eac354ee"
+    },
+    "supersedes": null,
+    "supersededBy": null,
+    "createdAt": "2026-08-30T22:33:57.165Z",
+    "updatedAt": "2026-08-30T22:33:57.165Z"
+  },
+  {
+    "id": "57ed0d28-d16f-47dd-8d25-2cead27a72c9",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "number": 2,
+    "title": "Expandir o contrato REST de tarefas preservando clientes legados",
+    "status": "accepted",
+    "context": "A API REST passou a expor prioridade em tarefas, mas clientes existentes ainda podem enviar POST /api/todos somente com description. A evolução precisa introduzir o novo campo sem quebrar esses clientes e impedir que valores arbitrários atravessem a fronteira HTTP.",
+    "decision": "Adotar uma expansão aditiva do contrato REST: POST /api/todos aceita priority opcional com os valores `low`, `medium` e `high`; quando omitida, a aplicação materializa `medium`. Valores explícitos fora do enum são rejeitados pelo JSON Schema do Fastify com HTTP 400 antes da execução do caso de uso. As respostas de POST /api/todos, GET /api/todos e GET /api/todos/:id sempre incluem a prioridade efetiva.",
+    "rationale": "A estratégia expand-first mantém compatibilidade com clientes antigos, fornece um contrato completo aos consumidores novos e concentra a validação runtime na fronteira Fastify. O comportamento foi entregue no commit 44853290d38f8dc38d1d785e22b8f4ddae2ba010 e validado por testes de contrato e E2E.",
+    "consequences": [
+      "Clientes antigos podem continuar criando tarefas sem enviar priority durante a janela de compatibilidade.",
+      "Consumidores novos podem assumir que respostas Todo da API contêm priority efetiva.",
+      "O enum do JSON Schema Fastify deve permanecer alinhado ao contrato canônico de Priority do domínio.",
+      "A tolerância à ausência no POST não deve ser removida sem uma evolução posterior que encerre explicitamente a janela de compatibilidade.",
+      "Novos valores ou mudanças de obrigatoriedade exigem análise de compatibilidade do contrato HTTP."
+    ],
+    "scope": [
+      "backend/infrastructure/Fastify REST API",
+      "POST /api/todos",
+      "GET /api/todos",
+      "GET /api/todos/:id",
+      "compatibilidade de clientes HTTP"
+    ],
+    "tags": [
+      "todo",
+      "priority",
+      "rest-api",
+      "api-contract",
+      "expand-first",
+      "backward-compatibility",
+      "fastify"
+    ],
+    "source": {
+      "agent": "developer",
+      "storyId": "02981016-0d0b-4312-94ca-deaefa07738c",
+      "evolutionId": null,
+      "decisionId": null,
+      "commit": "44853290d38f8dc38d1d785e22b8f4ddae2ba010"
+    },
+    "supersedes": null,
+    "supersededBy": null,
+    "createdAt": "2026-08-31T01:16:02.903Z",
+    "updatedAt": "2026-08-31T01:16:02.903Z"
+  },
+  {
+    "id": "18724c52-08a8-4014-a433-7f340aa381c9",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "number": 3,
+    "title": "Normalizar prioridade legada na fronteira HTTP do frontend",
+    "status": "accepted",
+    "context": "O frontend passou a consumir o contrato REST expandido de tarefas, no qual respostas atuais incluem `priority`, mas precisa continuar funcionando temporariamente com respostas legadas ou com uma versão anterior do backend que omita o campo. Os componentes da interface não devem precisar tratar representações wire incompletas nem aceitar valores explícitos inválidos.",
+    "decision": "Definir no cliente HTTP do frontend uma representação efetiva de Todo com `priority` obrigatória e restrita a `low`, `medium` ou `high`. Toda resposta Todo, individual ou em coleção, é validada e normalizada na fronteira do cliente antes de chegar à UI: campo ausente torna-se `medium`, enquanto `null` ou valores explícitos desconhecidos são rejeitados. Comandos de criação enviados pelo frontend sempre incluem a prioridade canônica selecionada.",
+    "rationale": "A decisão mantém o frontend novo compatível durante rollback ou transição do backend, concentra a adaptação de payloads legados em uma única fronteira e permite que componentes e hooks operem sobre um modelo efetivo estável. Ela complementa, sem substituir, os ADRs ativos do domínio backend e da expansão REST. O comportamento foi entregue no commit `3bc30f319b576072e3e7139252ee3ede5a7c2e12` e coberto por testes do cliente e do fluxo de criação.",
+    "consequences": [
+      "Componentes frontend podem assumir que todo Todo recebido do cliente HTTP possui prioridade efetiva válida.",
+      "A compatibilidade com respostas sem `priority` permanece localizada no cliente HTTP e não deve ser duplicada nos componentes.",
+      "Ausência significa `medium`, mas `null` e valores explícitos desconhecidos continuam sendo erros de contrato.",
+      "As operações que recebem respostas Todo devem aplicar a normalização antes de disponibilizar os dados à UI.",
+      "A tolerância à ausência não deve ser removida sem uma evolução posterior que encerre explicitamente a janela de compatibilidade.",
+      "O formulário de criação envia sempre `low`, `medium` ou `high`; detalhes visuais e de reset permanecem decisões de implementação da interface."
+    ],
+    "scope": [
+      "frontend/src/lib/api.ts",
+      "frontend HTTP hooks",
+      "compatibilidade de respostas Todo legadas",
+      "contrato de criação do frontend"
+    ],
+    "tags": [
+      "todo",
+      "priority",
+      "frontend",
+      "http-client",
+      "boundary-validation",
+      "backward-compatibility",
+      "normalization"
+    ],
+    "source": {
+      "agent": "developer",
+      "storyId": "a87a801e-acf1-4c3a-b17d-8b4aa7004ced",
+      "evolutionId": null,
+      "decisionId": null,
+      "commit": "3bc30f319b576072e3e7139252ee3ede5a7c2e12"
+    },
+    "supersedes": null,
+    "supersededBy": null,
+    "createdAt": "2026-08-31T02:18:56.662Z",
+    "updatedAt": "2026-08-31T02:18:56.662Z"
+  },
+  {
+    "id": "c931d168-9089-4e59-8ef1-1740d1542184",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "number": 4,
+    "title": "Derivar filtros de prioridade localmente no frontend",
+    "status": "accepted",
+    "context": "A lista de tarefas precisa oferecer os filtros Todas, Baixa, Média e Alta sem alterar o contrato REST, mutar a coleção mantida pelo TanStack Query ou mudar a semântica global da contagem. As ações de concluir e excluir devem continuar funcionando sob qualquer filtro.",
+    "decision": "Manter a filtragem por prioridade como estado local da lista no frontend. `TodoList` inicia com o filtro `all` e deriva `visibleTodos` da coleção completa retornada por `GET /api/todos`, usando a prioridade efetiva já normalizada pelo cliente HTTP. A coleção consultada permanece canônica e imutável; o rodapé continua recebendo a coleção completa, e nenhuma rota ou parâmetro de consulta específico para filtros é introduzido.",
+    "rationale": "A decisão preserva a API e os limites existentes, evita duplicar no backend uma operação puramente visual e mantém TanStack Query como fonte canônica para mutações e refetch. O comportamento foi entregue no commit `7e80423554bc84fb4f4708aa7c303f4c8de1b576` e validado por testes de componente e integração cobrindo filtros, imutabilidade, contagem global e ações sob filtro ativo.",
+    "consequences": [
+      "Filtros de prioridade não provocam novas requisições nem exigem endpoints específicos.",
+      "A coleção retornada pelo TanStack Query não pode ser alterada para representar o filtro; listas visíveis devem ser derivadas.",
+      "A contagem global e outras regras sobre o conjunto completo devem usar a coleção canônica, não `visibleTodos`.",
+      "Criar filtragem ou paginação no servidor futuramente exigirá uma evolução arquitetural e análise de compatibilidade do contrato REST.",
+      "Concluir, excluir ou criar tarefas continua usando as mutações existentes e a invalidação/refetch da coleção canônica.",
+      "A prioridade exibida e usada pelo filtro é a representação efetiva fornecida pela fronteira HTTP do frontend, conforme o ADR ativo de normalização legada."
+    ],
+    "scope": [
+      "frontend/src/components/todo-list",
+      "frontend/TanStack Query collection boundary",
+      "priority filtering",
+      "global todo count semantics"
+    ],
+    "tags": [
+      "todo",
+      "priority",
+      "frontend",
+      "client-side-filtering",
+      "derived-state",
+      "tanstack-query",
+      "api-boundary"
+    ],
+    "source": {
+      "agent": "developer",
+      "storyId": "4d5aa218-79dc-4836-b167-001de771f2bc",
+      "evolutionId": null,
+      "decisionId": null,
+      "commit": "7e80423554bc84fb4f4708aa7c303f4c8de1b576"
+    },
+    "supersedes": null,
+    "supersededBy": null,
+    "createdAt": "2026-08-31T03:28:22.764Z",
+    "updatedAt": "2026-08-31T03:28:22.764Z"
+  },
+  {
+    "id": "1fb49916-41cc-496f-bc7b-0025c9be5f3a",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "number": 5,
+    "title": "Executar frontend e backend como processos Node.js nativos locais",
+    "status": "accepted",
+    "context": "A configuração de runtime precisava tornar o monorepo React + Fastify executável e observável sem introduzir infraestrutura inexistente. O projeto possui dois processos de desenvolvimento, portas codificadas no repositório e nenhuma dependência de banco, fila, cache, credenciais ou containers.",
+    "decision": "Adotar runtime nativo com Node.js 20.9.0, instalado por `npm ci`. O comando raiz `npm start` inicia simultaneamente o frontend Vite na porta 3000 e o backend Fastify na porta 8001. A raiz do frontend em `http://127.0.0.1:3000/` é o healthcheck do runtime. As portas não são parametrizadas por variável de ambiente e a containerização permanece desabilitada.",
+    "rationale": "A configuração corresponde aos scripts, à versão Node e às portas efetivamente implementadas no repositório. Ela preserva a arquitetura leve existente e evita declarar containers ou serviços externos que o produto não utiliza.",
+    "consequences": [
+      "A execução completa depende de ambos os processos iniciados pelo script raiz.",
+      "As portas 3000 e 8001 precisam estar disponíveis no host.",
+      "Alterar portas ou torná-las configuráveis exige mudança coordenada no Vite, no proxy frontend, no backend e na configuração de runtime.",
+      "O healthcheck confirma a disponibilidade do frontend, enquanto chamadas `/api` dependem adicionalmente do backend na porta 8001.",
+      "A persistência continua limitada à vida do processo backend; reiniciá-lo remove as tarefas em memória.",
+      "Uma futura adoção de containers ou serviços externos constitui uma mudança arquitetural separada."
+    ],
+    "scope": [
+      "runtime configuration",
+      "root npm workspace scripts",
+      "frontend Vite runtime",
+      "backend Fastify runtime",
+      "development healthcheck"
+    ],
+    "tags": [
+      "runtime",
+      "nodejs",
+      "native-runner",
+      "vite",
+      "fastify",
+      "fixed-ports",
+      "no-container"
+    ],
+    "source": {
+      "agent": "project_configurator",
+      "storyId": null,
+      "evolutionId": null,
+      "decisionId": null,
+      "commit": "4e2b7fc"
+    },
+    "supersedes": null,
+    "supersededBy": null,
+    "createdAt": "2026-08-31T12:14:56.246Z",
+    "updatedAt": "2026-08-31T12:14:56.246Z"
+  }
+]

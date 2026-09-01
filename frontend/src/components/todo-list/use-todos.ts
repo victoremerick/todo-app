@@ -1,5 +1,5 @@
 import { useQuery, UseQueryResult } from "@tanstack/react-query";
-import { ApiError, TodoTO, validateResponse } from "../../lib/api";
+import { ApiError, normalizeTodos, TodoTO, validateResponse } from "../../lib/api";
 
 export function useTodos(): UseQueryResult<Array<TodoTO>, ApiError> {
     return useQuery({
@@ -7,6 +7,6 @@ export function useTodos(): UseQueryResult<Array<TodoTO>, ApiError> {
         queryFn: () =>
             fetch("/api/todos", {
                 headers: { accept: "application/json" },
-            }).then(validateResponse),
+            }).then((response) => validateResponse(response, normalizeTodos)),
     });
 }

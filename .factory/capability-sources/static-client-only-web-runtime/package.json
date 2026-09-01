@@ -1,0 +1,26 @@
+{
+  "name": "calculadora-de-dois-valores",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "vite",
+    "preview": "vite preview",
+    "test": "npm run test:unit && npm run test:browser",
+    "test:unit": "node --test",
+    "test:browser": "playwright test",
+    "test:watch": "node --test --watch",
+    "build": "vite build",
+    "test:static": "node scripts/static-smoke.mjs",
+    "scan:security": "node scripts/security-scan.mjs",
+    "validate": "npm test && npm run build && npm run test:static && npm run scan:security"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "jsdom": "^26.1.0",
+    "vite": "^6.1.0"
+  }
+}

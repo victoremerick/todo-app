@@ -1,0 +1,32 @@
+{
+  "id": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+  "input": {
+    "title": "todo-app",
+    "text": "Projeto existente importado do repositório SSH git@github.com:victoremerick/todo-app.git. Este Requirement representa a baseline inicial do produto; novas mudanças devem entrar como evoluções ou novos Requirements.",
+    "attachments": []
+  },
+  "autonomousRefinement": false,
+  "budget": {
+    "maxCodexExecutions": null,
+    "maxEstimatedCostUsd": null,
+    "maxStoryRefinements": null,
+    "onExceeded": "pause"
+  },
+  "status": "queued",
+  "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
+  "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+  "organizationId": "",
+  "teamId": null,
+  "createdByUserId": "7b76d331b2ef027d38b95a08a7c40fc5",
+  "createdAt": "2026-08-30T13:40:10.690Z",
+  "updatedAt": "2026-09-01T00:42:25.200Z",
+  "budgetUsage": {
+    "codexExecutions": 138,
+    "estimatedCostUsd": 0,
+    "pricingComplete": false,
+    "exceeded": false,
+    "reasons": [],
+    "checkedAt": "2026-08-31T20:56:46.692Z"
+  },
+  "error": null
+}

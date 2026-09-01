@@ -1,0 +1,382 @@
+[
+  {
+    "capabilityId": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
+    "key": "static-client-only-web-runtime",
+    "asset": {
+      "path": "src/view/styles.css",
+      "kind": "source",
+      "purpose": "Provides validated responsive CSS that aligns a control with a reference output column at wide and narrow layouts while preserving box sizing, content containment, native states, and visible focus."
+    },
+    "localPath": ".factory/capability-sources/static-client-only-web-runtime/src/view/styles.css"
+  },
+  {
+    "capabilityId": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
+    "key": "static-client-only-web-runtime",
+    "asset": {
+      "path": "tests/browser/calculator-layout.spec.js",
+      "kind": "test",
+      "purpose": "Provides reusable Playwright geometry helpers and assertions for subpixel left/right/width alignment, narrow, wide, and breakpoint-adjacent viewports, real enabled-state setup, page and control overflow, and focus-outline footprint containment."
+    },
+    "localPath": ".factory/capability-sources/static-client-only-web-runtime/tests/browser/calculator-layout.spec.js"
+  },
+  {
+    "capabilityId": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
+    "key": "static-client-only-web-runtime",
+    "asset": {
+      "path": "playwright.config.js",
+      "kind": "config",
+      "purpose": "Provides local Chromium configuration with an automatically managed Vite server for deterministic rendered validation."
+    },
+    "localPath": ".factory/capability-sources/static-client-only-web-runtime/playwright.config.js"
+  },
+  {
+    "capabilityId": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
+    "key": "static-client-only-web-runtime",
+    "asset": {
+      "path": "index.html",
+      "kind": "source",
+      "purpose": "Demonstrates semantic native controls, accessible feedback regions, stable data-* hooks, initial disabled state, and structural ordering that remain stable across visual refactoring."
+    },
+    "localPath": ".factory/capability-sources/static-client-only-web-runtime/index.html"
+  },
+  {
+    "capabilityId": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
+    "key": "static-client-only-web-runtime",
+    "asset": {
+      "path": "tests/calculator-view.test.js",
+      "kind": "test",
+      "purpose": "Protects native element types, stable hooks, accessible names, programmatic states, feedback semantics, and DOM ordering independently of CSS layout."
+    },
+    "localPath": ".factory/capability-sources/static-client-only-web-runtime/tests/calculator-view.test.js"
+  },
+  {
+    "capabilityId": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
+    "key": "static-client-only-web-runtime",
+    "asset": {
+      "path": "tests/calculator-controller.test.js",
+      "kind": "test",
+      "purpose": "Protects the functional enabled-state and reuse workflow so geometry tests exercise a real successful transition without weakening behavioral guarantees."
+    },
+    "localPath": ".factory/capability-sources/static-client-only-web-runtime/tests/calculator-controller.test.js"
+  },
+  {
+    "capabilityId": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
+    "key": "static-client-only-web-runtime",
+    "asset": {
+      "path": "package.json",
+      "kind": "config",
+      "purpose": "Defines separate unit and Playwright suites plus the canonical build and validation commands."
+    },
+    "localPath": ".factory/capability-sources/static-client-only-web-runtime/package.json"
+  },
+  {
+    "capabilityId": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
+    "key": "static-client-only-web-runtime",
+    "asset": {
+      "path": "package-lock.json",
+      "kind": "config",
+      "purpose": "Locks the validated Vite, jsdom, and Playwright dependency graph."
+    },
+    "localPath": ".factory/capability-sources/static-client-only-web-runtime/package-lock.json"
+  },
+  {
+    "capabilityId": "0b53637c-c23d-4ac2-8128-c373cfe6166e",
+    "key": "static-client-only-web-runtime",
+    "asset": {
+      "path": "README.md",
+      "kind": "documentation",
+      "purpose": "Documents installation, startup, unit tests, browser tests, production build, and complete validation commands."
+    },
+    "localPath": ".factory/capability-sources/static-client-only-web-runtime/README.md"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/domain/todo.ts",
+      "kind": "source",
+      "purpose": "Defines the canonical closed-value set, derived type, deterministic default, complete domain resource, and repository boundary."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/domain/todo.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/application/create-todo.ts",
+      "kind": "source",
+      "purpose": "Demonstrates legacy-compatible command input and default materialization before persistence."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/application/create-todo.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/infrastructure/outgoing.ts",
+      "kind": "source",
+      "purpose": "Separates optional stored records from complete domain objects and materializes legacy records on every read."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/outgoing.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/infrastructure/incoming.ts",
+      "kind": "source",
+      "purpose": "Implements optional request input, closed-value runtime validation, and required effective response schemas."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/infrastructure/incoming.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "backend/main/main.e2e.test.ts",
+      "kind": "test",
+      "purpose": "Validates the real HTTP lifecycle, including legacy creation, categorical values, subsequent queries, updates, and deletion."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/backend/main/main.e2e.test.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/lib/api.ts",
+      "kind": "source",
+      "purpose": "Validates and materializes legacy single-resource and collection responses before UI consumption."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/lib/api.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/components/todo-list/index.tsx",
+      "kind": "source",
+      "purpose": "Demonstrates immutable filtering, accessible active controls, and preservation of global aggregate semantics."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-list/index.tsx"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/components/todo-item/index.tsx",
+      "kind": "source",
+      "purpose": "Maps canonical values to readable labels while retaining identity-based item actions."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-item/index.tsx"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/components/todo-list/todo-list.test.tsx",
+      "kind": "test",
+      "purpose": "Covers filters, accessibility, frozen legacy input, global counts, field preservation, and actions under an active filter."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/components/todo-list/todo-list.test.tsx"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/test-lib/test-server.ts",
+      "kind": "test",
+      "purpose": "Provides an MSW-backed process-lifetime repository boundary for integrated frontend query and mutation tests."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/test-lib/test-server.ts"
+  },
+  {
+    "capabilityId": "69c4ffa4-a1e4-4f00-8266-bcfe377e2841",
+    "key": "backward-compatible-required-field-materialization",
+    "asset": {
+      "path": "frontend/src/app.test.tsx",
+      "kind": "test",
+      "purpose": "Validates all canonical values across a fresh frontend query and the complete normalize-filter-complete-delete lifecycle for a legacy record."
+    },
+    "localPath": ".factory/capability-sources/backward-compatible-required-field-materialization/frontend/src/app.test.tsx"
+  },
+  {
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
+    "asset": {
+      "path": "package.json",
+      "kind": "config",
+      "purpose": "Defines the composable test, browser, build, static-smoke, security-scan, and canonical validation commands."
+    },
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/package.json"
+  },
+  {
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
+    "asset": {
+      "path": "package-lock.json",
+      "kind": "config",
+      "purpose": "Locks the validation toolchain for clean, reproducible installation."
+    },
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/package-lock.json"
+  },
+  {
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
+    "asset": {
+      "path": "playwright.config.js",
+      "kind": "config",
+      "purpose": "Configures Chromium execution and the local application server used by browser validation."
+    },
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/playwright.config.js"
+  },
+  {
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
+    "asset": {
+      "path": "scripts/static-smoke.mjs",
+      "kind": "test",
+      "purpose": "Provides the reusable lifecycle for inspecting generated asset references, starting a strict static preview, probing page and assets, exercising the production bundle in Chromium, collecting runtime errors, and cleaning up resources."
+    },
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/scripts/static-smoke.mjs"
+  },
+  {
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
+    "asset": {
+      "path": "scripts/security-scan.mjs",
+      "kind": "test",
+      "purpose": "Implements a local architectural-boundary and candidate-versioned-file secret scan; adapt prohibited APIs, exclusions, and secret signatures to the consuming project."
+    },
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/scripts/security-scan.mjs"
+  },
+  {
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
+    "asset": {
+      "path": "tests/browser/calculator-layout.spec.js",
+      "kind": "test",
+      "purpose": "Demonstrates real-browser assertions for responsive containment, element geometry, keyboard focus order, accessible names and states, announced errors, contrast, performance, critical workflow invariants, and reload behavior; replace calculator-specific selectors and assertions."
+    },
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/tests/browser/calculator-layout.spec.js"
+  },
+  {
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
+    "asset": {
+      "path": "docs/RELEASE_VALIDATION.md",
+      "kind": "documentation",
+      "purpose": "Documents clean installation, the canonical gate order, isolated check commands, offline constraints, and verified release evidence."
+    },
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/docs/RELEASE_VALIDATION.md"
+  },
+  {
+    "capabilityId": "46d2b628-d653-4655-b188-0ff5f0828e29",
+    "key": "layered-static-web-release-validation",
+    "asset": {
+      "path": "README.md",
+      "kind": "documentation",
+      "purpose": "Exposes developer-facing install, test, build, start, and validation commands."
+    },
+    "localPath": ".factory/capability-sources/layered-static-web-release-validation/README.md"
+  },
+  {
+    "capabilityId": "b90b01b7-86f0-4ecd-80da-8bffdf423923",
+    "key": "volatile-last-success-form-controller",
+    "asset": {
+      "path": "src/controller/calculatorController.js",
+      "kind": "source",
+      "purpose": "Implements the validated controller lifecycle, structured error mapping, atomic success transition, last-success preservation, explicit reuse behavior, and volatile instance state; rename selectors and domain-specific messages when adapting."
+    },
+    "localPath": ".factory/capability-sources/volatile-last-success-form-controller/src/controller/calculatorController.js"
+  },
+  {
+    "capabilityId": "b90b01b7-86f0-4ecd-80da-8bffdf423923",
+    "key": "volatile-last-success-form-controller",
+    "asset": {
+      "path": "tests/calculator-controller.test.js",
+      "kind": "test",
+      "purpose": "Provides reusable jsdom integration scenarios for native submission, success and failure transitions, input preservation, success→error→reuse, disabled pre-success reuse, consecutive editable calculations, fresh initialization, and listener cleanup."
+    },
+    "localPath": ".factory/capability-sources/volatile-last-success-form-controller/tests/calculator-controller.test.js"
+  },
+  {
+    "capabilityId": "b90b01b7-86f0-4ecd-80da-8bffdf423923",
+    "key": "volatile-last-success-form-controller",
+    "asset": {
+      "path": "src/domain/calculatorDomain.js",
+      "kind": "source",
+      "purpose": "Demonstrates the structured success/error result boundary consumed by the controller; replace its product-specific operation while retaining the explicit result shape."
+    },
+    "localPath": ".factory/capability-sources/volatile-last-success-form-controller/src/domain/calculatorDomain.js"
+  },
+  {
+    "capabilityId": "b90b01b7-86f0-4ecd-80da-8bffdf423923",
+    "key": "volatile-last-success-form-controller",
+    "asset": {
+      "path": "src/formatting/resultFormatter.js",
+      "kind": "source",
+      "purpose": "Demonstrates the pure formatting boundary that supplies one stable string for both presentation and editable reuse."
+    },
+    "localPath": ".factory/capability-sources/volatile-last-success-form-controller/src/formatting/resultFormatter.js"
+  },
+  {
+    "capabilityId": "b90b01b7-86f0-4ecd-80da-8bffdf423923",
+    "key": "volatile-last-success-form-controller",
+    "asset": {
+      "path": "index.html",
+      "kind": "source",
+      "purpose": "Defines the semantic native-form elements, accessible feedback regions, disabled reuse control, and stable data-* hooks required by the controller."
+    },
+    "localPath": ".factory/capability-sources/volatile-last-success-form-controller/index.html"
+  },
+  {
+    "capabilityId": "b90b01b7-86f0-4ecd-80da-8bffdf423923",
+    "key": "volatile-last-success-form-controller",
+    "asset": {
+      "path": "src/main.js",
+      "kind": "source",
+      "purpose": "Shows guarded browser bootstrap of the controller against a stable application root."
+    },
+    "localPath": ".factory/capability-sources/volatile-last-success-form-controller/src/main.js"
+  },
+  {
+    "capabilityId": "a18d7438-565a-4696-8eff-42e99790018a",
+    "key": "canonical-finite-number-result-formatting",
+    "asset": {
+      "path": "src/formatting/resultFormatter.js",
+      "kind": "source",
+      "purpose": "Implements the independently importable `formatResult` pure function and its canonical precision and zero-normalization policy."
+    },
+    "localPath": ".factory/capability-sources/canonical-finite-number-result-formatting/src/formatting/resultFormatter.js"
+  },
+  {
+    "capabilityId": "a18d7438-565a-4696-8eff-42e99790018a",
+    "key": "canonical-finite-number-result-formatting",
+    "asset": {
+      "path": "tests/result-formatter.test.js",
+      "kind": "test",
+      "purpose": "Validates integers, canonical decimals, negatives, one-third rounding, ten-place precision, rounding carry, trailing-zero removal, signed zero, sub-precision values, and explicit rejection of invalid inputs."
+    },
+    "localPath": ".factory/capability-sources/canonical-finite-number-result-formatting/tests/result-formatter.test.js"
+  },
+  {
+    "capabilityId": "a18d7438-565a-4696-8eff-42e99790018a",
+    "key": "canonical-finite-number-result-formatting",
+    "asset": {
+      "path": "README.md",
+      "kind": "documentation",
+      "purpose": "Documents the formatter within the module organization and the commands used to test and build the application."
+    },
+    "localPath": ".factory/capability-sources/canonical-finite-number-result-formatting/README.md"
+  },
+  {
+    "capabilityId": "a18d7438-565a-4696-8eff-42e99790018a",
+    "key": "canonical-finite-number-result-formatting",
+    "asset": {
+      "path": "package.json",
+      "kind": "config",
+      "purpose": "Provides the documented npm test command used to execute the validated formatter tests as part of the complete suite."
+    },
+    "localPath": ".factory/capability-sources/canonical-finite-number-result-formatting/package.json"
+  }
+]

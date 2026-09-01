@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "verified": true,
+  "source": "factory_managed_clone",
+  "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+  "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+  "remoteUrl": "git@github.com:victoremerick/todo-app.git",
+  "baseRepositoryPath": "/mnt/c/Users/emeri/Downloads/agent-software-factory-v5.39-security-hardening/data/repositories/e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+  "commit": "4e2b7fc2a89a5e9a4021520e6899bc671861c7d7",
+  "verifiedAt": "2026-08-31T12:07:31.615Z",
+  "policy": "The workspace files and Git commit are the authoritative baseline. Agents must not clone/fetch the upstream remote; Repository Manager owns authenticated remote operations."
+}

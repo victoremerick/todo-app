@@ -1,0 +1,839 @@
+[
+  {
+    "id": "5f278552-da42-4f68-af45-ee0a77e923a0",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "evolutionId": "1be7041b-3c77-449e-af33-00a236a2e5d3",
+    "triggerEventIds": [],
+    "triggerReason": "Evolution requires architectural design before replanning: Adicionar ambiente conteinerizado para execução e testes",
+    "repositoryCommit": "34e3ae9",
+    "createdAt": "2026-08-31T19:19:05.524Z",
+    "summary": "Adicionar Docker Compose como runtime local complementar para frontend React/Vite e backend Fastify, preservando integralmente o fluxo Node.js nativo. A evolução autoriza uma transição deliberada do ADR 5: a containerização deixa de ser proibida, mas o runtime nativo, Node.js 20.9.0, as portas internas 3000/8001 e os contratos funcionais permanecem. O Compose deve publicar somente o frontend, conectar serviços por rede interna, verificar a prontidão do backend, construir com `npm ci` e manter a persistência volátil já existente.",
+    "changeScope": [
+      "Adicionar construção reproduzível e com targets separados para frontend, backend e testes.",
+      "Adicionar orquestração Compose para iniciar todo o ambiente com um comando, consultar logs e encerrá-lo.",
+      "Externalizar host, porta e destino do proxy somente onde necessário, preservando os defaults nativos atuais.",
+      "Adicionar healthchecks e ordenação por prontidão entre backend e frontend.",
+      "Excluir do contexto de build dependências instaladas, artefatos gerados, metadados Git, arquivos locais e possíveis segredos.",
+      "Documentar pré-requisitos, configuração, build/start, acesso, testes, logs, encerramento e remoção explícita de recursos.",
+      "Preservar os contratos REST, regras de prioridade, filtros locais e persistência em memória existentes.",
+      "Adicionar verificações reproduzíveis de build, inicialização, saúde, fluxo funcional, encerramento e ausência de segredos."
+    ],
+    "moduleBoundaries": [
+      {
+        "name": "Construção de imagens",
+        "responsibility": "Produzir ambientes Node.js reproduzíveis para frontend, backend e execução da suíte a partir do lockfile do monorepo.",
+        "owns": [
+          "Dockerfile e seus targets",
+          "Instalação por npm ci",
+          "Seleção dos arquivos incluídos nas imagens",
+          "Processos principais e sinais de encerramento"
+        ],
+        "mayDependOn": [
+          "package.json raiz",
+          "package-lock.json",
+          "Workspaces frontend e backend",
+          "Imagem-base Node.js compatível com 20.9.0"
+        ],
+        "mustNotDependOn": [
+          "node_modules do host",
+          "frontend/dist do host",
+          "Credenciais do host",
+          "Arquivos locais não documentados",
+          "Serviços externos não declarados"
+        ],
+        "publicSurface": [
+          "Targets de imagem frontend, backend e test",
+          "Comandos de inicialização sem shell intermediário desnecessário",
+          "Build reproduzível a partir de cópia limpa"
+        ]
+      },
+      {
+        "name": "Orquestração local Compose",
+        "responsibility": "Construir, conectar, iniciar, observar e encerrar todos os componentes necessários ao ambiente local.",
+        "owns": [
+          "compose.yaml",
+          "Rede interna do projeto",
+          "Publicação da porta do frontend",
+          "Healthchecks",
+          "Dependências condicionadas à saúde",
+          "Comandos operacionais documentados"
+        ],
+        "mayDependOn": [
+          "Construção de imagens",
+          "Configuração local não sensível",
+          "Health endpoints existentes"
+        ],
+        "mustNotDependOn": [
+          "Endereços específicos da máquina hospedeira para comunicação interna",
+          "Banco, fila ou cache inexistentes",
+          "Credenciais incorporadas",
+          "Metadados runtime da Factory"
+        ],
+        "publicSurface": [
+          "Comando único de build e inicialização",
+          "URL do frontend no host",
+          "Comando de logs",
+          "Comando de encerramento",
+          "Comando explícito de remoção de volumes, caso existam"
+        ]
+      },
+      {
+        "name": "Runtime backend Fastify",
+        "responsibility": "Expor a API Todo nas interfaces e porta definidas pelo ambiente sem alterar seus contratos funcionais.",
+        "owns": [
+          "Binding de host e porta do Fastify",
+          "Ciclo de vida do processo HTTP",
+          "Logs estruturados já fornecidos pelo Fastify"
+        ],
+        "mayDependOn": [
+          "Variáveis de ambiente validadas com defaults locais",
+          "Aplicação backend",
+          "API REST Fastify"
+        ],
+        "mustNotDependOn": [
+          "Nome do serviço frontend",
+          "Docker SDK",
+          "Rede ou endereço do host",
+          "Configuração específica de produção"
+        ],
+        "publicSurface": [
+          "Servidor HTTP interno",
+          "GET /api/todos como leitura e verificação de disponibilidade",
+          "Defaults nativos 127.0.0.1/porta 8001"
+        ]
+      },
+      {
+        "name": "Runtime frontend Vite",
+        "responsibility": "Servir a interface no ambiente local e encaminhar /api ao backend correto para cada runtime.",
+        "owns": [
+          "Binding do servidor Vite",
+          "Porta do frontend",
+          "Destino do proxy /api"
+        ],
+        "mayDependOn": [
+          "Variáveis de ambiente não sensíveis",
+          "Serviço backend pela rede interna do Compose"
+        ],
+        "mustNotDependOn": [
+          "IP do contêiner",
+          "Porta backend publicada no host",
+          "Docker SDK",
+          "Alterações nos componentes React ou no cliente HTTP relativo"
+        ],
+        "publicSurface": [
+          "Interface HTTP na porta 3000",
+          "Proxy relativo /api",
+          "Defaults nativos localhost:8001 e binding local existente"
+        ]
+      },
+      {
+        "name": "Aplicação Todo existente",
+        "responsibility": "Manter criação, listagem, conclusão, exclusão, prioridade e filtros com os contratos já aceitos.",
+        "owns": [
+          "Domínio e casos de uso Todo",
+          "API REST",
+          "Repositório em memória",
+          "Cliente e interface React"
+        ],
+        "mayDependOn": [
+          "Runtime backend Fastify",
+          "Runtime frontend Vite"
+        ],
+        "mustNotDependOn": [
+          "Compose",
+          "Dockerfiles",
+          "Volumes",
+          "Configuração de infraestrutura"
+        ],
+        "publicSurface": [
+          "Contratos REST atuais",
+          "Priority low|medium|high",
+          "Filtros locais Todas/Baixa/Média/Alta"
+        ]
+      },
+      {
+        "name": "Validação do ambiente conteinerizado",
+        "responsibility": "Comprovar de forma automatizada ou reproduzível construção, prontidão, integração, regressão e encerramento.",
+        "owns": [
+          "Smoke checks do Compose",
+          "Fluxo funcional conteinerizado",
+          "Inspeções de portas e saúde",
+          "Gates de testes, checks e build"
+        ],
+        "mayDependOn": [
+          "Orquestração local Compose",
+          "API REST e frontend publicados",
+          "Suítes Vitest existentes"
+        ],
+        "mustNotDependOn": [
+          "Estado de execução anterior",
+          "Dados externos",
+          "Credenciais reais",
+          "Passos manuais não documentados"
+        ],
+        "publicSurface": [
+          "Comando documentado de validação",
+          "Status não zero em falha",
+          "Logs que identificam o serviço afetado"
+        ]
+      }
+    ],
+    "contracts": [
+      {
+        "name": "Container Build Contract",
+        "kind": "runtime",
+        "producer": "Construção de imagens",
+        "consumers": [
+          "Orquestração local Compose",
+          "Validação do ambiente conteinerizado"
+        ],
+        "description": "Uma cópia limpa constrói todos os targets com os manifests e lockfile versionados, instala dependências por npm ci e não consome node_modules ou dist do host.",
+        "compatibility": "Deve usar Node.js 20.9.0 ou variante explicitamente compatível com .nvmrc e não substituir os comandos nativos existentes."
+      },
+      {
+        "name": "Compose Lifecycle Contract",
+        "kind": "runtime",
+        "producer": "Orquestração local Compose",
+        "consumers": [
+          "Pessoa desenvolvedora",
+          "Validação do ambiente conteinerizado"
+        ],
+        "description": "Um comando documentado constrói e inicia frontend e backend; logs ficam disponíveis por serviço; o encerramento coordenado entrega sinais aos processos principais e remove contêineres e rede do projeto.",
+        "compatibility": "O fluxo nativo npm start continua disponível. Remoção de dados ou volumes, se aplicável, exige opção separada e explícita."
+      },
+      {
+        "name": "Internal Service Discovery Contract",
+        "kind": "runtime",
+        "producer": "Orquestração local Compose",
+        "consumers": [
+          "Runtime frontend Vite",
+          "Runtime backend Fastify"
+        ],
+        "description": "O frontend alcança o backend pelo nome estável do serviço e porta interna 8001 na rede do Compose; nenhum serviço usa localhost para comunicação entre contêineres.",
+        "compatibility": "Fora do Compose, o proxy mantém http://localhost:8001 como default."
+      },
+      {
+        "name": "Host Exposure Contract",
+        "kind": "security",
+        "producer": "Orquestração local Compose",
+        "consumers": [
+          "Navegador no host",
+          "Validação do ambiente conteinerizado"
+        ],
+        "description": "Somente a porta necessária para acessar a interface, por padrão 3000, é publicada. O backend permanece acessível ao frontend pela rede interna.",
+        "compatibility": "A URL local documentada permanece equivalente ao runtime atual; publicar diretamente 8001 não é necessário para uso normal."
+      },
+      {
+        "name": "Runtime Configuration Contract",
+        "kind": "module",
+        "producer": "Runtime backend Fastify e Runtime frontend Vite",
+        "consumers": [
+          "Runtime nativo",
+          "Orquestração local Compose"
+        ],
+        "description": "Host, portas e destino do proxy são lidos de configuração externa não sensível, validados e recebem defaults que reproduzem o comportamento nativo atual.",
+        "compatibility": "Sem variáveis, backend continua na porta 8001 e frontend na 3000 com proxy para localhost:8001. Valores inválidos devem falhar no startup sem revelar dados sensíveis."
+      },
+      {
+        "name": "Readiness Contract",
+        "kind": "runtime",
+        "producer": "Runtime backend Fastify e Runtime frontend Vite",
+        "consumers": [
+          "Orquestração local Compose",
+          "Validação do ambiente conteinerizado"
+        ],
+        "description": "O backend é saudável somente quando aceita uma leitura HTTP bem-sucedida; o frontend inicia ou é considerado disponível somente após essa condição e deve responder na raiz publicada.",
+        "compatibility": "Pode reutilizar GET /api/todos e GET /, evitando novo endpoint funcional. Healthchecks não podem modificar tarefas."
+      },
+      {
+        "name": "Todo Functional Compatibility Contract",
+        "kind": "api",
+        "producer": "Aplicação Todo existente",
+        "consumers": [
+          "Runtime nativo",
+          "Ambiente conteinerizado"
+        ],
+        "description": "Criar, listar, concluir e excluir tarefas, prioridades low/medium/high e filtros locais mantêm exatamente os contratos aceitos nos ADRs 1–4.",
+        "compatibility": "Nenhuma rota, schema, normalização legada, semântica de contagem ou regra de filtro é alterada pela containerização."
+      },
+      {
+        "name": "Volatile Persistence Contract",
+        "kind": "storage",
+        "producer": "Persistência em memória",
+        "consumers": [
+          "Aplicação Todo existente",
+          "Documentação operacional"
+        ],
+        "description": "Tarefas sobrevivem a consultas e reloads enquanto o processo backend permanece vivo, mas desaparecem quando ele é recriado ou reiniciado.",
+        "compatibility": "A condição de persistência após reinício da evolução não se aplica porque a arquitetura atual não oferece armazenamento durável. Não introduzir volume ou banco que sugira o contrário."
+      },
+      {
+        "name": "Container Test Gate Contract",
+        "kind": "runtime",
+        "producer": "Validação do ambiente conteinerizado",
+        "consumers": [
+          "Planner",
+          "Processo de entrega"
+        ],
+        "description": "A validação executa as suítes existentes, checks estáticos, build frontend, build das imagens, healthchecks e um ciclo funcional conteinerizado, falhando imediatamente quando qualquer camada falhar.",
+        "compatibility": "Deve preservar e executar os testes atuais; não pode depender de serviços externos ou de execução anterior."
+      },
+      {
+        "name": "Container Secret-Safety Contract",
+        "kind": "security",
+        "producer": "Construção de imagens e Orquestração local Compose",
+        "consumers": [
+          "Git",
+          "Imagens construídas",
+          "Processo de entrega"
+        ],
+        "description": "Contexto, Dockerfile, Compose, exemplos, camadas e imagens não contêm credenciais, chaves, tokens ou arquivos locais sensíveis. Configuração sensível futura é fornecida externamente sem defaults reais.",
+        "compatibility": "Regra constitucional permanente; arquivos de exemplo contêm somente valores locais não sensíveis ou placeholders."
+      }
+    ],
+    "dataArchitecture": [
+      {
+        "resource": "Tarefas Todo",
+        "owner": "InMemoryTodoRepository",
+        "storage": "Memória privada do processo backend.",
+        "change": "Nenhuma alteração de schema ou persistência; os contêineres apenas hospedam o mesmo processo.",
+        "migrationRequired": false,
+        "compatibility": "A recriação ou reinicialização do backend continua apagando tarefas. Não montar volume nem afirmar durabilidade inexistente."
+      },
+      {
+        "resource": "Configuração de runtime do backend",
+        "owner": "Runtime backend Fastify",
+        "storage": "Variáveis de ambiente do processo com defaults locais.",
+        "change": "Permitir host acessível na rede do contêiner e, se parametrizada, porta interna; validar antes de listen.",
+        "migrationRequired": true,
+        "compatibility": "Ausência de configuração preserva o binding e a porta usados no fluxo nativo atual."
+      },
+      {
+        "resource": "Configuração de runtime do frontend",
+        "owner": "Runtime frontend Vite",
+        "storage": "Variáveis de ambiente lidas pela configuração do Vite no startup.",
+        "change": "Permitir binding acessível ao contêiner e destino interno do proxy /api.",
+        "migrationRequired": true,
+        "compatibility": "Ausência de configuração preserva porta 3000 e proxy http://localhost:8001."
+      },
+      {
+        "resource": "Imagens de aplicação",
+        "owner": "Construção de imagens",
+        "storage": "Armazenamento local do mecanismo de contêineres.",
+        "change": "Novo artefato local reproduzível com dependências instaladas e somente arquivos necessários.",
+        "migrationRequired": false,
+        "compatibility": "Não publicar em registro e não incorporar dados de runtime, .env local, metadados Git, node_modules ou dist do host."
+      },
+      {
+        "resource": "Volumes Compose",
+        "owner": "Orquestração local Compose",
+        "storage": "Nenhum volume de dados de aplicação é necessário.",
+        "change": "Não criar volume para tarefas; volumes auxiliares futuros precisam de propósito explícito.",
+        "migrationRequired": false,
+        "compatibility": "O encerramento normal não precisa alegar preservação de tarefas. Qualquer remoção de volume deve usar comando explícito documentado."
+      }
+    ],
+    "crossCuttingRules": [
+      "A evolução constitui transição deliberada do ADR 5: permitir Compose como runtime local adicional sem remover o runtime Node.js nativo.",
+      "Os ADRs 1–4 permanecem vinculantes; containerização não altera prioridade, REST, normalização legada ou filtragem local.",
+      "Toda mudança funcional ou operacional observável deve incluir testes automatizados ou verificações reproduzíveis e todos os gates relevantes devem ser executados antes da conclusão.",
+      "Nenhum segredo real pode estar no Git, contexto de build, cache, camadas, imagens, Compose, documentação ou arquivos de exemplo.",
+      "Usar versões e dependências travadas pelo package-lock.json; builds não devem depender de node_modules ou frontend/dist preexistentes.",
+      "Executar processos Node como processo principal capaz de receber SIGTERM; evitar wrappers que impeçam propagação de sinais.",
+      "Healthchecks devem ser locais, determinísticos, sem efeitos colaterais e refletir prontidão real, não apenas existência do processo.",
+      "Frontend e backend comunicam-se exclusivamente pela rede interna e nome do serviço; apenas o frontend precisa de porta publicada.",
+      "Configuração variável deve ser mínima, validada e não sensível. Não introduzir autenticação, tenancy, banco, cache, fila ou integração externa.",
+      "A fronteira de concorrência e transação permanece a instância única do InMemoryTodoRepository; múltiplas réplicas do backend não são suportadas porque divergiriam em estado.",
+      "O ambiente é exclusivamente local/de teste; não declarar garantias de produção, alta disponibilidade, TLS ou persistência durável.",
+      "Arquivos .factory são metadados do orquestrador e não fazem parte da implementação de containerização do produto."
+    ],
+    "migrationStrategy": [
+      "Introduzir primeiro configuração de host, porta e proxy com defaults idênticos aos atuais e proteger o runtime nativo por testes/smoke checks.",
+      "Adicionar .dockerignore e targets de imagem reproduzíveis usando npm ci e o lockfile raiz.",
+      "Adicionar Compose com backend interno, frontend publicado, rede privada, healthchecks e dependência condicionada à saúde.",
+      "Validar o fluxo nativo antes de ativar o Compose como opção documentada; ambos permanecem suportados durante toda a janela de compatibilidade.",
+      "Documentar o Compose como ambiente adicional de desenvolvimento/teste, incluindo a natureza volátil das tarefas.",
+      "Executar build limpo, testes em contêiner, subida saudável, ciclo funcional completo, logs e encerramento coordenado.",
+      "Rollback consiste em remover ou deixar de usar os artefatos Compose e retornar aos defaults nativos; como não há migração de dados ou schema, não existe rollback de dados.",
+      "Após entrega efetiva, o ADR Curator deve superseder o trecho do ADR 5 que proíbe containerização, registrando runtime duplo: nativo canônico preservado e Compose local adicional."
+    ],
+    "implementationSequence": [
+      "Estabelecer e testar a configuração backward-compatible dos bindings Fastify/Vite e do proxy.",
+      "Definir o limite do contexto com .dockerignore antes de construir imagens.",
+      "Criar targets de imagem para backend, frontend e testes, mantendo Node.js 20.9.0 e npm ci.",
+      "Definir Compose com rede interna, somente frontend publicado, healthchecks e dependência por prontidão.",
+      "Adicionar validação reproduzível de build, startup, saúde, fluxo Todo completo, prioridades/filtros e shutdown.",
+      "Atualizar a documentação canônica e eliminar contradições com documentação secundária.",
+      "Executar testes de ambos os workspaces, checks estáticos, build frontend, builds de imagem e smoke/E2E do Compose.",
+      "Somente após entrega validada, encaminhar a decisão de runtime complementar para curadoria de ADR e atualização operacional pela Factory."
+    ],
+    "plannerGuidance": [
+      "Codificar a parametrização backward-compatible de runtime como pré-requisito dos serviços Compose.",
+      "Garantir que exclusões de contexto e construção reproduzível precedam a orquestração e os testes de imagem.",
+      "Preservar o runtime nativo como gate explícito; a DAG não deve substituir npm start pelo Compose.",
+      "Planejar backend saudável antes do frontend disponível e testar falha identificável quando o backend não inicia.",
+      "Não planejar banco, volume para tarefas, migração de dados, registry, CI/CD ou configuração de produção.",
+      "Exigir ciclo conteinerizado que crie, liste, conclua e exclua tarefas nas três prioridades e valide os filtros existentes.",
+      "Exigir verificação de que apenas a porta do frontend é publicada e que /api atravessa o proxy pela rede interna.",
+      "Exigir testes de propagação de encerramento e comprovação de que nenhum contêiner do projeto permanece após o comando documentado.",
+      "Exigir inspeção de arquivos/contexto/imagens para segredos e dependências indevidas do host.",
+      "Tratar documentação e verificações reproduzíveis como parte obrigatória da entrega, não como acompanhamento opcional.",
+      "Não criar trabalho para editar ADR diretamente; após implementação entregue, sinalizar ao ADR Curator a substituição parcial do ADR 5."
+    ],
+    "adrRecommendations": [
+      "Após a implementação, superseder ou alterar o ADR 5 para registrar Docker Compose como runtime local/de teste adicional, preservando Node.js nativo e os defaults atuais.",
+      "Registrar, se demonstrado durável pela implementação, a decisão de separar frontend e backend em serviços com rede interna, publicação somente do frontend e prontidão condicionada ao backend.",
+      "Registrar explicitamente que a containerização não introduz persistência durável: InMemoryTodoRepository continua limitado à vida do processo e não possui volume de dados.",
+      "Não registrar ADR de produção, registry, banco de dados ou CI/CD, pois permanecem fora do escopo."
+    ],
+    "risks": [
+      {
+        "level": "high",
+        "description": "Implementar Compose sem tratar o ADR 5 criaria contradição silenciosa com a arquitetura aceita.",
+        "mitigation": "Tratar esta evolução como transição deliberada, preservar o runtime nativo e encaminhar a supersessão parcial do ADR somente após entrega."
+      },
+      {
+        "level": "high",
+        "description": "Usar localhost no proxy dentro do frontend faria chamadas /api procurarem um backend no próprio contêiner.",
+        "mitigation": "Configurar o destino pelo nome do serviço backend na rede Compose, mantendo localhost apenas como default nativo."
+      },
+      {
+        "level": "medium",
+        "description": "Fastify ou Vite vinculados somente ao loopback não seriam acessíveis pela rede do contêiner ou pelo host.",
+        "mitigation": "Externalizar o host de binding e usar 0.0.0.0 no Compose, com defaults nativos preservados."
+      },
+      {
+        "level": "medium",
+        "description": "Healthcheck apenas do frontend pode marcar o ambiente pronto enquanto o backend ainda falha.",
+        "mitigation": "Adicionar healthcheck HTTP do backend e condicionar a disponibilidade/startup do frontend à saúde do backend."
+      },
+      {
+        "level": "medium",
+        "description": "Watch mode e wrappers de processo podem atrasar ou impedir encerramento limpo.",
+        "mitigation": "Usar comandos diretos adequados ao contêiner, processo Node como PID principal e teste de SIGTERM/shutdown."
+      },
+      {
+        "level": "medium",
+        "description": "O contexto de build pode incorporar node_modules, dist, .git, .env ou outros arquivos locais e sensíveis.",
+        "mitigation": "Aplicar .dockerignore restritivo e verificar contexto/camadas/imagens nos gates."
+      },
+      {
+        "level": "medium",
+        "description": "A documentação pode prometer persistência após reinício que o repositório em memória não oferece.",
+        "mitigation": "Documentar claramente volatilidade e não adicionar volume sem um armazenamento durável projetado."
+      },
+      {
+        "level": "medium",
+        "description": "Uma imagem única que inicia dois processos reduziria isolamento, diagnóstico e healthchecks.",
+        "mitigation": "Manter frontend e backend como serviços separados, ainda que compartilhem um Dockerfile multi-target."
+      },
+      {
+        "level": "low",
+        "description": "A parametrização para contêiner pode quebrar portas e proxy do desenvolvimento nativo.",
+        "mitigation": "Preservar defaults existentes e validar npm start, frontend 3000, backend 8001 e proxy local como regressão."
+      },
+      {
+        "level": "low",
+        "description": "Testes Compose podem deixar contêineres, redes ou portas ocupados após falha.",
+        "mitigation": "Usar nomes de projeto isolados e cleanup garantido no fluxo de validação, sem remoção implícita de dados persistentes."
+      }
+    ]
+  },
+  {
+    "id": "1b9e67c1-6d55-4617-84cb-38c7b7394462",
+    "requirementId": "0f0a6afa-cb65-4ce6-8ff3-344495caa51e",
+    "epicId": "2c7a624e-3eb7-4777-ae70-5b2c45206d99",
+    "projectId": "e4711e14-fe3f-4cd4-8da6-0a5f97730d20",
+    "evolutionId": "dfffe9b0-82c6-4b00-95ef-3243bb2a3a7d",
+    "triggerEventIds": [],
+    "triggerReason": "Initial project architecture must be defined before the first DAG is planned.",
+    "repositoryCommit": "595a63e",
+    "createdAt": "2026-08-30T13:50:35.842Z",
+    "summary": "A evolução cabe na arquitetura React + Fastify existente, sem novos serviços ou dependências. A prioridade será um valor fechado (`low`, `medium`, `high`) no contrato técnico, apresentado como Baixa, Média e Alta. O backend permanece responsável por validar e materializar a prioridade efetiva; dados e payloads legados sem o campo tornam-se `medium`. A filtragem permanece local no frontend, sobre a coleção já retornada por `GET /api/todos`.",
+    "changeScope": [
+      "Estender o domínio Todo, comandos e DTOs com prioridade.",
+      "Expandir os schemas Fastify e o contrato HTTP do frontend.",
+      "Persistir prioridade no InMemoryTodoRepository e normalizar registros legados.",
+      "Adicionar seleção de prioridade na criação, texto de prioridade nos itens e filtros locais.",
+      "Preservar criação, conclusão, exclusão e contagem global existentes.",
+      "Atualizar e executar testes automatizados de backend e frontend."
+    ],
+    "moduleBoundaries": [
+      {
+        "name": "Domínio Todo",
+        "responsibility": "Definir Todo e Priority, garantindo que objetos de domínio materializados possuam prioridade efetiva válida.",
+        "owns": [
+          "Tipo fechado Priority",
+          "Entidade Todo efetiva",
+          "Regra canônica de prioridade padrão medium"
+        ],
+        "mayDependOn": [],
+        "mustNotDependOn": [
+          "Aplicação",
+          "Fastify/HTTP",
+          "Persistência concreta",
+          "React/DOM"
+        ],
+        "publicSurface": [
+          "Priority = low | medium | high",
+          "Todo com priority obrigatória",
+          "Função pura de normalização de prioridade ausente para medium"
+        ]
+      },
+      {
+        "name": "Aplicação backend",
+        "responsibility": "Executar criação, consulta, conclusão e exclusão através da porta TodoRepository e mapear Todo para TodoTO.",
+        "owns": [
+          "Comandos dos casos de uso",
+          "TodoTO do backend",
+          "Orquestração e validações de negócio"
+        ],
+        "mayDependOn": [
+          "Domínio Todo"
+        ],
+        "mustNotDependOn": [
+          "Fastify",
+          "React",
+          "Detalhes internos do InMemoryTodoRepository"
+        ],
+        "publicSurface": [
+          "CreateTodo aceitando priority opcional durante a compatibilidade",
+          "GetTodo e GetAllTodos retornando priority efetiva",
+          "MarkTodoStatus preservando priority"
+        ]
+      },
+      {
+        "name": "API REST Fastify",
+        "responsibility": "Validar entradas HTTP, traduzir payloads para comandos e serializar respostas.",
+        "owns": [
+          "Schemas JSON de requisição e resposta",
+          "Rotas /api/todos",
+          "Tradução de erros HTTP"
+        ],
+        "mayDependOn": [
+          "Aplicação backend"
+        ],
+        "mustNotDependOn": [
+          "Estado interno do repositório",
+          "Componentes frontend"
+        ],
+        "publicSurface": [
+          "GET /api/todos",
+          "GET /api/todos/:id",
+          "POST /api/todos",
+          "PUT /api/todos/:id/status",
+          "DELETE /api/todos/:id"
+        ]
+      },
+      {
+        "name": "Persistência em memória",
+        "responsibility": "Armazenar tarefas durante a vida do processo e adaptar registros armazenados sem priority para Todo efetivo.",
+        "owns": [
+          "Coleção volátil de tarefas",
+          "Implementação de TodoRepository",
+          "Compatibilidade de leitura de registro legado"
+        ],
+        "mayDependOn": [
+          "Domínio Todo"
+        ],
+        "mustNotDependOn": [
+          "Fastify",
+          "Casos de uso concretos",
+          "Frontend"
+        ],
+        "publicSurface": [
+          "TodoRepository implementado por InMemoryTodoRepository"
+        ]
+      },
+      {
+        "name": "Cliente HTTP frontend",
+        "responsibility": "Definir comandos e respostas HTTP do frontend e normalizar respostas antigas antes de entregá-las à UI.",
+        "owns": [
+          "AddTodoCommand",
+          "Representação wire tolerante",
+          "TodoTO efetivo consumido pelos componentes"
+        ],
+        "mayDependOn": [
+          "Fetch API"
+        ],
+        "mustNotDependOn": [
+          "Componentes visuais específicos",
+          "Backend em tempo de compilação"
+        ],
+        "publicSurface": [
+          "TodoTO com priority obrigatória para a UI",
+          "AddTodoCommand com priority",
+          "Normalização de priority ausente para medium",
+          "validateResponse"
+        ]
+      },
+      {
+        "name": "Formulário de criação",
+        "responsibility": "Coletar descrição e uma prioridade, inicialmente Média, e enviar o comando de criação.",
+        "owns": [
+          "Estado da seleção",
+          "Select nativo rotulado",
+          "Reset após criação bem-sucedida"
+        ],
+        "mayDependOn": [
+          "Cliente HTTP frontend",
+          "TanStack Query",
+          "React"
+        ],
+        "mustNotDependOn": [
+          "Repositório backend",
+          "Schemas Fastify"
+        ],
+        "publicSurface": [
+          "AddTodoForm",
+          "useAddTodo"
+        ]
+      },
+      {
+        "name": "Lista e itens de tarefas",
+        "responsibility": "Exibir prioridade textual, derivar a lista visível pelo filtro ativo e manter ações disponíveis.",
+        "owns": [
+          "Estado local do filtro",
+          "Derivação visibleTodos",
+          "Apresentação textual da prioridade",
+          "Indicação acessível do filtro ativo"
+        ],
+        "mayDependOn": [
+          "Cliente HTTP frontend",
+          "React",
+          "Hooks de consulta e mutação"
+        ],
+        "mustNotDependOn": [
+          "Persistência backend",
+          "Mutação destrutiva da coleção consultada"
+        ],
+        "publicSurface": [
+          "TodoList",
+          "TodoItem",
+          "Filtros Todas, Baixa, Média e Alta"
+        ]
+      }
+    ],
+    "contracts": [
+      {
+        "name": "Priority Canonical Contract",
+        "kind": "module",
+        "producer": "Domínio Todo",
+        "consumers": [
+          "Aplicação backend",
+          "API REST Fastify",
+          "Cliente HTTP frontend",
+          "Formulário de criação",
+          "Lista e itens de tarefas"
+        ],
+        "description": "Os valores técnicos canônicos são `low`, `medium` e `high`; a interface apresenta Baixa, Média e Alta. Ausência representa prioridade efetiva `medium`, não um quarto valor.",
+        "compatibility": "Adicionar ou renomear valores exige análise de compatibilidade. Consumidores devem tolerar ausência durante a janela de transição, mas rejeitar valores explícitos desconhecidos nas entradas do backend."
+      },
+      {
+        "name": "Create Todo API Contract",
+        "kind": "api",
+        "producer": "API REST Fastify",
+        "consumers": [
+          "Cliente HTTP frontend",
+          "Clientes HTTP existentes"
+        ],
+        "description": "POST /api/todos aceita description e priority. Priority usa enum fechado; durante a compatibilidade, o campo é opcional e sua ausência cria a tarefa como `medium`. A resposta sempre inclui a prioridade efetiva.",
+        "compatibility": "Mudança aditiva. Não tornar priority obrigatória enquanto clientes legados puderem enviar apenas description."
+      },
+      {
+        "name": "Todo Read API Contract",
+        "kind": "api",
+        "producer": "API REST Fastify",
+        "consumers": [
+          "Cliente HTTP frontend"
+        ],
+        "description": "GET individual, GET de coleção e resposta de POST expõem id, description, done e priority efetiva.",
+        "compatibility": "O frontend deve tolerar temporariamente respostas antigas sem priority e normalizá-las para `medium`."
+      },
+      {
+        "name": "Repository Normalization Contract",
+        "kind": "storage",
+        "producer": "Persistência em memória",
+        "consumers": [
+          "Aplicação backend"
+        ],
+        "description": "A representação armazenada pode conter registros legados sem priority, mas Todo devolvido pela porta do repositório deve possuir prioridade efetiva válida.",
+        "compatibility": "Sem backfill. A normalização de ausência para `medium` deve permanecer enquanto registros legados forem suportados."
+      },
+      {
+        "name": "Status Preservation Contract",
+        "kind": "module",
+        "producer": "Aplicação backend",
+        "consumers": [
+          "API REST Fastify",
+          "Persistência em memória"
+        ],
+        "description": "Alterar done modifica somente o estado de conclusão e preserva id, description e priority.",
+        "compatibility": "Mantém o contrato atual do endpoint de status; nenhuma edição de prioridade é adicionada."
+      },
+      {
+        "name": "Client-side Filter Contract",
+        "kind": "runtime",
+        "producer": "Lista e itens de tarefas",
+        "consumers": [
+          "Usuário da aplicação"
+        ],
+        "description": "Todas é o filtro inicial; Baixa, Média e Alta operam sobre priority efetiva da coleção existente, sem alterar tarefas ou emitir novo contrato de consulta.",
+        "compatibility": "Concluir e excluir continuam disponíveis sob qualquer filtro; a contagem do rodapé mantém a semântica global sobre a coleção completa."
+      },
+      {
+        "name": "Accessible Priority Interaction Contract",
+        "kind": "runtime",
+        "producer": "Formulário de criação e Lista e itens de tarefas",
+        "consumers": [
+          "Usuário da aplicação"
+        ],
+        "description": "A criação usa controle nativo rotulado, a prioridade aparece como texto legível e o filtro ativo possui indicação programática e visual que não depende somente de cor.",
+        "compatibility": "Preserva operação por teclado e nomes acessíveis dos controles existentes."
+      },
+      {
+        "name": "Repository Security Contract",
+        "kind": "security",
+        "producer": "Todos os módulos",
+        "consumers": [
+          "Build e implantação"
+        ],
+        "description": "A evolução não requer credenciais, integrações externas nem configuração secreta; nenhum segredo real pode ser versionado.",
+        "compatibility": "Regra constitucional permanente."
+      }
+    ],
+    "dataArchitecture": [
+      {
+        "resource": "Todo efetivo",
+        "owner": "Domínio Todo",
+        "storage": "Objeto TypeScript trafegado pelos casos de uso e pela porta TodoRepository.",
+        "change": "Adicionar priority obrigatória e fechada após normalização.",
+        "migrationRequired": false,
+        "compatibility": "Todo materializado sem prioridade deve receber `medium` na fronteira de leitura."
+      },
+      {
+        "resource": "Registro de tarefa em memória",
+        "owner": "Persistência em memória",
+        "storage": "Coleção privada do InMemoryTodoRepository, volátil durante a vida do processo backend.",
+        "change": "Armazenar priority nas novas tarefas e aceitar internamente registro legado sem o campo para leitura compatível.",
+        "migrationRequired": false,
+        "compatibility": "Sem backfill ou schema; ausência é normalizada para `medium`. Reiniciar o backend continua apagando os dados."
+      },
+      {
+        "resource": "Representação HTTP Todo",
+        "owner": "API REST Fastify",
+        "storage": "JSON transitório nas respostas GET/POST.",
+        "change": "Adicionar priority efetiva obrigatória nas respostas.",
+        "migrationRequired": true,
+        "compatibility": "Expansão aditiva; consumidores antigos podem ignorar o campo e o frontend novo tolera sua ausência durante rollback."
+      },
+      {
+        "resource": "Comando HTTP de criação",
+        "owner": "API REST Fastify",
+        "storage": "JSON transitório no POST /api/todos.",
+        "change": "Adicionar priority com enum `low|medium|high`.",
+        "migrationRequired": true,
+        "compatibility": "Campo permanece opcional durante a janela de compatibilidade e recebe default `medium`."
+      },
+      {
+        "resource": "Estado do filtro",
+        "owner": "Lista e itens de tarefas",
+        "storage": "Estado React volátil, inicialmente Todas.",
+        "change": "Novo estado derivado exclusivamente no cliente.",
+        "migrationRequired": false,
+        "compatibility": "Não altera a coleção da query nem o contrato do backend."
+      }
+    ],
+    "crossCuttingRules": [
+      "Toda mudança funcional deve incluir ou atualizar testes automatizados relevantes, executados com sucesso antes da conclusão.",
+      "Nenhum segredo, token, chave, senha ou credencial real pode entrar no Git, nos assets ou em configurações versionadas.",
+      "Fastify JSON Schema é a autoridade de validação runtime do enum recebido; tipos TypeScript isolados não são validação suficiente.",
+      "A regra de normalização deve ser única no backend e aplicada antes de produzir qualquer TodoTO; o frontend mantém apenas fallback defensivo de compatibilidade.",
+      "Não há autenticação nem tenancy nesta evolução; não introduzir esses limites incidentalmente.",
+      "A operação de filtro é local, síncrona e sem efeitos colaterais; a coleção retornada pelo TanStack Query não deve ser mutada.",
+      "As mutações existentes continuam sendo as fronteiras de concorrência. Após criar, concluir ou excluir, a invalidação/refetch deve manter a coleção canônica, e visibleTodos deve ser recalculada.",
+      "Priority deve sobreviver à atualização de done por atualização parcial lógica do objeto existente.",
+      "Persistência significa duração do processo backend atual. Sobrevivência a reinício exige Requirement e arquitetura separados.",
+      "Não adicionar endpoints de filtro, edição de prioridade, ordenação automática, banco de dados ou integração externa.",
+      "Reutilizar React, TanStack Query, Fastify, Vitest, Testing Library e MSW existentes; nenhuma capability catalogada justifica substituir a arquitetura atual."
+    ],
+    "migrationStrategy": [
+      "Definir primeiro os valores canônicos e a normalização `ausente -> medium` nas fronteiras backend e frontend.",
+      "Aplicar expand-first no backend: aceitar POST com ou sem priority, validar valores explícitos e sempre devolver priority efetiva.",
+      "Implantar ou entregar em seguida o frontend tolerante, que aceita resposta sem priority, envia o novo campo e oferece exibição e filtros.",
+      "Manter a janela bidirecional: frontend novo funciona com backend antigo pela normalização defensiva; backend novo funciona com frontend antigo pelo default do POST.",
+      "Não executar migração de banco ou backfill; o armazenamento é apenas em memória.",
+      "Para rollback do frontend, o backend continua aceitando POST legado. Para rollback do backend, o frontend interpreta respostas sem priority como Média e deve evitar depender de endpoint novo.",
+      "Não remover a tolerância de ausência sem uma evolução posterior que confirme o encerramento da janela de compatibilidade."
+    ],
+    "implementationSequence": [
+      "Estabelecer o contrato canônico Priority e a normalização efetiva no domínio/adaptadores.",
+      "Estender porta de repositório, casos de uso e mapeamento TodoTO, preservando priority na mudança de status.",
+      "Expandir schemas e handlers Fastify com enum runtime, default compatível e respostas completas.",
+      "Atualizar o cliente HTTP frontend para comandos novos e leitura tolerante.",
+      "Adicionar seleção Média por padrão e envio da prioridade no formulário.",
+      "Adicionar texto de prioridade e filtros derivados na lista, preservando coleção completa e contagem global.",
+      "Cobrir contratos, compatibilidade legada, três prioridades, filtros e regressões de concluir/excluir.",
+      "Executar `npm run test:ci` e `npm run check` como gates finais."
+    ],
+    "plannerGuidance": [
+      "Não existem Stories anteriores para revisar; criar uma nova DAG para esta evolução sem decompor trabalho histórico.",
+      "Codificar como pré-requisito o contrato canônico e a normalização antes dos consumidores backend e frontend.",
+      "Garantir que o backend compatível esteja disponível antes de tornar o frontend dependente do novo payload.",
+      "Manter filtragem no frontend; não planejar endpoint, banco de dados ou migração persistente.",
+      "Preservar explicitamente a contagem global do rodapé e as ações de conclusão/exclusão sob filtro ativo.",
+      "Exigir cobertura dos três valores, default Média, POST legado, registros/respostas legados, enum inválido, nova consulta após criação e ações sob filtro.",
+      "Tratar reload como nova consulta ao mesmo processo backend; não prometer sobrevivência após reinício.",
+      "Inserir testes e checks de ambos os workspaces como gates obrigatórios da DAG, em conformidade com a Constituição."
+    ],
+    "adrRecommendations": [
+      "Após a implementação, considerar ADR para a representação canônica de Priority (`low|medium|high`), seus rótulos de interface e a política de compatibilidade `ausente -> medium`.",
+      "Após a implementação, considerar ADR para registrar que a filtragem de prioridade é derivada no frontend sobre GET /api/todos, sem endpoint específico.",
+      "Não registrar ADR de banco ou persistência durável; essas capacidades não fazem parte desta evolução."
+    ],
+    "risks": [
+      {
+        "level": "medium",
+        "description": "Tornar priority obrigatória imediatamente no POST quebraria clientes existentes.",
+        "mitigation": "Manter o campo opcional durante a transição e aplicar `medium` quando ausente."
+      },
+      {
+        "level": "medium",
+        "description": "Normalizações duplicadas podem produzir prioridades diferentes entre endpoints e interface.",
+        "mitigation": "Centralizar a prioridade efetiva no backend e manter no frontend apenas fallback defensivo."
+      },
+      {
+        "level": "medium",
+        "description": "Tipos TypeScript não impedem valores arbitrários recebidos por HTTP.",
+        "mitigation": "Usar enum no JSON Schema Fastify e testes de contrato para valores inválidos."
+      },
+      {
+        "level": "medium",
+        "description": "Filtrar destrutivamente ou passar apenas visibleTodos ao rodapé pode alterar dados e contagens existentes.",
+        "mitigation": "Derivar visibleTodos sem mutação e calcular o rodapé com a coleção completa."
+      },
+      {
+        "level": "medium",
+        "description": "O requisito de prioridade após reload pode ser confundido com durabilidade após reinício do backend.",
+        "mitigation": "Validar por nova consulta enquanto o processo está ativo e explicitar que a persistência atual é volátil."
+      },
+      {
+        "level": "low",
+        "description": "A atualização de done pode descartar priority se reconstruir a tarefa parcialmente.",
+        "mitigation": "Atualizar por preservação do objeto existente e adicionar teste de regressão."
+      },
+      {
+        "level": "low",
+        "description": "Cor isolada ou filtro sem estado acessível prejudicaria compreensão e operação.",
+        "mitigation": "Exibir rótulos textuais, usar controles nativos e indicar programaticamente o filtro ativo."
+      },
+      {
+        "level": "low",
+        "description": "A entrega pode violar a Constituição se testes afetados não forem atualizados e executados.",
+        "mitigation": "Tornar `npm run test:ci` e `npm run check` gates de conclusão."
+      }
+    ]
+  }
+]
